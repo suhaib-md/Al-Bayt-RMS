@@ -1,0 +1,1813 @@
+[
+  {
+    "file": "src/app/about/page.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 20,
+        "expression": "\"mx-auto max-w-3xl px-4 py-16 text-center text-stone-500\""
+      },
+      {
+        "line": 27,
+        "expression": "\"mx-auto flex max-w-3xl flex-col gap-8 px-4 py-12\""
+      },
+      {
+        "line": 29,
+        "expression": "\"space-y-3\""
+      },
+      {
+        "line": 30,
+        "expression": "\"text-terracotta text-xs tracking-[0.4em] uppercase\""
+      },
+      {
+        "line": 31,
+        "expression": "\"font-display text-4xl font-normal text-midnight\""
+      },
+      {
+        "line": 33,
+        "expression": "\"text-warm-gray text-base leading-relaxed\""
+      },
+      {
+        "line": 39,
+        "expression": "\"prose prose-stone prose-headings:font-display prose-headings:font-normal prose-headings:text-midnight prose-a:text-gold prose-a:no-underline hover:prose-a:underline max-w-none text-base leading-8 text-charcoal\""
+      },
+      {
+        "line": 43,
+        "expression": "\"rounded-2xl bg-amber-50 p-5 text-stone-600\""
+      },
+      {
+        "line": 51,
+        "expression": "\"grid grid-cols-2 gap-3 sm:grid-cols-3\""
+      },
+      {
+        "line": 55,
+        "expression": "\"relative aspect-square overflow-hidden rounded-2xl bg-stone-100\""
+      },
+      {
+        "line": 61,
+        "expression": "\"object-cover\""
+      },
+      {
+        "line": 71,
+        "expression": "\"border border-sand bg-white p-5 text-sm text-warm-gray\""
+      },
+      {
+        "line": 73,
+        "expression": "\"font-semibold text-gold hover:underline\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "section": 2,
+      "div": 5,
+      "p": 3,
+      "h1": 1,
+      "PortableText": 1,
+      "code": 1,
+      "Image": 1,
+      "Link": 1
+    },
+    "imports": [
+      "next",
+      "next/image",
+      "next/link",
+      "@portabletext/react",
+      "@/lib/sanity/queries",
+      "@/lib/sanity/image"
+    ]
+  },
+  {
+    "file": "src/app/contact/page.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 18,
+        "expression": "\"mx-auto max-w-3xl px-4 py-16 text-center text-warm-gray\""
+      },
+      {
+        "line": 25,
+        "expression": "\"mx-auto grid max-w-5xl gap-6 px-4 py-12 md:grid-cols-[1.1fr,0.9fr]\""
+      },
+      {
+        "line": 26,
+        "expression": "\"space-y-6\""
+      },
+      {
+        "line": 27,
+        "expression": "\"space-y-3\""
+      },
+      {
+        "line": 28,
+        "expression": "\"text-terracotta text-xs tracking-[0.4em] uppercase\""
+      },
+      {
+        "line": 29,
+        "expression": "\"font-display text-4xl font-normal text-midnight\""
+      },
+      {
+        "line": 30,
+        "expression": "\"text-warm-gray text-sm leading-relaxed\""
+      },
+      {
+        "line": 35,
+        "expression": "\"border border-sand bg-white p-6\""
+      },
+      {
+        "line": 36,
+        "expression": "\"space-y-4 text-sm text-charcoal\""
+      },
+      {
+        "line": 37,
+        "expression": "\"leading-relaxed\""
+      },
+      {
+        "line": 38,
+        "expression": "\"text-warm-gray\""
+      },
+      {
+        "line": 41,
+        "expression": "\"font-semibold text-gold hover:underline\""
+      },
+      {
+        "line": 48,
+        "expression": "\"font-semibold text-gold hover:underline\""
+      },
+      {
+        "line": 60,
+        "expression": "\"font-semibold text-gold hover:underline\""
+      },
+      {
+        "line": 72,
+        "expression": "\"border border-sand bg-sand/30 p-6\""
+      },
+      {
+        "line": 73,
+        "expression": "\"font-display text-2xl font-normal text-midnight mb-1\""
+      },
+      {
+        "line": 77,
+        "expression": "\"mt-4 space-y-1 text-sm\""
+      },
+      {
+        "line": 84,
+        "expression": "{`flex items-center justify-between gap-4 px-2 py-1.5 ${\n                          isToday\n                            ? \"bg-gold/20 font-semibold text-charcoal\"\n                            : \"text-charcoal\"\n                        }`}"
+      },
+      {
+        "line": 90,
+        "expression": "\"flex items-center gap-1.5\""
+      },
+      {
+        "line": 92,
+        "expression": "\"inline-block h-1.5 w-1.5 rounded-full bg-gold\""
+      },
+      {
+        "line": 96,
+        "expression": "\"text-right\""
+      },
+      {
+        "line": 105,
+        "expression": "\"text-warm-gray\""
+      },
+      {
+        "line": 113,
+        "expression": "\"space-y-6\""
+      },
+      {
+        "line": 115,
+        "expression": "\"overflow-hidden border border-sand\""
+      },
+      {
+        "line": 119,
+        "expression": "\"h-[420px] w-full\""
+      },
+      {
+        "line": 125,
+        "expression": "\"border border-dashed border-sand bg-cream p-6 text-sm text-warm-gray\""
+      },
+      {
+        "line": 130,
+        "expression": "\"bg-midnight p-6 text-sm text-warm-gray\""
+      },
+      {
+        "line": 132,
+        "expression": "\"font-semibold text-gold hover:underline\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "section": 2,
+      "div": 11,
+      "p": 8,
+      "h1": 1,
+      "a": 3,
+      "h2": 1,
+      "span": 3,
+      "iframe": 1,
+      "code": 1,
+      "Link": 1
+    },
+    "imports": [
+      "next",
+      "next/link",
+      "@/lib/sanity/queries",
+      "@/lib/hours"
+    ]
+  },
+  {
+    "file": "src/app/layout.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 48,
+        "expression": "{`${inter.variable} ${playfair.variable}`}"
+      },
+      {
+        "line": 57,
+        "expression": "\"min-h-screen flex flex-col bg-cream antialiased\""
+      },
+      {
+        "line": 63,
+        "expression": "\"flex-1\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "html": 1,
+      "head": 1,
+      "script": 1,
+      "body": 1,
+      "LanguageProvider": 1,
+      "AnnouncementBanner": 1,
+      "Header": 1,
+      "main": 1,
+      "Footer": 1
+    },
+    "imports": [
+      "next",
+      "next/font/google",
+      "./globals.css",
+      "@/components/layout/Header",
+      "@/components/layout/Footer",
+      "@/components/layout/AnnouncementBanner",
+      "@/components/providers/LanguageProvider",
+      "@/lib/sanity/queries"
+    ]
+  },
+  {
+    "file": "src/app/menu/page.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 35,
+        "expression": "\"min-h-screen flex items-center justify-center text-stone-500 px-4 text-center\""
+      },
+      {
+        "line": 37,
+        "expression": "\"text-2xl mb-2\""
+      },
+      {
+        "line": 45,
+        "expression": "\"pb-24\""
+      },
+      {
+        "line": 47,
+        "expression": "\"sticky top-16 z-30 bg-cream/95 backdrop-blur-sm border-b border-sand py-3\""
+      },
+      {
+        "line": 52,
+        "expression": "\"max-w-3xl mx-auto px-4 pt-8 space-y-10\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "div": 5,
+      "p": 2,
+      "CategoryNav": 1,
+      "MenuSection": 1,
+      "FloatingOrderButton": 1
+    },
+    "imports": [
+      "next",
+      "@/lib/sanity/queries",
+      "@/components/menu/CategoryNav",
+      "@/components/menu/MenuSection",
+      "@/components/ui/FloatingOrderButton"
+    ]
+  },
+  {
+    "file": "src/app/menu/[category]/page.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 48,
+        "expression": "\"pb-24\""
+      },
+      {
+        "line": 50,
+        "expression": "\"max-w-3xl mx-auto px-4 pt-6 mb-4\""
+      },
+      {
+        "line": 51,
+        "expression": "\"text-sm text-amber-700 hover:underline\""
+      },
+      {
+        "line": 56,
+        "expression": "\"max-w-3xl mx-auto px-4\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "div": 3,
+      "Link": 1,
+      "MenuSection": 1,
+      "FloatingOrderButton": 1
+    },
+    "imports": [
+      "next",
+      "next/navigation",
+      "@/lib/sanity/queries",
+      "@/components/menu/MenuSection",
+      "@/components/ui/FloatingOrderButton",
+      "next/link"
+    ]
+  },
+  {
+    "file": "src/app/order/page.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 174,
+        "expression": "\"min-h-[60vh] flex items-center justify-center px-4\""
+      },
+      {
+        "line": 175,
+        "expression": "\"text-center max-w-sm\""
+      },
+      {
+        "line": 176,
+        "expression": "\"w-14 h-14 bg-gold/10 border border-gold/40 flex items-center justify-center mx-auto mb-5\""
+      },
+      {
+        "line": 177,
+        "expression": "\"text-gold text-2xl\""
+      },
+      {
+        "line": 179,
+        "expression": "\"font-display text-2xl font-normal text-midnight mb-2\""
+      },
+      {
+        "line": 182,
+        "expression": "\"text-warm-gray text-sm mb-6 leading-relaxed\""
+      },
+      {
+        "line": 187,
+        "expression": "\"bg-gold hover:bg-[#b8943c] text-midnight font-semibold px-8 py-3 uppercase tracking-[0.15em] text-xs transition-colors\""
+      },
+      {
+        "line": 200,
+        "expression": "\"max-w-5xl mx-auto px-4 py-8 pb-28 lg:pb-8\""
+      },
+      {
+        "line": 201,
+        "expression": "\"mb-8\""
+      },
+      {
+        "line": 202,
+        "expression": "\"text-terracotta text-xs tracking-[0.4em] uppercase mb-2\""
+      },
+      {
+        "line": 205,
+        "expression": "\"font-display text-3xl font-normal text-midnight\""
+      },
+      {
+        "line": 208,
+        "expression": "\"text-warm-gray text-sm mt-1\""
+      },
+      {
+        "line": 211,
+        "expression": "\"grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-start\""
+      },
+      {
+        "line": 213,
+        "expression": "\"space-y-10\""
+      },
+      {
+        "line": 215,
+        "expression": "\"text-center py-16 text-stone-400\""
+      },
+      {
+        "line": 216,
+        "expression": "\"text-2xl mb-2\""
+      },
+      {
+        "line": 217,
+        "expression": "\"text-sm\""
+      },
+      {
+        "line": 222,
+        "expression": "\"text-stone-400 text-sm text-center py-16\""
+      },
+      {
+        "line": 233,
+        "expression": "\"font-display text-xl font-normal text-midnight mb-3 border-b border-sand pb-2\""
+      },
+      {
+        "line": 236,
+        "expression": "\"space-y-2\""
+      },
+      {
+        "line": 243,
+        "expression": "{`flex gap-3 p-3 border rounded-sm transition-all ${\n                          outOfStock\n                            ? \"opacity-50 bg-sand/30 border-sand\"\n                            : \"bg-white border-sand hover:border-gold/40\"\n                        }`}"
+      },
+      {
+        "line": 251,
+        "expression": "\"relative w-16 h-16 shrink-0 overflow-hidden bg-sand\""
+      },
+      {
+        "line": 256,
+        "expression": "\"object-cover opacity-80\""
+      },
+      {
+        "line": 264,
+        "expression": "\"flex-1 min-w-0\""
+      },
+      {
+        "line": 265,
+        "expression": "\"flex items-start gap-1.5 mb-0.5\""
+      },
+      {
+        "line": 267,
+        "expression": "{`text-sm font-display font-normal leading-tight ${outOfStock ? \"text-warm-gray\" : \"text-midnight\"}`}"
+      },
+      {
+        "line": 272,
+        "expression": "\"text-xs text-warm-gray mb-1 line-clamp-1\""
+      },
+      {
+        "line": 277,
+        "expression": "\"flex flex-wrap gap-1 mb-1\""
+      },
+      {
+        "line": 281,
+        "expression": "{`text-xs px-1.5 py-0.5 font-medium ${cfg.color}`}"
+      },
+      {
+        "line": 288,
+        "expression": "\"flex items-center justify-between mt-1\""
+      },
+      {
+        "line": 289,
+        "expression": "{`text-sm font-semibold ${outOfStock ? \"text-warm-gray\" : \"text-gold\"}`}"
+      },
+      {
+        "line": 293,
+        "expression": "\"text-xs text-warm-gray bg-sand px-2 py-0.5\""
+      },
+      {
+        "line": 317,
+        "expression": "\"lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto space-y-4 scroll-mt-24\""
+      },
+      {
+        "line": 328,
+        "expression": "\"bg-white border border-sand p-4\""
+      },
+      {
+        "line": 346,
+        "expression": "\"lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-midnight border-t border-charcoal px-4 py-3 flex items-center justify-between gap-4 shadow-lg\""
+      },
+      {
+        "line": 347,
+        "expression": "\"text-sm\""
+      },
+      {
+        "line": 348,
+        "expression": "\"font-semibold text-cream\""
+      },
+      {
+        "line": 351,
+        "expression": "\"text-warm-gray mx-1.5\""
+      },
+      {
+        "line": 352,
+        "expression": "\"font-bold text-gold\""
+      },
+      {
+        "line": 356,
+        "expression": "\"bg-gold hover:bg-[#b8943c] text-midnight text-xs font-semibold px-5 py-2.5 uppercase tracking-[0.12em] transition-colors\""
+      }
+    ],
+    "events": [
+      {
+        "line": 186,
+        "name": "onClick",
+        "value": "{handleReset}"
+      },
+      {
+        "line": 299,
+        "name": "onAdd",
+        "value": "{() => dispatch({ type: \"ADD_ITEM\", payload: { itemId: item._id, name: item.name, price: item.price } })}"
+      },
+      {
+        "line": 300,
+        "name": "onRemove",
+        "value": "{() => dispatch({ type: \"REMOVE_ITEM\", payload: { itemId: item._id } })}"
+      },
+      {
+        "line": 321,
+        "name": "onRemove",
+        "value": "{(itemId) =>\n              dispatch({ type: \"REMOVE_ITEM\", payload: { itemId } })\n            }"
+      },
+      {
+        "line": 332,
+        "name": "onChange",
+        "value": "{setCustomer}"
+      },
+      {
+        "line": 336,
+        "name": "onClick",
+        "value": "{handleSend}"
+      }
+    ],
+    "elements": {
+      "div": 19,
+      "span": 8,
+      "h2": 2,
+      "p": 7,
+      "button": 1,
+      "h1": 1,
+      "section": 1,
+      "Image": 1,
+      "DietaryDot": 1,
+      "QuantitySelector": 1,
+      "CartPanel": 1,
+      "CustomerDetailsForm": 1,
+      "WhatsAppButton": 1,
+      "a": 1
+    },
+    "imports": [
+      "react",
+      "next/image",
+      "@/types/sanity",
+      "@/types/cart",
+      "@/lib/sanity/client",
+      "@/lib/sanity/image",
+      "@/lib/formatPrice",
+      "@/lib/whatsapp",
+      "@/lib/constants",
+      "@/components/menu/DietaryDot",
+      "@/components/order/QuantitySelector",
+      "@/components/order/CartPanel",
+      "@/components/order/CustomerDetailsForm",
+      "@/components/order/WhatsAppButton",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/app/page.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 69,
+        "expression": "\"min-h-screen flex items-center justify-center text-stone-500\""
+      },
+      {
+        "line": 104,
+        "expression": "\"py-6 px-4 text-center\""
+      },
+      {
+        "line": 119,
+        "expression": "\"py-10 px-4 max-w-5xl mx-auto\""
+      },
+      {
+        "line": 120,
+        "expression": "\"font-display text-2xl font-normal text-midnight mb-4 text-center\""
+      },
+      {
+        "line": 123,
+        "expression": "\"overflow-hidden shadow-sm border border-sand h-64 md:h-80\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "div": 3,
+      "script": 1,
+      "HeroSection": 1,
+      "OperatingHoursWidget": 1,
+      "FeaturedDishes": 1,
+      "AboutBlurb": 1,
+      "section": 1,
+      "h2": 1,
+      "iframe": 1
+    },
+    "imports": [
+      "next",
+      "@/lib/sanity/queries",
+      "@/components/home/HeroSection",
+      "@/components/home/OperatingHoursWidget",
+      "@/components/home/FeaturedDishes",
+      "@/components/home/AboutBlurb"
+    ]
+  },
+  {
+    "file": "src/app/studio/[[...tool]]/page.tsx",
+    "props": [],
+    "classes": [],
+    "events": [],
+    "elements": {
+      "StudioClient": 1
+    },
+    "imports": [
+      "next/dynamic"
+    ]
+  },
+  {
+    "file": "src/app/studio/[[...tool]]/StudioClient.tsx",
+    "props": [],
+    "classes": [],
+    "events": [],
+    "elements": {
+      "NextStudio": 1
+    },
+    "imports": [
+      "next-sanity/studio",
+      "../../../../sanity.config"
+    ]
+  },
+  {
+    "file": "src/components/home/AboutBlurb.tsx",
+    "props": [
+      "type Props = {\n  content?: string;\n};"
+    ],
+    "classes": [
+      {
+        "line": 18,
+        "expression": "\"bg-midnight py-16 px-4\""
+      },
+      {
+        "line": 19,
+        "expression": "\"max-w-2xl mx-auto text-center\""
+      },
+      {
+        "line": 20,
+        "expression": "\"text-terracotta text-xs tracking-[0.4em] uppercase mb-4\""
+      },
+      {
+        "line": 23,
+        "expression": "\"font-display text-3xl font-normal text-cream mb-5\""
+      },
+      {
+        "line": 26,
+        "expression": "\"flex items-center justify-center gap-3 mb-6\""
+      },
+      {
+        "line": 27,
+        "expression": "\"h-px w-8 bg-gold/40\""
+      },
+      {
+        "line": 28,
+        "expression": "\"text-gold text-lg font-display\""
+      },
+      {
+        "line": 29,
+        "expression": "\"h-px w-8 bg-gold/40\""
+      },
+      {
+        "line": 31,
+        "expression": "\"text-warm-gray leading-relaxed text-sm mb-7\""
+      },
+      {
+        "line": 34,
+        "expression": "\"inline-block border border-gold/60 text-gold text-xs uppercase tracking-[0.2em] px-6 py-2.5 hover:bg-gold/10 transition-colors\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "section": 1,
+      "div": 4,
+      "p": 2,
+      "h2": 1,
+      "span": 1,
+      "Link": 1
+    },
+    "imports": [
+      "next/link",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/home/FeaturedDishes.tsx",
+    "props": [
+      "type Props = {\n  items: MenuItem[];\n};"
+    ],
+    "classes": [
+      {
+        "line": 23,
+        "expression": "\"py-14 px-4 max-w-5xl mx-auto\""
+      },
+      {
+        "line": 24,
+        "expression": "\"text-center mb-10\""
+      },
+      {
+        "line": 25,
+        "expression": "\"text-terracotta text-xs tracking-[0.4em] uppercase mb-3\""
+      },
+      {
+        "line": 28,
+        "expression": "\"font-display text-3xl font-normal text-midnight mb-3\""
+      },
+      {
+        "line": 31,
+        "expression": "\"flex items-center justify-center gap-3\""
+      },
+      {
+        "line": 32,
+        "expression": "\"h-px w-8 bg-gold/50\""
+      },
+      {
+        "line": 33,
+        "expression": "\"w-1 h-1 rounded-full bg-gold\""
+      },
+      {
+        "line": 34,
+        "expression": "\"h-px w-8 bg-gold/50\""
+      },
+      {
+        "line": 38,
+        "expression": "\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6\""
+      },
+      {
+        "line": 42,
+        "expression": "\"bg-white rounded-sm border border-sand overflow-hidden hover:shadow-md hover:border-gold/30 transition-all\""
+      },
+      {
+        "line": 45,
+        "expression": "\"relative h-48 bg-sand\""
+      },
+      {
+        "line": 50,
+        "expression": "\"object-cover\""
+      },
+      {
+        "line": 55,
+        "expression": "\"h-48 bg-sand flex items-center justify-center\""
+      },
+      {
+        "line": 56,
+        "expression": "\"text-4xl opacity-40\""
+      },
+      {
+        "line": 60,
+        "expression": "\"p-4\""
+      },
+      {
+        "line": 61,
+        "expression": "\"flex items-start justify-between gap-2 mb-1\""
+      },
+      {
+        "line": 62,
+        "expression": "\"flex items-center gap-1.5 min-w-0\""
+      },
+      {
+        "line": 64,
+        "expression": "\"font-display font-normal text-midnight text-sm leading-tight truncate\""
+      },
+      {
+        "line": 68,
+        "expression": "\"font-semibold text-gold text-sm shrink-0\""
+      },
+      {
+        "line": 73,
+        "expression": "\"text-xs text-warm-gray mt-1 line-clamp-2 leading-relaxed\""
+      },
+      {
+        "line": 82,
+        "expression": "\"text-center mt-10\""
+      },
+      {
+        "line": 85,
+        "expression": "\"inline-block border border-midnight text-midnight font-semibold px-8 py-2.5 text-xs uppercase tracking-[0.15em] hover:bg-midnight hover:text-cream transition-colors\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "section": 1,
+      "div": 13,
+      "p": 2,
+      "h2": 1,
+      "Image": 1,
+      "span": 2,
+      "DietaryDot": 1,
+      "h3": 1,
+      "Link": 1
+    },
+    "imports": [
+      "next/image",
+      "next/link",
+      "@/types/sanity",
+      "@/lib/sanity/image",
+      "@/lib/formatPrice",
+      "@/components/menu/DietaryDot",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/home/HeroSection.tsx",
+    "props": [
+      "type Props = {\n  info: RestaurantInfo;\n};"
+    ],
+    "classes": [
+      {
+        "line": 20,
+        "expression": "\"relative min-h-[80vh] flex items-center justify-center overflow-hidden bg-midnight\""
+      },
+      {
+        "line": 26,
+        "expression": "\"object-cover opacity-30\""
+      },
+      {
+        "line": 34,
+        "expression": "\"absolute inset-0 bg-linear-to-b from-midnight/50 to-midnight/80\""
+      },
+      {
+        "line": 37,
+        "expression": "\"absolute top-0 left-1/2 -translate-x-1/2 w-px h-16 bg-linear-to-b from-transparent to-gold/60\""
+      },
+      {
+        "line": 40,
+        "expression": "\"absolute inset-0 overflow-hidden pointer-events-none select-none\""
+      },
+      {
+        "line": 46,
+        "expression": "\"absolute -bottom-6 -left-28 w-[520px] text-gold opacity-[0.13] -rotate-[15deg]\""
+      },
+      {
+        "line": 76,
+        "expression": "\"absolute -top-6 -right-28 w-[520px] text-gold opacity-[0.13] rotate-[165deg]\""
+      },
+      {
+        "line": 103,
+        "expression": "\"relative z-10 text-center px-4 max-w-2xl mx-auto\""
+      },
+      {
+        "line": 104,
+        "expression": "\"text-gold text-xs tracking-[0.5em] uppercase mb-5 font-light\""
+      },
+      {
+        "line": 108,
+        "expression": "\"font-display text-5xl md:text-7xl font-normal text-cream mb-2 tracking-[0.15em] uppercase drop-shadow-lg\""
+      },
+      {
+        "line": 113,
+        "expression": "\"text-xs md:text-sm text-gold tracking-[0.3em] uppercase mb-8 font-light\""
+      },
+      {
+        "line": 119,
+        "expression": "\"flex items-center justify-center gap-4 mb-8\""
+      },
+      {
+        "line": 120,
+        "expression": "\"h-px w-12 bg-gold/50\""
+      },
+      {
+        "line": 121,
+        "expression": "\"w-1 h-1 rounded-full bg-gold/50\""
+      },
+      {
+        "line": 122,
+        "expression": "\"h-px w-12 bg-gold/50\""
+      },
+      {
+        "line": 125,
+        "expression": "\"flex flex-col sm:flex-row gap-3 justify-center\""
+      },
+      {
+        "line": 128,
+        "expression": "\"bg-gold text-midnight font-semibold px-8 py-3 uppercase tracking-[0.15em] text-xs hover:bg-[#b8943c] transition-colors shadow-lg\""
+      },
+      {
+        "line": 134,
+        "expression": "\"border border-cream/60 text-cream font-semibold px-8 py-3 uppercase tracking-[0.15em] text-xs hover:bg-cream/10 transition-colors\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "section": 1,
+      "Image": 1,
+      "div": 9,
+      "svg": 2,
+      "path": 4,
+      "line": 32,
+      "p": 2,
+      "h1": 1,
+      "Link": 2
+    },
+    "imports": [
+      "next/image",
+      "next/link",
+      "@/types/sanity",
+      "@/lib/sanity/image",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/home/OperatingHoursWidget.tsx",
+    "props": [
+      "type Props = {\n  operatingHours: OperatingHour[];\n};"
+    ],
+    "classes": [
+      {
+        "line": 29,
+        "expression": "\"inline-flex items-center gap-3 bg-white border border-sand rounded-sm px-5 py-3 shadow-sm\""
+      },
+      {
+        "line": 31,
+        "expression": "{`w-2 h-2 rounded-full shrink-0 ${\n          open === null ? \"bg-warm-gray\" : open ? \"bg-green-500\" : \"bg-terracotta\"\n        }`}"
+      },
+      {
+        "line": 35,
+        "expression": "\"text-sm\""
+      },
+      {
+        "line": 37,
+        "expression": "\"text-warm-gray\""
+      },
+      {
+        "line": 39,
+        "expression": "\"text-green-700 font-semibold tracking-wide\""
+      },
+      {
+        "line": 41,
+        "expression": "\"text-terracotta font-semibold tracking-wide\""
+      },
+      {
+        "line": 44,
+        "expression": "\"text-warm-gray ml-2 text-xs\""
+      },
+      {
+        "line": 49,
+        "expression": "\"text-warm-gray ml-2 text-xs\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "div": 2,
+      "span": 6
+    },
+    "imports": [
+      "react",
+      "@/types/sanity",
+      "@/lib/hours",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/layout/AnnouncementBanner.tsx",
+    "props": [
+      "type Props = {\n  message: string;\n};"
+    ],
+    "classes": [
+      {
+        "line": 25,
+        "expression": "\"bg-amber-600 text-white text-sm px-4 py-2 flex items-center justify-between\""
+      },
+      {
+        "line": 26,
+        "expression": "\"flex-1 text-center font-medium\""
+      },
+      {
+        "line": 30,
+        "expression": "\"ml-4 text-white/80 hover:text-white text-lg leading-none\""
+      }
+    ],
+    "events": [
+      {
+        "line": 28,
+        "name": "onClick",
+        "value": "{dismiss}"
+      },
+      {
+        "line": 29,
+        "name": "aria-label",
+        "value": "\"Dismiss announcement\""
+      }
+    ],
+    "elements": {
+      "div": 1,
+      "span": 1,
+      "button": 1
+    },
+    "imports": [
+      "react"
+    ]
+  },
+  {
+    "file": "src/components/layout/Footer.tsx",
+    "props": [
+      "type Props = {\n  info: RestaurantInfo;\n};"
+    ],
+    "classes": [
+      {
+        "line": 10,
+        "expression": "\"bg-midnight text-warm-gray mt-16\""
+      },
+      {
+        "line": 11,
+        "expression": "\"max-w-5xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8\""
+      },
+      {
+        "line": 14,
+        "expression": "\"font-display text-cream text-xl tracking-[0.2em] uppercase mb-1\""
+      },
+      {
+        "line": 17,
+        "expression": "\"text-xs text-gold tracking-[0.15em] uppercase mb-3\""
+      },
+      {
+        "line": 19,
+        "expression": "\"text-sm text-warm-gray mb-3 leading-relaxed\""
+      },
+      {
+        "line": 22,
+        "expression": "\"text-xs text-warm-gray/60\""
+      },
+      {
+        "line": 28,
+        "expression": "\"text-gold text-xs font-semibold mb-4 uppercase tracking-[0.2em]\""
+      },
+      {
+        "line": 31,
+        "expression": "\"not-italic text-sm space-y-2\""
+      },
+      {
+        "line": 32,
+        "expression": "\"text-warm-gray leading-relaxed\""
+      },
+      {
+        "line": 35,
+        "expression": "\"flex items-center gap-2 text-warm-gray hover:text-gold transition-colors\""
+      },
+      {
+        "line": 37,
+        "expression": "\"w-4 h-4\""
+      },
+      {
+        "line": 46,
+        "expression": "\"flex items-center gap-2 text-warm-gray hover:text-green-400 transition-colors\""
+      },
+      {
+        "line": 48,
+        "expression": "\"w-4 h-4\""
+      },
+      {
+        "line": 58,
+        "expression": "\"text-gold text-xs font-semibold mb-4 uppercase tracking-[0.2em]\""
+      },
+      {
+        "line": 61,
+        "expression": "\"flex flex-col gap-2 text-sm mb-5\""
+      },
+      {
+        "line": 71,
+        "expression": "\"text-warm-gray hover:text-gold transition-colors\""
+      },
+      {
+        "line": 79,
+        "expression": "\"flex gap-3\""
+      },
+      {
+        "line": 81,
+        "expression": "\"text-warm-gray hover:text-gold transition-colors\""
+      },
+      {
+        "line": 82,
+        "expression": "\"w-5 h-5\""
+      },
+      {
+        "line": 88,
+        "expression": "\"text-warm-gray hover:text-gold transition-colors\""
+      },
+      {
+        "line": 89,
+        "expression": "\"w-5 h-5\""
+      },
+      {
+        "line": 99,
+        "expression": "\"border-t border-charcoal text-center py-4 text-xs text-warm-gray/50\""
+      }
+    ],
+    "events": [
+      {
+        "line": 81,
+        "name": "aria-label",
+        "value": "\"Instagram\""
+      },
+      {
+        "line": 88,
+        "name": "aria-label",
+        "value": "\"Facebook\""
+      }
+    ],
+    "elements": {
+      "footer": 1,
+      "div": 6,
+      "h3": 1,
+      "p": 4,
+      "h4": 2,
+      "address": 1,
+      "a": 4,
+      "svg": 4,
+      "path": 4,
+      "nav": 1,
+      "Link": 1
+    },
+    "imports": [
+      "next/link",
+      "@/types/sanity"
+    ]
+  },
+  {
+    "file": "src/components/layout/Header.tsx",
+    "props": [
+      "type Props = {\n  restaurantName: string;\n};"
+    ],
+    "classes": [
+      {
+        "line": 28,
+        "expression": "\"bg-midnight sticky top-0 z-40 border-b border-charcoal\""
+      },
+      {
+        "line": 29,
+        "expression": "\"max-w-5xl mx-auto px-4 h-16 flex items-center justify-between\""
+      },
+      {
+        "line": 33,
+        "expression": "\"font-display text-lg text-cream tracking-[0.2em] uppercase hover:text-gold transition-colors\""
+      },
+      {
+        "line": 39,
+        "expression": "\"hidden md:flex items-center gap-6\""
+      },
+      {
+        "line": 44,
+        "expression": "{`text-sm tracking-wide transition-colors ${\n                pathname === href\n                  ? \"text-gold\"\n                  : \"text-warm-gray hover:text-gold\"\n              }`}"
+      },
+      {
+        "line": 55,
+        "expression": "\"bg-gold text-midnight text-xs font-semibold px-5 py-2 rounded-sm uppercase tracking-[0.15em] hover:bg-[#b8943c] transition-colors\""
+      },
+      {
+        "line": 64,
+        "expression": "\"md:hidden p-2 text-warm-gray hover:text-gold transition-colors\""
+      },
+      {
+        "line": 69,
+        "expression": "\"w-6 h-6\""
+      },
+      {
+        "line": 73,
+        "expression": "\"w-6 h-6\""
+      },
+      {
+        "line": 82,
+        "expression": "\"md:hidden bg-midnight border-t border-charcoal px-4 py-5 flex flex-col gap-4\""
+      },
+      {
+        "line": 88,
+        "expression": "{`text-base tracking-wide py-1 transition-colors ${\n                pathname === href ? \"text-gold\" : \"text-warm-gray hover:text-gold\"\n              }`}"
+      },
+      {
+        "line": 98,
+        "expression": "\"bg-gold text-midnight text-center text-sm font-semibold px-4 py-2.5 uppercase tracking-[0.15em] hover:bg-[#b8943c] transition-colors rounded-sm\""
+      },
+      {
+        "line": 102,
+        "expression": "\"pt-1\""
+      }
+    ],
+    "events": [
+      {
+        "line": 65,
+        "name": "onClick",
+        "value": "{() => setMenuOpen((o) => !o)}"
+      },
+      {
+        "line": 66,
+        "name": "aria-label",
+        "value": "\"Toggle menu\""
+      },
+      {
+        "line": 87,
+        "name": "onClick",
+        "value": "{() => setMenuOpen(false)}"
+      },
+      {
+        "line": 97,
+        "name": "onClick",
+        "value": "{() => setMenuOpen(false)}"
+      }
+    ],
+    "elements": {
+      "header": 1,
+      "div": 3,
+      "Link": 5,
+      "nav": 1,
+      "LanguageToggle": 2,
+      "button": 1,
+      "svg": 2,
+      "path": 2
+    },
+    "imports": [
+      "react",
+      "next/link",
+      "next/navigation",
+      "./LanguageToggle",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/layout/LanguageToggle.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 13,
+        "expression": "\"rounded-sm border border-gold/40 px-3 py-1 text-xs font-semibold text-gold tracking-wider uppercase transition-colors hover:bg-gold/10\""
+      }
+    ],
+    "events": [
+      {
+        "line": 12,
+        "name": "onClick",
+        "value": "{toggleLanguage}"
+      },
+      {
+        "line": 14,
+        "name": "aria-label",
+        "value": "\"Toggle language\""
+      }
+    ],
+    "elements": {
+      "button": 1
+    },
+    "imports": [
+      "@/lib/i18n",
+      "@/components/providers/LanguageProvider"
+    ]
+  },
+  {
+    "file": "src/components/menu/CategoryNav.tsx",
+    "props": [
+      "type Props = {\n  categories: MenuCategory[];\n};"
+    ],
+    "classes": [
+      {
+        "line": 46,
+        "expression": "\"flex gap-2 overflow-x-auto scrollbar-hide px-4 pb-2\""
+      },
+      {
+        "line": 54,
+        "expression": "{`shrink-0 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.12em] transition-all ${\n              isActive\n                ? \"bg-gold text-midnight shadow-sm\"\n                : \"bg-sand text-charcoal hover:bg-[#ddd0b8]\"\n            }`}"
+      }
+    ],
+    "events": [
+      {
+        "line": 53,
+        "name": "onClick",
+        "value": "{() => scrollToSection(cat.slug.current)}"
+      }
+    ],
+    "elements": {
+      "div": 1,
+      "button": 1
+    },
+    "imports": [
+      "react",
+      "@/types/sanity",
+      "@/components/providers/LanguageProvider"
+    ]
+  },
+  {
+    "file": "src/components/menu/DietaryDot.tsx",
+    "props": [
+      "type Props = {\n  isVeg: boolean;\n  size?: \"sm\" | \"md\";\n};"
+    ],
+    "classes": [
+      {
+        "line": 14,
+        "expression": "{`inline-flex items-center justify-center ${dim} border-2 ${color} rounded-sm flex-shrink-0`}"
+      },
+      {
+        "line": 18,
+        "expression": "{`${dotDim} ${dotColor} rounded-full`}"
+      }
+    ],
+    "events": [
+      {
+        "line": 16,
+        "name": "aria-label",
+        "value": "{isVeg ? \"Vegetarian\" : \"Non-Vegetarian\"}"
+      }
+    ],
+    "elements": {
+      "span": 2
+    },
+    "imports": []
+  },
+  {
+    "file": "src/components/menu/MenuItemCard.tsx",
+    "props": [
+      "type Props = {\n  item: MenuItem;\n  showRegional?: boolean;\n};"
+    ],
+    "classes": [
+      {
+        "line": 23,
+        "expression": "{`flex gap-3 p-3 border transition-all ${\n        isOutOfStock\n          ? \"bg-sand/40 border-sand opacity-60\"\n          : \"bg-white border-sand hover:border-gold/40 hover:shadow-sm\"\n      }`}"
+      },
+      {
+        "line": 30,
+        "expression": "\"relative w-20 h-20 shrink-0 overflow-hidden bg-sand\""
+      },
+      {
+        "line": 35,
+        "expression": "\"object-cover\""
+      },
+      {
+        "line": 40,
+        "expression": "\"absolute inset-0 bg-white/60 flex items-center justify-center\""
+      },
+      {
+        "line": 41,
+        "expression": "\"text-xs font-semibold text-charcoal text-center leading-tight px-1\""
+      },
+      {
+        "line": 49,
+        "expression": "\"flex-1 min-w-0\""
+      },
+      {
+        "line": 50,
+        "expression": "\"flex items-start justify-between gap-2\""
+      },
+      {
+        "line": 51,
+        "expression": "\"flex items-center gap-1.5 min-w-0\""
+      },
+      {
+        "line": 53,
+        "expression": "\"min-w-0\""
+      },
+      {
+        "line": 54,
+        "expression": "{`font-display font-normal text-sm leading-tight ${isOutOfStock ? \"text-warm-gray\" : \"text-midnight\"}`}"
+      },
+      {
+        "line": 58,
+        "expression": "\"text-xs text-warm-gray mt-0.5\""
+      },
+      {
+        "line": 62,
+        "expression": "\"flex flex-col items-end gap-1 shrink-0\""
+      },
+      {
+        "line": 63,
+        "expression": "{`font-semibold text-sm ${isOutOfStock ? \"text-warm-gray\" : \"text-gold\"}`}"
+      },
+      {
+        "line": 67,
+        "expression": "\"text-xs bg-sand text-warm-gray px-1.5 py-0.5\""
+      },
+      {
+        "line": 73,
+        "expression": "\"text-xs text-warm-gray mt-1 line-clamp-2 leading-relaxed\""
+      },
+      {
+        "line": 79,
+        "expression": "\"flex flex-wrap gap-1 mt-1.5\""
+      },
+      {
+        "line": 83,
+        "expression": "{`text-xs px-1.5 py-0.5 font-medium ${tagConfig.color}`}"
+      }
+    ],
+    "events": [],
+    "elements": {
+      "div": 9,
+      "Image": 1,
+      "span": 4,
+      "DietaryDot": 1,
+      "h3": 1,
+      "p": 2
+    },
+    "imports": [
+      "next/image",
+      "@/types/sanity",
+      "@/lib/sanity/image",
+      "@/lib/formatPrice",
+      "@/lib/constants",
+      "@/components/providers/LanguageProvider",
+      "./DietaryDot"
+    ]
+  },
+  {
+    "file": "src/components/menu/MenuSection.tsx",
+    "props": [
+      "type Props = {\n  categoryName: string;\n  categorySlug: string;\n  items: MenuItem[];\n  showRegional?: boolean;\n};"
+    ],
+    "classes": [
+      {
+        "line": 18,
+        "expression": "\"scroll-mt-16\""
+      },
+      {
+        "line": 19,
+        "expression": "\"font-display text-2xl font-bold text-stone-800 mb-4 px-1\""
+      },
+      {
+        "line": 22,
+        "expression": "\"grid grid-cols-1 md:grid-cols-2 gap-3\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "section": 1,
+      "h2": 1,
+      "div": 1,
+      "MenuItemCard": 1
+    },
+    "imports": [
+      "@/types/sanity",
+      "./MenuItemCard"
+    ]
+  },
+  {
+    "file": "src/components/order/CartPanel.tsx",
+    "props": [
+      "type Props = {\n  items: CartItem[];\n  onRemove: (itemId: string) => void;\n};"
+    ],
+    "classes": [
+      {
+        "line": 20,
+        "expression": "\"border border-dashed border-sand bg-cream p-6 text-center text-sm text-warm-gray\""
+      },
+      {
+        "line": 21,
+        "expression": "\"text-2xl mb-1\""
+      },
+      {
+        "line": 23,
+        "expression": "\"text-xs mt-1 text-warm-gray/70\""
+      },
+      {
+        "line": 29,
+        "expression": "\"border border-sand overflow-hidden\""
+      },
+      {
+        "line": 30,
+        "expression": "\"px-4 py-3 bg-midnight border-b border-charcoal flex items-center justify-between\""
+      },
+      {
+        "line": 31,
+        "expression": "\"font-display font-normal text-cream text-sm tracking-wide\""
+      },
+      {
+        "line": 32,
+        "expression": "\"text-xs text-warm-gray\""
+      },
+      {
+        "line": 37,
+        "expression": "\"divide-y divide-sand bg-white\""
+      },
+      {
+        "line": 39,
+        "expression": "\"flex items-center gap-3 px-4 py-3\""
+      },
+      {
+        "line": 40,
+        "expression": "\"flex-1 min-w-0\""
+      },
+      {
+        "line": 41,
+        "expression": "\"text-sm font-medium text-midnight truncate\""
+      },
+      {
+        "line": 42,
+        "expression": "\"text-xs text-warm-gray\""
+      },
+      {
+        "line": 46,
+        "expression": "\"flex items-center gap-2 shrink-0\""
+      },
+      {
+        "line": 47,
+        "expression": "\"text-sm font-semibold text-gold\""
+      },
+      {
+        "line": 53,
+        "expression": "\"text-warm-gray/50 hover:text-terracotta transition-colors text-lg leading-none\""
+      },
+      {
+        "line": 62,
+        "expression": "\"px-4 py-3 border-t border-sand flex items-center justify-between bg-sand\""
+      },
+      {
+        "line": 63,
+        "expression": "\"text-xs font-semibold text-charcoal uppercase tracking-wider\""
+      },
+      {
+        "line": 64,
+        "expression": "\"text-base font-bold text-gold\""
+      }
+    ],
+    "events": [
+      {
+        "line": 51,
+        "name": "onClick",
+        "value": "{() => onRemove(item.itemId)}"
+      },
+      {
+        "line": 52,
+        "name": "aria-label",
+        "value": "{`Remove ${item.name}`}"
+      }
+    ],
+    "elements": {
+      "div": 6,
+      "p": 5,
+      "h3": 1,
+      "span": 4,
+      "ul": 1,
+      "li": 1,
+      "button": 1
+    },
+    "imports": [
+      "@/types/cart",
+      "@/lib/formatPrice",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/order/CustomerDetailsForm.tsx",
+    "props": [
+      "type Errors = Partial<Record<keyof CustomerDetails, string>>;",
+      "type Props = {\n  value: CustomerDetails;\n  errors: Errors;\n  onChange: (updated: CustomerDetails) => void;\n};"
+    ],
+    "classes": [
+      {
+        "line": 30,
+        "expression": "\"space-y-4\""
+      },
+      {
+        "line": 31,
+        "expression": "\"font-display font-normal text-midnight text-base tracking-wide\""
+      },
+      {
+        "line": 34,
+        "expression": "\"block text-xs font-medium text-charcoal mb-1 uppercase tracking-wider\""
+      },
+      {
+        "line": 35,
+        "expression": "\"text-terracotta\""
+      },
+      {
+        "line": 42,
+        "expression": "{inputClass(!!errors.name)}"
+      },
+      {
+        "line": 44,
+        "expression": "\"text-xs text-terracotta mt-1\""
+      },
+      {
+        "line": 48,
+        "expression": "\"block text-xs font-medium text-charcoal mb-1 uppercase tracking-wider\""
+      },
+      {
+        "line": 49,
+        "expression": "\"text-terracotta\""
+      },
+      {
+        "line": 58,
+        "expression": "{inputClass(!!errors.phone)}"
+      },
+      {
+        "line": 60,
+        "expression": "\"text-xs text-terracotta mt-1\""
+      },
+      {
+        "line": 64,
+        "expression": "\"block text-xs font-medium text-charcoal mb-1 uppercase tracking-wider\""
+      },
+      {
+        "line": 70,
+        "expression": "\"w-full border border-sand px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-gold bg-cream text-midnight transition\""
+      },
+      {
+        "line": 79,
+        "expression": "\"block text-xs font-medium text-charcoal mb-1 uppercase tracking-wider\""
+      },
+      {
+        "line": 80,
+        "expression": "\"text-warm-gray\""
+      },
+      {
+        "line": 87,
+        "expression": "\"w-full border border-sand px-4 py-2.5 text-sm outline-none focus:ring-1 focus:ring-gold bg-cream text-midnight placeholder:text-warm-gray/60 resize-none transition\""
+      }
+    ],
+    "events": [
+      {
+        "line": 40,
+        "name": "onChange",
+        "value": "{(e) => set(\"name\", e.target.value)}"
+      },
+      {
+        "line": 54,
+        "name": "onChange",
+        "value": "{(e) => set(\"phone\", e.target.value.replace(/\\D/g, \"\"))}"
+      },
+      {
+        "line": 69,
+        "name": "onChange",
+        "value": "{(e) => set(\"pickupTime\", e.target.value)}"
+      },
+      {
+        "line": 84,
+        "name": "onChange",
+        "value": "{(e) => set(\"notes\", e.target.value)}"
+      }
+    ],
+    "elements": {
+      "div": 5,
+      "h3": 1,
+      "label": 4,
+      "span": 3,
+      "input": 2,
+      "p": 2,
+      "select": 1,
+      "option": 1,
+      "textarea": 1
+    },
+    "imports": [
+      "@/types/cart",
+      "@/lib/constants",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/order/QuantitySelector.tsx",
+    "props": [
+      "type Props = {\n  quantity: number;\n  onAdd: () => void;\n  onRemove: () => void;\n  disabled?: boolean;\n};"
+    ],
+    "classes": [
+      {
+        "line": 17,
+        "expression": "\"w-8 h-8 bg-gold text-midnight font-bold text-lg flex items-center justify-center hover:bg-[#b8943c] transition-colors disabled:opacity-40 disabled:cursor-not-allowed\""
+      },
+      {
+        "line": 25,
+        "expression": "\"flex items-center gap-2\""
+      },
+      {
+        "line": 29,
+        "expression": "\"w-8 h-8 border border-gold text-gold font-bold text-lg flex items-center justify-center hover:bg-gold/10 transition-colors\""
+      },
+      {
+        "line": 33,
+        "expression": "\"w-5 text-center font-semibold text-midnight text-sm\""
+      },
+      {
+        "line": 37,
+        "expression": "\"w-8 h-8 bg-gold text-midnight font-bold text-lg flex items-center justify-center hover:bg-[#b8943c] transition-colors\""
+      }
+    ],
+    "events": [
+      {
+        "line": 14,
+        "name": "onClick",
+        "value": "{onAdd}"
+      },
+      {
+        "line": 16,
+        "name": "aria-label",
+        "value": "\"Add item\""
+      },
+      {
+        "line": 27,
+        "name": "onClick",
+        "value": "{onRemove}"
+      },
+      {
+        "line": 28,
+        "name": "aria-label",
+        "value": "\"Remove one\""
+      },
+      {
+        "line": 35,
+        "name": "onClick",
+        "value": "{onAdd}"
+      },
+      {
+        "line": 36,
+        "name": "aria-label",
+        "value": "\"Add one more\""
+      }
+    ],
+    "elements": {
+      "button": 3,
+      "div": 1,
+      "span": 1
+    },
+    "imports": []
+  },
+  {
+    "file": "src/components/order/WhatsAppButton.tsx",
+    "props": [
+      "type Props = {\n  onClick: () => void;\n  disabled: boolean;\n};"
+    ],
+    "classes": [
+      {
+        "line": 16,
+        "expression": "\"space-y-2\""
+      },
+      {
+        "line": 20,
+        "expression": "\"w-full flex items-center justify-center gap-2 bg-green-700 hover:bg-green-800 disabled:bg-sand disabled:text-warm-gray disabled:cursor-not-allowed text-white font-semibold px-6 py-3.5 uppercase tracking-[0.15em] text-xs transition-colors\""
+      },
+      {
+        "line": 22,
+        "expression": "\"w-5 h-5 shrink-0\""
+      },
+      {
+        "line": 27,
+        "expression": "\"text-xs text-warm-gray text-center leading-relaxed\""
+      }
+    ],
+    "events": [
+      {
+        "line": 18,
+        "name": "onClick",
+        "value": "{onClick}"
+      }
+    ],
+    "elements": {
+      "div": 1,
+      "button": 1,
+      "svg": 1,
+      "path": 1,
+      "p": 1
+    },
+    "imports": [
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/providers/LanguageProvider.tsx",
+    "props": [],
+    "classes": [],
+    "events": [],
+    "elements": {
+      "LanguageContext.Provider": 1
+    },
+    "imports": [
+      "react",
+      "@/lib/i18n"
+    ]
+  },
+  {
+    "file": "src/components/ui/FloatingOrderButton.tsx",
+    "props": [],
+    "classes": [
+      {
+        "line": 12,
+        "expression": "\"fixed bottom-6 left-1/2 -translate-x-1/2 z-30\""
+      },
+      {
+        "line": 15,
+        "expression": "\"flex items-center gap-2 bg-gold text-midnight font-semibold px-6 py-3 shadow-xl hover:bg-[#b8943c] transition-colors text-xs uppercase tracking-[0.15em]\""
+      },
+      {
+        "line": 17,
+        "expression": "\"w-4 h-4\""
+      }
+    ],
+    "events": [],
+    "elements": {
+      "div": 1,
+      "Link": 1,
+      "svg": 1,
+      "path": 1
+    },
+    "imports": [
+      "next/link",
+      "@/components/providers/LanguageProvider",
+      "@/lib/i18n"
+    ]
+  }
+]

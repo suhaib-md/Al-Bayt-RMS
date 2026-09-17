@@ -1,0 +1,5550 @@
+{
+  "-bottom-6": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 46
+    }
+  ],
+  "-left-28": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 46
+    }
+  ],
+  "-right-28": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 76
+    }
+  ],
+  "-rotate-[15deg]": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 46
+    }
+  ],
+  "-top-6": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 76
+    }
+  ],
+  "-translate-x-1/2": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 12
+    }
+  ],
+  "absolute": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 40
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 76
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 40
+    }
+  ],
+  "antialiased": [
+    {
+      "file": "src/app/layout.tsx",
+      "line": 57
+    }
+  ],
+  "aspect-square": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 55
+    }
+  ],
+  "backdrop-blur-sm": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    }
+  ],
+  "bg-amber-50": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 43
+    }
+  ],
+  "bg-amber-600": [
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    }
+  ],
+  "bg-cream": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/app/layout.tsx",
+      "line": 57
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "bg-cream/95": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    }
+  ],
+  "bg-gold": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 92
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "bg-gold/10": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    }
+  ],
+  "bg-gold/20": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    }
+  ],
+  "bg-gold/40": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 29
+    }
+  ],
+  "bg-gold/50": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 32
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 121
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 122
+    }
+  ],
+  "bg-green-500": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 31
+    }
+  ],
+  "bg-green-700": [
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "bg-linear-to-b": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    }
+  ],
+  "bg-midnight": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 130
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 10
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    }
+  ],
+  "bg-sand": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 251
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 293
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 45
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 67
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    }
+  ],
+  "bg-sand/30": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 72
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    }
+  ],
+  "bg-sand/40": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    }
+  ],
+  "bg-stone-100": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 55
+    }
+  ],
+  "bg-terracotta": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 31
+    }
+  ],
+  "bg-warm-gray": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 31
+    }
+  ],
+  "bg-white": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 328
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 37
+    }
+  ],
+  "bg-white/60": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 40
+    }
+  ],
+  "block": [
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 79
+    }
+  ],
+  "border": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 72
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 115
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 328
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 123
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    }
+  ],
+  "border-2": [
+    {
+      "file": "src/components/menu/DietaryDot.tsx",
+      "line": 14
+    }
+  ],
+  "border-b": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    }
+  ],
+  "border-charcoal": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 99
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    }
+  ],
+  "border-cream/60": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    }
+  ],
+  "border-dashed": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    }
+  ],
+  "border-gold": [
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    }
+  ],
+  "border-gold/40": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    }
+  ],
+  "border-gold/60": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    }
+  ],
+  "border-midnight": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    }
+  ],
+  "border-sand": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 72
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 115
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 328
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 123
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "border-t": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 99
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    }
+  ],
+  "bottom-0": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    }
+  ],
+  "bottom-6": [
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 12
+    }
+  ],
+  "disabled:bg-sand": [
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "disabled:cursor-not-allowed": [
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "disabled:opacity-40": [
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    }
+  ],
+  "disabled:text-warm-gray": [
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "divide-sand": [
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 37
+    }
+  ],
+  "divide-y": [
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 37
+    }
+  ],
+  "drop-shadow-lg": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    }
+  ],
+  "fixed": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 12
+    }
+  ],
+  "flex": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 90
+    },
+    {
+      "file": "src/app/layout.tsx",
+      "line": 57
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 174
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 265
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 277
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 288
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 69
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 79
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 40
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 51
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 79
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "flex-1": [
+    {
+      "file": "src/app/layout.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 264
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 49
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 40
+    }
+  ],
+  "flex-col": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/layout.tsx",
+      "line": 57
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 62
+    }
+  ],
+  "flex-shrink-0": [
+    {
+      "file": "src/components/menu/DietaryDot.tsx",
+      "line": 14
+    }
+  ],
+  "flex-wrap": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 277
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 79
+    }
+  ],
+  "focus:ring-1": [
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "focus:ring-gold": [
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "font-bold": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 352
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    }
+  ],
+  "font-display": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 179
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 205
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 267
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 31
+    }
+  ],
+  "font-light": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 104
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 113
+    }
+  ],
+  "font-medium": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 281
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 83
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 79
+    }
+  ],
+  "font-normal": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 179
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 205
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 267
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 31
+    }
+  ],
+  "font-semibold": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 60
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 132
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 289
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 348
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 68
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "from-midnight/50": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 34
+    }
+  ],
+  "from-transparent": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    }
+  ],
+  "gap-1": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 277
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 79
+    }
+  ],
+  "gap-1.5": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 90
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 265
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 51
+    }
+  ],
+  "gap-2": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "gap-3": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 51
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 79
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 22
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 39
+    }
+  ],
+  "gap-4": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    }
+  ],
+  "gap-6": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 38
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 39
+    }
+  ],
+  "gap-8": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 211
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    }
+  ],
+  "grid": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 51
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 211
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 38
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 22
+    }
+  ],
+  "grid-cols-1": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 211
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 38
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 22
+    }
+  ],
+  "grid-cols-2": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 51
+    }
+  ],
+  "h-1": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 121
+    }
+  ],
+  "h-1.5": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 92
+    }
+  ],
+  "h-14": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    }
+  ],
+  "h-16": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 251
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 29
+    }
+  ],
+  "h-2": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 31
+    }
+  ],
+  "h-20": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 30
+    }
+  ],
+  "h-4": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 17
+    }
+  ],
+  "h-48": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 45
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 55
+    }
+  ],
+  "h-5": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 89
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 22
+    }
+  ],
+  "h-6": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 69
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 73
+    }
+  ],
+  "h-64": [
+    {
+      "file": "src/app/page.tsx",
+      "line": 123
+    }
+  ],
+  "h-8": [
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    }
+  ],
+  "h-[420px]": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 119
+    }
+  ],
+  "h-px": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 32
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 122
+    }
+  ],
+  "hidden": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 39
+    }
+  ],
+  "hover:bg-[#b8943c]": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "hover:bg-[#ddd0b8]": [
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    }
+  ],
+  "hover:bg-cream/10": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    }
+  ],
+  "hover:bg-gold/10": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    }
+  ],
+  "hover:bg-green-800": [
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "hover:bg-midnight": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    }
+  ],
+  "hover:border-gold/30": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    }
+  ],
+  "hover:border-gold/40": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    }
+  ],
+  "hover:prose-a:underline": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "hover:shadow-md": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    }
+  ],
+  "hover:shadow-sm": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    }
+  ],
+  "hover:text-cream": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    }
+  ],
+  "hover:text-gold": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 81
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 88
+    }
+  ],
+  "hover:text-green-400": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 46
+    }
+  ],
+  "hover:text-terracotta": [
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 53
+    }
+  ],
+  "hover:text-white": [
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 30
+    }
+  ],
+  "hover:underline": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 60
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 132
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 51
+    }
+  ],
+  "inline-block": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 92
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    }
+  ],
+  "inline-flex": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/menu/DietaryDot.tsx",
+      "line": 14
+    }
+  ],
+  "inset-0": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 40
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 40
+    }
+  ],
+  "items-center": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 90
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 174
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 288
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 69
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/menu/DietaryDot.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 40
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 51
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "items-end": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 62
+    }
+  ],
+  "items-start": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 211
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 265
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 50
+    }
+  ],
+  "justify-between": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 288
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    }
+  ],
+  "justify-center": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 174
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 69
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/components/menu/DietaryDot.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 40
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "leading-8": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "leading-none": [
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 53
+    }
+  ],
+  "leading-relaxed": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 182
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 32
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 27
+    }
+  ],
+  "leading-tight": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 267
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 54
+    }
+  ],
+  "left-0": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    }
+  ],
+  "left-1/2": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 12
+    }
+  ],
+  "lg:grid-cols-3": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 38
+    }
+  ],
+  "lg:grid-cols-[1fr_340px]": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 211
+    }
+  ],
+  "lg:hidden": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    }
+  ],
+  "lg:max-h-[calc(100vh-5.5rem)]": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 317
+    }
+  ],
+  "lg:overflow-y-auto": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 317
+    }
+  ],
+  "lg:pb-8": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 200
+    }
+  ],
+  "lg:sticky": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 317
+    }
+  ],
+  "lg:top-20": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 317
+    }
+  ],
+  "line-clamp-1": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 272
+    }
+  ],
+  "line-clamp-2": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 73
+    }
+  ],
+  "max-w-2xl": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 103
+    }
+  ],
+  "max-w-3xl": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 52
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 56
+    }
+  ],
+  "max-w-5xl": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 200
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 29
+    }
+  ],
+  "max-w-none": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "max-w-sm": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 175
+    }
+  ],
+  "mb-0.5": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 265
+    }
+  ],
+  "mb-1": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 272
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 277
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 21
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 79
+    }
+  ],
+  "mb-10": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 24
+    }
+  ],
+  "mb-2": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 179
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 202
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 216
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    }
+  ],
+  "mb-3": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 19
+    }
+  ],
+  "mb-4": [
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 19
+    }
+  ],
+  "mb-5": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 104
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 61
+    }
+  ],
+  "mb-6": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 182
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 26
+    }
+  ],
+  "mb-7": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 31
+    }
+  ],
+  "mb-8": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 201
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 113
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 119
+    }
+  ],
+  "md:flex": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 39
+    }
+  ],
+  "md:grid-cols-2": [
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 22
+    }
+  ],
+  "md:grid-cols-3": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    }
+  ],
+  "md:grid-cols-[1.1fr,0.9fr]": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 25
+    }
+  ],
+  "md:h-80": [
+    {
+      "file": "src/app/page.tsx",
+      "line": 123
+    }
+  ],
+  "md:hidden": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    }
+  ],
+  "md:text-7xl": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    }
+  ],
+  "md:text-sm": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 113
+    }
+  ],
+  "min-h-[60vh]": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 174
+    }
+  ],
+  "min-h-[80vh]": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 20
+    }
+  ],
+  "min-h-screen": [
+    {
+      "file": "src/app/layout.tsx",
+      "line": 57
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 69
+    }
+  ],
+  "min-w-0": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 264
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 49
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 51
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 53
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 40
+    }
+  ],
+  "ml-2": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 49
+    }
+  ],
+  "ml-4": [
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 30
+    }
+  ],
+  "mt-0.5": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 58
+    }
+  ],
+  "mt-1": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 208
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 288
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 60
+    }
+  ],
+  "mt-1.5": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 79
+    }
+  ],
+  "mt-10": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 82
+    }
+  ],
+  "mt-16": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 10
+    }
+  ],
+  "mt-4": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 77
+    }
+  ],
+  "mx-1.5": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 351
+    }
+  ],
+  "mx-auto": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 52
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 56
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 200
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 103
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 29
+    }
+  ],
+  "not-italic": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 31
+    }
+  ],
+  "object-cover": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 256
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 35
+    }
+  ],
+  "opacity-30": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 26
+    }
+  ],
+  "opacity-40": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 56
+    }
+  ],
+  "opacity-50": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    }
+  ],
+  "opacity-60": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    }
+  ],
+  "opacity-80": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 256
+    }
+  ],
+  "opacity-[0.13]": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 76
+    }
+  ],
+  "outline-none": [
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "overflow-hidden": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 115
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 251
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 123
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 40
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 29
+    }
+  ],
+  "overflow-x-auto": [
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 46
+    }
+  ],
+  "p-2": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 64
+    }
+  ],
+  "p-3": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    }
+  ],
+  "p-4": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 328
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 60
+    }
+  ],
+  "p-5": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 43
+    },
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 71
+    }
+  ],
+  "p-6": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 72
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 130
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    }
+  ],
+  "pb-2": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 46
+    }
+  ],
+  "pb-24": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 45
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 48
+    }
+  ],
+  "pb-28": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 200
+    }
+  ],
+  "placeholder:text-warm-gray/60": [
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "pointer-events-none": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 40
+    }
+  ],
+  "prose": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "prose-a:no-underline": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "prose-a:text-gold": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "prose-headings:font-display": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "prose-headings:font-normal": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "prose-headings:text-midnight": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "prose-stone": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    }
+  ],
+  "pt-1": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 102
+    }
+  ],
+  "pt-6": [
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 50
+    }
+  ],
+  "pt-8": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 52
+    }
+  ],
+  "px-1": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 19
+    }
+  ],
+  "px-1.5": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 281
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 67
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 83
+    }
+  ],
+  "px-2": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 293
+    }
+  ],
+  "px-3": [
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    }
+  ],
+  "px-4": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 52
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 50
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 56
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 174
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 200
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 104
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 103
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "px-5": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    }
+  ],
+  "px-6": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "px-8": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    }
+  ],
+  "py-0.5": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 281
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 293
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 67
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 83
+    }
+  ],
+  "py-1": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    }
+  ],
+  "py-1.5": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    }
+  ],
+  "py-10": [
+    {
+      "file": "src/app/page.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 11
+    }
+  ],
+  "py-12": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 25
+    }
+  ],
+  "py-14": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 23
+    }
+  ],
+  "py-16": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 215
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 222
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 18
+    }
+  ],
+  "py-2": [
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    }
+  ],
+  "py-2.5": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "py-3": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "py-3.5": [
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "py-4": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 99
+    }
+  ],
+  "py-5": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 82
+    }
+  ],
+  "py-6": [
+    {
+      "file": "src/app/page.tsx",
+      "line": 104
+    }
+  ],
+  "py-8": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 200
+    }
+  ],
+  "relative": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 251
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 45
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 103
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 30
+    }
+  ],
+  "resize-none": [
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "right-0": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    }
+  ],
+  "rotate-[165deg]": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 76
+    }
+  ],
+  "rounded-2xl": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 43
+    },
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 55
+    }
+  ],
+  "rounded-full": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 92
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 121
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/menu/DietaryDot.tsx",
+      "line": 18
+    }
+  ],
+  "rounded-sm": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/menu/DietaryDot.tsx",
+      "line": 14
+    }
+  ],
+  "scroll-mt-16": [
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 18
+    }
+  ],
+  "scroll-mt-24": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 317
+    }
+  ],
+  "scrollbar-hide": [
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 46
+    }
+  ],
+  "select-none": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 40
+    }
+  ],
+  "shadow-lg": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    }
+  ],
+  "shadow-sm": [
+    {
+      "file": "src/app/page.tsx",
+      "line": 123
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    }
+  ],
+  "shadow-xl": [
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "shrink-0": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 251
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 68
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 62
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 22
+    }
+  ],
+  "sm:flex-row": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 125
+    }
+  ],
+  "sm:grid-cols-2": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 38
+    }
+  ],
+  "sm:grid-cols-3": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 51
+    }
+  ],
+  "space-y-1": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 77
+    }
+  ],
+  "space-y-10": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 52
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 213
+    }
+  ],
+  "space-y-2": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 236
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 16
+    }
+  ],
+  "space-y-3": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 27
+    }
+  ],
+  "space-y-4": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 36
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 317
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 30
+    }
+  ],
+  "space-y-6": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 113
+    }
+  ],
+  "sticky": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 28
+    }
+  ],
+  "text-2xl": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 177
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 179
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 216
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 21
+    }
+  ],
+  "text-3xl": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 205
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 28
+    }
+  ],
+  "text-4xl": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 56
+    }
+  ],
+  "text-5xl": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    }
+  ],
+  "text-amber-700": [
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 51
+    }
+  ],
+  "text-base": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 31
+    }
+  ],
+  "text-center": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 175
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 215
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 222
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 104
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 24
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 103
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 26
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 99
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 27
+    }
+  ],
+  "text-charcoal": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 36
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 84
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 79
+    }
+  ],
+  "text-cream": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 348
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 31
+    }
+  ],
+  "text-gold": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 60
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 132
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 177
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 289
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 352
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 68
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 76
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 104
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 113
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    }
+  ],
+  "text-green-700": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 39
+    }
+  ],
+  "text-lg": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 53
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    }
+  ],
+  "text-midnight": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 179
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 205
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 267
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "text-right": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 96
+    }
+  ],
+  "text-sm": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 36
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 77
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 130
+    },
+    {
+      "file": "src/app/menu/[category]/page.tsx",
+      "line": 51
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 182
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 208
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 217
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 222
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 267
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 289
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 347
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 68
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 61
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 33
+    }
+  ],
+  "text-stone-400": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 215
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 222
+    }
+  ],
+  "text-stone-500": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/app/page.tsx",
+      "line": 69
+    }
+  ],
+  "text-stone-600": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 43
+    }
+  ],
+  "text-stone-800": [
+    {
+      "file": "src/components/menu/MenuSection.tsx",
+      "line": 19
+    }
+  ],
+  "text-terracotta": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 202
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 49
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 60
+    }
+  ],
+  "text-warm-gray": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 18
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 38
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 105
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 125
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 130
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 182
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 208
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 267
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 272
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 289
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 293
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 351
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 49
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 10
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 19
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 32
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 81
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 67
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 32
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 80
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 27
+    }
+  ],
+  "text-warm-gray/50": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 99
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 53
+    }
+  ],
+  "text-warm-gray/60": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 22
+    }
+  ],
+  "text-warm-gray/70": [
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 23
+    }
+  ],
+  "text-white": [
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "text-white/80": [
+    {
+      "file": "src/components/layout/AnnouncementBanner.tsx",
+      "line": 30
+    }
+  ],
+  "text-xl": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 233
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 14
+    }
+  ],
+  "text-xs": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 202
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 272
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 281
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 293
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 104
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 113
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 49
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 22
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 99
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 67
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 73
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 83
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 23
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 32
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 60
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 79
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "to-gold/60": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    }
+  ],
+  "to-midnight/80": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 34
+    }
+  ],
+  "top-0": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 28
+    }
+  ],
+  "top-16": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    }
+  ],
+  "tracking-[0.12em]": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    }
+  ],
+  "tracking-[0.15em]": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "tracking-[0.2em]": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 33
+    }
+  ],
+  "tracking-[0.3em]": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 113
+    }
+  ],
+  "tracking-[0.4em]": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 202
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 25
+    }
+  ],
+  "tracking-[0.5em]": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 104
+    }
+  ],
+  "tracking-wide": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 39
+    },
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 41
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 31
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 31
+    }
+  ],
+  "tracking-wider": [
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 79
+    }
+  ],
+  "transition": [
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    }
+  ],
+  "transition-all": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 243
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 42
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 23
+    }
+  ],
+  "transition-colors": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 35
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 71
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 81
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 44
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 88
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 53
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "truncate": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 41
+    }
+  ],
+  "uppercase": [
+    {
+      "file": "src/app/about/page.tsx",
+      "line": 30
+    },
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 187
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 202
+    },
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 356
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 25
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 85
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 104
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 108
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 113
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 128
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 134
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 14
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 28
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 58
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 55
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 98
+    },
+    {
+      "file": "src/components/layout/LanguageToggle.tsx",
+      "line": 13
+    },
+    {
+      "file": "src/components/menu/CategoryNav.tsx",
+      "line": 54
+    },
+    {
+      "file": "src/components/order/CartPanel.tsx",
+      "line": 63
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 64
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 79
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 15
+    }
+  ],
+  "w-1": [
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 121
+    }
+  ],
+  "w-1.5": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 92
+    }
+  ],
+  "w-12": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 120
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 122
+    }
+  ],
+  "w-14": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 176
+    }
+  ],
+  "w-16": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 251
+    }
+  ],
+  "w-2": [
+    {
+      "file": "src/components/home/OperatingHoursWidget.tsx",
+      "line": 31
+    }
+  ],
+  "w-20": [
+    {
+      "file": "src/components/menu/MenuItemCard.tsx",
+      "line": 30
+    }
+  ],
+  "w-4": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 37
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 48
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 17
+    }
+  ],
+  "w-5": [
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 82
+    },
+    {
+      "file": "src/components/layout/Footer.tsx",
+      "line": 89
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 33
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 22
+    }
+  ],
+  "w-6": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 69
+    },
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 73
+    }
+  ],
+  "w-8": [
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 27
+    },
+    {
+      "file": "src/components/home/AboutBlurb.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 32
+    },
+    {
+      "file": "src/components/home/FeaturedDishes.tsx",
+      "line": 34
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 17
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 29
+    },
+    {
+      "file": "src/components/order/QuantitySelector.tsx",
+      "line": 37
+    }
+  ],
+  "w-[520px]": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 46
+    },
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 76
+    }
+  ],
+  "w-full": [
+    {
+      "file": "src/app/contact/page.tsx",
+      "line": 119
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 70
+    },
+    {
+      "file": "src/components/order/CustomerDetailsForm.tsx",
+      "line": 87
+    },
+    {
+      "file": "src/components/order/WhatsAppButton.tsx",
+      "line": 20
+    }
+  ],
+  "w-px": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 37
+    }
+  ],
+  "z-10": [
+    {
+      "file": "src/components/home/HeroSection.tsx",
+      "line": 103
+    }
+  ],
+  "z-30": [
+    {
+      "file": "src/app/menu/page.tsx",
+      "line": 47
+    },
+    {
+      "file": "src/components/ui/FloatingOrderButton.tsx",
+      "line": 12
+    }
+  ],
+  "z-40": [
+    {
+      "file": "src/components/layout/Header.tsx",
+      "line": 28
+    }
+  ],
+  "z-50": [
+    {
+      "file": "src/app/order/page.tsx",
+      "line": 346
+    }
+  ]
+}

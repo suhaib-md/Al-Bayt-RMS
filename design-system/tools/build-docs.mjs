@@ -1,0 +1,6 @@
+import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createRequire} from 'node:module';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const runtime=process.env.CODEX_NODE_MODULES||'C:/Users/Muhammed suhaib/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules';
+const {marked}=createRequire(path.join(runtime,'package.json'))('marked');
+for(const name of fs.readdirSync(path.join(root,'docs')).filter(n=>n.endsWith('.md'))){const md=fs.readFileSync(path.join(root,'docs',name),'utf8');const title=md.split('\n')[0].replace(/^# /,'');const content=marked(md).replace(/href="([^"]+)\.md(#[^"]*)?"/g,'href="$1.html$2"');fs.writeFileSync(path.join(root,'docs',name.replace('.md','.html')),`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="stylesheet" href="../preview.css"></head><body><header class="top"><span class="brand">Al Bayt / Design system</span><a href="../visual-reference.html">Visual reference ↗</a></header><main class="doc">${content}</main></body></html>`)}console.log('Built five readable HTML documents.');
+

@@ -1,0 +1,244 @@
+{
+  "checkedAt": "2026-09-16T16:32:33.774Z",
+  "results": [
+    {
+      "width": 1440,
+      "tab": "foundations",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "components",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "website",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "overview",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "pos",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "tables",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "kitchen",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "bills",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "reports",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "menu",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "rms",
+      "screen": "settings",
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "tab": "handoff",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "foundations",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "components",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "website",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "overview",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "pos",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "tables",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "kitchen",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "bills",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "reports",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "menu",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "rms",
+      "screen": "settings",
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "tab": "handoff",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "foundations",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "components",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "website",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "overview",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "pos",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "tables",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "kitchen",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "bills",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "reports",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "menu",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "rms",
+      "screen": "settings",
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "tab": "handoff",
+      "overflow": false
+    },
+    {
+      "doc": "audit-and-differences.html",
+      "overflow": false
+    },
+    {
+      "doc": "components-and-interactions.html",
+      "overflow": false
+    },
+    {
+      "doc": "rms-ui-handoff.html",
+      "overflow": false
+    },
+    {
+      "doc": "source-inventory.html",
+      "overflow": false
+    },
+    {
+      "doc": "visual-spec.html",
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "remoteRequests": [],
+  "fonts": {
+    "inter": true,
+    "playfair": true
+  },
+  "changedSourceFiles": [],
+  "interactionChecks": [
+    "quantity",
+    "dialog open/escape/focus return",
+    "cart addition and total",
+    "menu search",
+    "kitchen transition"
+  ],
+  "scope": "Offline prototype QA; source reconstructions are not deployed website screenshots."
+}

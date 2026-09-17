@@ -1,0 +1,486 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Webapp visual specification</title><link rel="stylesheet" href="../preview.css"></head><body><header class="top"><span class="brand">Al Bayt / Design system</span><a href="../visual-reference.html">Visual reference ↗</a></header><main class="doc"><h1>Webapp visual specification</h1>
+<p>Source snapshot: 16 September 2026. Authority: current code in <code>albayt/src</code>, followed by installed Tailwind defaults. The older Word style guide and brand presentation provide supporting brand intent but contain several implementation discrepancies. This is a source audit, not a claim that a currently deployed build exactly matches the checkout.</p>
+<h2>1 Visual identity</h2>
+<p>Warm cream page backgrounds, midnight navy framing, gold actions, earthy accents and editorial serif headings define the app. Most functional containers have square corners and thin sand borders. The brand is expressed through typography and restrained colour rather than elaborate animation.</p>
+<p>The web header uses the restaurant name as a text wordmark, not the circular seal. Hero and story sections use gold rules, dots, a decorative Arabic letter and banana-leaf SVG line art. Preserve these as branding; use them sparingly around high-density staff workflows. English-only operational printing remains a separate SRS constraint.</p>
+<h3>Core colours</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Exact value</th>
+<th>Current roles</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--color-midnight</code></td>
+<td><code>#1A1A2E</code></td>
+<td>Header, footer, hero, cart header; main foreground</td>
+</tr>
+<tr>
+<td><code>--color-gold</code></td>
+<td><code>#C9A84C</code></td>
+<td>Primary buttons, active categories, prices, ornaments</td>
+</tr>
+<tr>
+<td><code>--color-cream</code></td>
+<td><code>#F5F0E8</code></td>
+<td>Body background, inputs, light text on dark</td>
+</tr>
+<tr>
+<td><code>--color-terracotta</code></td>
+<td><code>#B85C38</code></td>
+<td>Eyebrows, closed status, errors, spicy badge</td>
+</tr>
+<tr>
+<td><code>--color-olive</code></td>
+<td><code>#5C6B4F</code></td>
+<td>New-item badge</td>
+</tr>
+<tr>
+<td><code>--color-sand</code></td>
+<td><code>#E8DCC8</code></td>
+<td>Dividers, card outlines, placeholder images, muted fills</td>
+</tr>
+<tr>
+<td><code>--color-charcoal</code></td>
+<td><code>#2D2D3A</code></td>
+<td>Body text and dark-surface outlines</td>
+</tr>
+<tr>
+<td><code>--color-warm-gray</code></td>
+<td><code>#A39B8B</code></td>
+<td>Secondary copy, inactive navigation, metadata</td>
+</tr>
+<tr>
+<td><code>--color-deep-plum</code></td>
+<td><code>#3D2C3E</code></td>
+<td>Chef&#39;s Special badge</td>
+</tr>
+</tbody></table>
+<p>Exact source: <code>src/app/globals.css</code>, <code>@theme</code> block. <code>:root --background</code> and <code>--foreground</code> repeat cream and midnight. White card surfaces are Tailwind white, not a separately declared brand token.</p>
+<h3>Existing contextual values</h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Source use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>#B8943C</code></td>
+<td>Gold button hover; inline arbitrary class repeated across components</td>
+</tr>
+<tr>
+<td><code>#DDD0B8</code></td>
+<td>Inactive category hover</td>
+</tr>
+<tr>
+<td><code>#8A6B1A</code></td>
+<td>Dark-gold Bestseller badge text</td>
+</tr>
+<tr>
+<td><code>green-700</code>, <code>green-800</code></td>
+<td>WhatsApp action normal and hover</td>
+</tr>
+<tr>
+<td><code>green-500</code>, <code>green-700</code></td>
+<td>Open-hours dot and text</td>
+</tr>
+<tr>
+<td><code>green-600</code>, <code>red-600</code></td>
+<td>Existing dietary markers</td>
+</tr>
+<tr>
+<td><code>amber-600</code></td>
+<td>Announcement background</td>
+</tr>
+<tr>
+<td><code>amber-700</code></td>
+<td>Category-page back link</td>
+</tr>
+<tr>
+<td><code>stone-100/400/500/600/800</code>, <code>amber-50</code></td>
+<td>Isolated gallery, empty and loading states, category title</td>
+</tr>
+</tbody></table>
+<p>The installed Tailwind palette uses OKLCH values. Do not replace these names with remembered Tailwind v3 hex values. Exact installed values are in <code>tokens/tokens.json</code> and <code>reference/tailwind-theme.css</code>.</p>
+<h3>Transparency recipes</h3>
+<ul>
+<li>Hero image opacity 30 percent, covered by midnight 50 to 80 percent vertical gradient.</li>
+<li>Hero leaf motifs use gold at 13 percent element opacity and 7 percent fill opacity inside their SVG.</li>
+<li>Active and decorative backgrounds include gold at 10, 15 or 20 percent; gold borders range from 30 to 60 percent.</li>
+<li>Menu unavailable card: sand at 40 percent plus whole-card opacity 60 percent. Order unavailable row: sand at 30 percent plus whole-row opacity 50 percent.</li>
+<li>Image unavailable overlay: white at 60 percent. Order thumbnail opacity: 80 percent.</li>
+<li>Placeholder text: warm gray at 60 percent; cart remove icon: 50 percent; footer copyright: 50 percent.</li>
+</ul>
+<p>Opacity-modified colours depend on the surface beneath them. They are recipes, not new opaque colours. Whole-element opacity also fades the text and must not be used for critical RMS values.</p>
+<h2>2 Typography</h2>
+<p>The source imports Inter and Playfair Display with <code>next/font/google</code>, Latin subset and <code>display: swap</code>, exposing <code>--font-sans</code> and <code>--font-display</code> on the HTML element. Cached font-face files include language subsets and fallback metric adjustments. The preview uses copies of these local WOFF2 assets.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Role</th>
+<th>Declared fallback</th>
+<th>Cached variable range</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Inter</td>
+<td>Body, navigation, controls, amounts</td>
+<td>ui-sans-serif, system-ui, sans-serif</td>
+<td>Normal style, weights 100–900</td>
+</tr>
+<tr>
+<td>Playfair Display</td>
+<td>Brand and headings</td>
+<td>ui-serif, Georgia, serif</td>
+<td>Normal style, weights 400–900</td>
+</tr>
+</tbody></table>
+<p>Global h1, h2 and h3 use the display family. Most headings explicitly set weight 400; <code>MenuSection</code> is a weight-700 exception. Cart item names are Inter 500. Neither a new icon font nor an animation font exists.</p>
+<h3>Resolved size scale</h3>
+<table>
+<thead>
+<tr>
+<th>Utility</th>
+<th>Font size</th>
+<th>Default line height</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>text-xs</code></td>
+<td>12 px</td>
+<td>16 px</td>
+</tr>
+<tr>
+<td><code>text-sm</code></td>
+<td>14 px</td>
+<td>20 px</td>
+</tr>
+<tr>
+<td><code>text-base</code></td>
+<td>16 px</td>
+<td>24 px</td>
+</tr>
+<tr>
+<td><code>text-lg</code></td>
+<td>18 px</td>
+<td>28 px</td>
+</tr>
+<tr>
+<td><code>text-xl</code></td>
+<td>20 px</td>
+<td>28 px</td>
+</tr>
+<tr>
+<td><code>text-2xl</code></td>
+<td>24 px</td>
+<td>32 px</td>
+</tr>
+<tr>
+<td><code>text-3xl</code></td>
+<td>30 px</td>
+<td>36 px</td>
+</tr>
+<tr>
+<td><code>text-4xl</code></td>
+<td>36 px</td>
+<td>40 px</td>
+</tr>
+<tr>
+<td><code>text-5xl</code></td>
+<td>48 px</td>
+<td>48 px</td>
+</tr>
+<tr>
+<td><code>text-7xl</code></td>
+<td>72 px</td>
+<td>72 px</td>
+</tr>
+</tbody></table>
+<p>These are used values at a 16 px root, not fixed user-agent guarantees. <code>leading-tight</code> overrides to 1.25; <code>leading-relaxed</code> to 1.625; About body uses <code>leading-8</code> = 32 px. The source&#39;s <code>text-2xl</code> emoji is decorative content, not an icon-system size contract.</p>
+<h3>Role styles</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Header wordmark</td>
+<td>Playfair, 18 px, normal, cream, uppercase, 0.2 em tracking</td>
+</tr>
+<tr>
+<td>Footer wordmark</td>
+<td>Playfair, 20 px, cream, uppercase, 0.2 em tracking</td>
+</tr>
+<tr>
+<td>Hero title</td>
+<td>Playfair, 48 px below md and 72 px at md, normal, cream, uppercase, 0.15 em tracking, large drop shadow</td>
+</tr>
+<tr>
+<td>Hero eyebrow</td>
+<td>Inter, 12 px, weight 300, gold, uppercase, 0.5 em tracking</td>
+</tr>
+<tr>
+<td>Hero tagline</td>
+<td>Inter, 12 px then 14 px at md, weight 300, gold, uppercase, 0.3 em tracking</td>
+</tr>
+<tr>
+<td>Section title</td>
+<td>Playfair, 30 px, normal; 24 px on menu section with weight 700</td>
+</tr>
+<tr>
+<td>About and Contact title</td>
+<td>Playfair, 36 px, normal, midnight</td>
+</tr>
+<tr>
+<td>Order title</td>
+<td>Playfair, 30 px, normal, midnight</td>
+</tr>
+<tr>
+<td>Eyebrow</td>
+<td>Inter, 12 px, terracotta, uppercase, 0.4 em tracking</td>
+</tr>
+<tr>
+<td>Dish name</td>
+<td>Playfair, 14 px, normal, 1.25 line height</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>Inter, 14 px, weight 600, gold; cart total 16 px and weight 700</td>
+</tr>
+<tr>
+<td>Desktop navigation</td>
+<td>Inter, 14 px, 0.025 em tracking; mobile 16 px</td>
+</tr>
+<tr>
+<td>Primary button</td>
+<td>Inter, 12 px, weight 600, uppercase, 0.15 em tracking</td>
+</tr>
+<tr>
+<td>Input label</td>
+<td>Inter, 12 px, weight 500, charcoal, uppercase, 0.05 em tracking</td>
+</tr>
+<tr>
+<td>Badge</td>
+<td>Inter, 12 px, weight 500; no explicit extra tracking</td>
+</tr>
+</tbody></table>
+<p>Avoid extending 0.3–0.5 em tracking to long operational labels. Proposed RMS table cells, form values and monetary amounts use Inter with ordinary tracking and tabular numerals.</p>
+<h2>3 Spacing and geometry</h2>
+<p>The base spacing is 0.25 rem = 4 px. Used half-steps include 0.5 = 2 px, 1.5 = 6 px, 2.5 = 10 px and 3.5 = 14 px. Frequently used values: 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56 and 64 px. Source inventories preserve every utility occurrence and arbitrary value.</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Exact size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Standard wide wrapper</td>
+<td><code>max-w-5xl</code> = 1024 px; centred; 16 px horizontal padding</td>
+</tr>
+<tr>
+<td>Menu and About wrapper</td>
+<td><code>max-w-3xl</code> = 768 px</td>
+</tr>
+<tr>
+<td>Hero and story content</td>
+<td><code>max-w-2xl</code> = 672 px</td>
+</tr>
+<tr>
+<td>Sent-state copy wrapper</td>
+<td><code>max-w-sm</code> = 384 px</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>64 px high, horizontal padding 16 px</td>
+</tr>
+<tr>
+<td>Featured section</td>
+<td>56 px vertical padding; 24 px grid gap</td>
+</tr>
+<tr>
+<td>Story section</td>
+<td>64 px vertical padding</td>
+</tr>
+<tr>
+<td>Inner About and Contact sections</td>
+<td>48 px vertical padding</td>
+</tr>
+<tr>
+<td>Order section</td>
+<td>32 px top padding; 112 px bottom below lg</td>
+</tr>
+<tr>
+<td>Card interiors</td>
+<td>Common 12, 16, 20 or 24 px</td>
+</tr>
+<tr>
+<td>Footer</td>
+<td>64 px top margin; 40 px inner vertical padding; 32 px grid gaps</td>
+</tr>
+<tr>
+<td>Cart rows</td>
+<td>16 px horizontal and 12 px vertical padding</td>
+</tr>
+<tr>
+<td>Inputs</td>
+<td>16 px horizontal and 10 px vertical padding; 1 px border</td>
+</tr>
+<tr>
+<td>Quantity buttons</td>
+<td>32 by 32 px; count slot 20 px; gap 8 px</td>
+</tr>
+</tbody></table>
+<h3>Borders and corners</h3>
+<ul>
+<li>Most cards, buttons and fields are square: no explicit radius.</li>
+<li><code>rounded-sm</code> is <strong>4 px</strong> in the installed Tailwind v4 theme; used on featured cards, nav CTA, hours widget, dietary markers and order rows.</li>
+<li><code>rounded-2xl</code> is <strong>16 px</strong>; appears in the About gallery and its setup placeholder.</li>
+<li><code>rounded-full</code> makes dots circular.</li>
+<li>Standard border 1 px; dietary outer border 2 px. Empty cart and setup placeholders use dashed borders.</li>
+<li>Dividers use sand on light surfaces and charcoal on dark surfaces.</li>
+</ul>
+<h3>Elevation</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Installed value</th>
+<th>Current use</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>shadow-sm</td>
+<td><code>0 1px 3px 0 rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1)</code></td>
+<td>Hours, category active, menu hover, map</td>
+</tr>
+<tr>
+<td>shadow-md</td>
+<td><code>0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1)</code></td>
+<td>Featured-card hover</td>
+</tr>
+<tr>
+<td>shadow-lg</td>
+<td><code>0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1)</code></td>
+<td>Hero CTA, mobile cart bar</td>
+</tr>
+<tr>
+<td>shadow-xl</td>
+<td><code>0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1)</code></td>
+<td>Floating order action</td>
+</tr>
+</tbody></table>
+<p>There is no global modal elevation, dark-mode system, tooltip system or toast system in the webapp.</p>
+<h2>4 Breakpoints and layering</h2>
+<table>
+<thead>
+<tr>
+<th>Breakpoint</th>
+<th>Minimum width</th>
+<th>Existing changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Base</td>
+<td>0</td>
+<td>Single-column featured/menu/order; mobile header</td>
+</tr>
+<tr>
+<td>sm</td>
+<td>640 px</td>
+<td>Featured grid to 2 columns; hero actions to row; gallery to 3 columns</td>
+</tr>
+<tr>
+<td>md</td>
+<td>768 px</td>
+<td>Desktop header; menu to 2 columns; footer to 3; hero title 72 px</td>
+</tr>
+<tr>
+<td>lg</td>
+<td>1024 px</td>
+<td>Featured grid to 3 columns; order becomes menu plus 340 px summary; mobile cart bar hidden</td>
+</tr>
+<tr>
+<td>xl</td>
+<td>1280 px</td>
+<td>Default available; not a principal authored layout threshold</td>
+</tr>
+<tr>
+<td>2xl</td>
+<td>1536 px</td>
+<td>Default available; not a principal authored layout threshold</td>
+</tr>
+</tbody></table>
+<p>Header: sticky top 0, z40. Menu category strip: sticky top 64 px, z30, cream at 95 percent, small backdrop blur, 12 px vertical padding. Floating order CTA: fixed bottom 24 px, horizontally centred, z30. Mobile cart: fixed bottom 0, z50. Hero content: z10.</p>
+<p>Category content uses scroll margin 64 px, whereas the fixed header plus category strip occupies more than 64 px. Verify anchor visibility when reusing. The order summary scroll target uses 96 px scroll margin. At lg the summary sticks 80 px from top, with max-height <code>calc(100vh - 5.5rem)</code> and vertical overflow auto.</p>
+<h2>5 Website route layouts</h2>
+<h3>Home</h3>
+<p>Shared optional announcement, header, flexible main, footer. Hero minimum height 80 vh; optional first Sanity hero image. Centred copy and two CTAs. Hours widget below uses 24 px vertical padding. Featured dishes: 1/2/3-column grid; absent entirely when empty. Story block: dark, centred, absent without content. Optional map: 256 px tall below md and 320 px at md. Footer follows with its 64 px margin.</p>
+<h3>Menu</h3>
+<p>Sticky category strip, narrow 768 px wrapper, 32 px top padding and 40 px section spacing. Categories without items are omitted. Each category has a title and 1/2-column card grid with 12 px gaps. Fixed takeaway action sits above the viewport bottom; page reserves 96 px bottom padding. The <code>table</code> URL parameter is read but not displayed or connected to ordering.</p>
+<h3>Category menu</h3>
+<p>768 px wrapper, 24 px top spacing, amber back link, same MenuSection and floating action. Missing category calls the framework not-found response; no custom branded not-found component is authored.</p>
+<h3>Order</h3>
+<p>1024 px wrapper and header block. Below 1024 px: one column, cart/form later in document, fixed bottom review bar once items exist. At 1024 px: <code>1fr 340px</code>, 32 px gap; right summary sticks and scrolls if tall. Menu thumbnails are 64 px; one-line description truncation. Form and WhatsApp action appear only with a nonempty cart. After opening WhatsApp, the source swaps to its confirmation screen; this does not establish restaurant acceptance.</p>
+<h3>About</h3>
+<p>768 px width, 48 px vertical padding, 32 px vertical gaps. Eyebrow, 36 px title, tagline. Sanity Portable Text uses the typography plugin, charcoal body, 32 px line height and gold links. Square gallery cells in 2/3 columns, 12 px gap and 16 px radius. White bordered menu-link panel at the end.</p>
+<h3>Contact</h3>
+<p>1024 px wrapper, 48 px vertical padding, 24 px gaps. White contact panel and sand-tinted hours panel use 24 px padding. Today row has gold at 20 percent. Map is 420 px tall. The authored <code>md:grid-cols-[1.1fr,0.9fr]</code> uses a comma, which is not a valid track separator in standard <code>grid-template-columns</code>; treat a 1.1fr/0.9fr split as intended, not verified rendering. Use a space or Tailwind underscore for RMS layouts.</p>
+<h3>Studio</h3>
+<p>An embedded <code>NextStudio</code> loaded client-side. Its internal controls come from Sanity, not the custom restaurant design system. Do not present Sanity&#39;s editor UI as an Al Bayt RMS component library.</p>
+<h2>6 Images icons and brand assets</h2>
+<table>
+<thead>
+<tr>
+<th>Context</th>
+<th>Container</th>
+<th>Requested source</th>
+<th>Treatment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hero</td>
+<td>Full cover, minimum 80 vh</td>
+<td>1200 by 800</td>
+<td>Cover, 30 percent opacity; 20 by 14 blurred preview</td>
+</tr>
+<tr>
+<td>Featured dish</td>
+<td>192 px tall</td>
+<td>400 by 280</td>
+<td>Cover; sand plus plate emoji if missing</td>
+</tr>
+<tr>
+<td>Menu item</td>
+<td>80 by 80</td>
+<td>160 by 160</td>
+<td>Cover, lazy; optional unavailable overlay</td>
+</tr>
+<tr>
+<td>Order item</td>
+<td>64 by 64</td>
+<td>128 by 128</td>
+<td>Cover, lazy, opacity 80 percent</td>
+</tr>
+<tr>
+<td>About gallery</td>
+<td>Square grid cell</td>
+<td>400 by 400</td>
+<td>Cover; first eager and others lazy</td>
+</tr>
+</tbody></table>
+<p>Images are generated from Sanity asset references, not shipped in the checked-in UI. No approved restaurant photographs are included in this handoff. The reference preview uses sample text and plain image placeholders. Existing inline SVGs provide hamburger, close, telephone, WhatsApp, Instagram, Facebook and leaf motifs. Plus, minus, arrows, check mark and emoji are text glyphs. There is no installed shared icon library.</p>
+<p>The supplied seal SVG uses a 512 px canvas, 200-unit viewBox, midnight square, gold double circle and gold AB letter paths. Brand presentation guidance states clear space of one A cap-height and minimum wordmark width 120 px digital or 30 mm print. This is brand guidance, not a hardcoded web component rule. Receipt output should use the approved English text identity and printer-tested monochrome assets.</p>
+<h2>7 Motion and persistence</h2>
+<p>Transitions resolve to 150 ms with cubic-bezier(0.4, 0, 0.2, 1). <code>transition-colors</code> is common; <code>transition-all</code> appears on cards and category buttons; form inputs use the broader <code>transition</code>. There are no authored keyframe entrance animations or skeleton loaders.</p>
+<p>Global smooth scrolling and <code>scrollIntoView({behavior: &#39;smooth&#39;})</code> drive category navigation. IntersectionObserver marks categories active within a band defined by <code>rootMargin: &#39;-30% 0px -60% 0px&#39;</code>. Active category buttons scroll horizontally into view. The strip hides its scrollbar.</p>
+<p>Mobile header opens instantly and closes on selected navigation links. Announcement dismissal uses <code>sessionStorage</code> key <code>announcement_dismissed</code>. Language preference uses <code>localStorage</code> key <code>language</code>, with English initial render and stored-language update after mount. Cart is React reducer state, not persistent storage. Hours refresh every 60 seconds. RMS persistence must follow the SRS server acknowledgements rather than copy the cart&#39;s in-memory lifecycle.</p>
+<h2>8 Source coverage</h2>
+<p>Exact source copies, class expressions, component props, event handlers and utility occurrences accompany this document. The source snapshot includes UI helpers, translations and types needed to interpret the screens. <code>source-manifest.json</code> records hashes; no credentials, environment files or customer records are included. Proposed RMS styles have distinct names and are not written into these extracted copies.</p>
+</main></body></html>

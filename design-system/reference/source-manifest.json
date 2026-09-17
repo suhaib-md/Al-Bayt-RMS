@@ -1,0 +1,216 @@
+{
+  "captured": "2026-09-16",
+  "scope": "UI source and supporting types/helpers; excludes secrets, backend routes and customer data",
+  "files": [
+    {
+      "source": "albayt/src/app/about/page.tsx",
+      "sha256": "ed0c657dcc442494d69366c8e86e67608222089a0d9323fc425fb63a1d65ffa8",
+      "snapshot": "reference/webapp/src/app/about/page.tsx"
+    },
+    {
+      "source": "albayt/src/app/contact/page.tsx",
+      "sha256": "14cfea4171a042f967f570754c39fbceadf26bd0df14d7fc978088d5b43e64a3",
+      "snapshot": "reference/webapp/src/app/contact/page.tsx"
+    },
+    {
+      "source": "albayt/src/app/globals.css",
+      "sha256": "760b7f6647b4517991155e62101ffad8aa666c5d6448fcd1b1394615a28bfff8",
+      "snapshot": "reference/webapp/src/app/globals.css"
+    },
+    {
+      "source": "albayt/src/app/layout.tsx",
+      "sha256": "c9f2e3e837e759752a6d09026ef7cf5097e778d9a224322fe5ce176f08af9f59",
+      "snapshot": "reference/webapp/src/app/layout.tsx"
+    },
+    {
+      "source": "albayt/src/app/menu/page.tsx",
+      "sha256": "9f6f956afa58cb0b6eadd92755ce42a1f67087f057e3a611045d413fcd849152",
+      "snapshot": "reference/webapp/src/app/menu/page.tsx"
+    },
+    {
+      "source": "albayt/src/app/menu/[category]/page.tsx",
+      "sha256": "763147f2d60039574d53b8c2a827e0b22021e9e0367cb993f1c10fc420020eb5",
+      "snapshot": "reference/webapp/src/app/menu/[category]/page.tsx"
+    },
+    {
+      "source": "albayt/src/app/order/page.tsx",
+      "sha256": "8230a9f12e26c3043629e4fa656cd2ac68d71dca09feb1a7660741f9e4f6119c",
+      "snapshot": "reference/webapp/src/app/order/page.tsx"
+    },
+    {
+      "source": "albayt/src/app/page.tsx",
+      "sha256": "b3fc78834ef67c90b60c3f9806a8c32f059c0ccd25fe21e1a14d798e900409bf",
+      "snapshot": "reference/webapp/src/app/page.tsx"
+    },
+    {
+      "source": "albayt/src/app/robots.ts",
+      "sha256": "5898480213de1fd8579d77ea94425a3a94b573aaaf23a2f6d13623efbd7e53c9",
+      "snapshot": "reference/webapp/src/app/robots.ts"
+    },
+    {
+      "source": "albayt/src/app/sitemap.ts",
+      "sha256": "0fa1b721bea33602a2c992b06decec5a5dd3000af9076917fe9a0ef12987a72d",
+      "snapshot": "reference/webapp/src/app/sitemap.ts"
+    },
+    {
+      "source": "albayt/src/app/studio/[[...tool]]/page.tsx",
+      "sha256": "d7b76e5d2cfaebf5f1c573ae3ec2d7978662e5456404c15c6eb3e6820adb7833",
+      "snapshot": "reference/webapp/src/app/studio/[[...tool]]/page.tsx"
+    },
+    {
+      "source": "albayt/src/app/studio/[[...tool]]/StudioClient.tsx",
+      "sha256": "165d45eea8e8f6da15a2fb4305eeba93d61bd979bd4b7220e92455ec0a5989e8",
+      "snapshot": "reference/webapp/src/app/studio/[[...tool]]/StudioClient.tsx"
+    },
+    {
+      "source": "albayt/src/components/home/AboutBlurb.tsx",
+      "sha256": "dc7586fa24d9c23f806895ed2207ed500a8ca15ff9dae113eeb0691b2bd60553",
+      "snapshot": "reference/webapp/src/components/home/AboutBlurb.tsx"
+    },
+    {
+      "source": "albayt/src/components/home/FeaturedDishes.tsx",
+      "sha256": "4693c25028148ef38e0472a6163b2c63a8451d1595f3a15537b6c6190e5019bd",
+      "snapshot": "reference/webapp/src/components/home/FeaturedDishes.tsx"
+    },
+    {
+      "source": "albayt/src/components/home/HeroSection.tsx",
+      "sha256": "789ffadb129d33ff2c3f127410e26c0ab6ed09b366a066aa13f43e73a7c02f51",
+      "snapshot": "reference/webapp/src/components/home/HeroSection.tsx"
+    },
+    {
+      "source": "albayt/src/components/home/OperatingHoursWidget.tsx",
+      "sha256": "1b51599e7331acb11a619b047f6d564435d199498fb364cf8fe93d2d29f52761",
+      "snapshot": "reference/webapp/src/components/home/OperatingHoursWidget.tsx"
+    },
+    {
+      "source": "albayt/src/components/layout/AnnouncementBanner.tsx",
+      "sha256": "9f699419105f09625a2239a73da2a949ea3ee2a2a36e9d21449cfdc7c289a517",
+      "snapshot": "reference/webapp/src/components/layout/AnnouncementBanner.tsx"
+    },
+    {
+      "source": "albayt/src/components/layout/Footer.tsx",
+      "sha256": "428b4b977cf0a4c6a5f86ba636884b028313f0ef551fb0572a1ca5d9a50261de",
+      "snapshot": "reference/webapp/src/components/layout/Footer.tsx"
+    },
+    {
+      "source": "albayt/src/components/layout/Header.tsx",
+      "sha256": "29e9f21e393264d62a50954b2968d0919cdb5ca3d7ace4e7907781c4bbe96cdc",
+      "snapshot": "reference/webapp/src/components/layout/Header.tsx"
+    },
+    {
+      "source": "albayt/src/components/layout/LanguageToggle.tsx",
+      "sha256": "b1acd15a55785c834cf96389ae1c1afa435779b182414f936d231e3cfcb3e6c9",
+      "snapshot": "reference/webapp/src/components/layout/LanguageToggle.tsx"
+    },
+    {
+      "source": "albayt/src/components/menu/CategoryNav.tsx",
+      "sha256": "c7a13556e36201f973b7a21c6ead84914c9d00bd9f672938ff67ee767917d253",
+      "snapshot": "reference/webapp/src/components/menu/CategoryNav.tsx"
+    },
+    {
+      "source": "albayt/src/components/menu/DietaryDot.tsx",
+      "sha256": "eb018f169c4681b590fb20f1ed3a0fa1606b8b82a4b8ba4f972ec5bfb73a1331",
+      "snapshot": "reference/webapp/src/components/menu/DietaryDot.tsx"
+    },
+    {
+      "source": "albayt/src/components/menu/MenuItemCard.tsx",
+      "sha256": "902f03f067adc3e8702c37041d0b333b21460ea720320054542661de653e51fe",
+      "snapshot": "reference/webapp/src/components/menu/MenuItemCard.tsx"
+    },
+    {
+      "source": "albayt/src/components/menu/MenuSection.tsx",
+      "sha256": "a8de54a277347c01396c544af4089ffc6b5dd9fb18a5afda1cbaf44104496065",
+      "snapshot": "reference/webapp/src/components/menu/MenuSection.tsx"
+    },
+    {
+      "source": "albayt/src/components/order/CartPanel.tsx",
+      "sha256": "d0cb34bc6b504dc31580acf939ea69a909c921d866a391658f02b03e3b547a0f",
+      "snapshot": "reference/webapp/src/components/order/CartPanel.tsx"
+    },
+    {
+      "source": "albayt/src/components/order/CustomerDetailsForm.tsx",
+      "sha256": "978916c857ded826eb761eb53aeda6cada1f0550c7cf90f07ec1d20af240bec2",
+      "snapshot": "reference/webapp/src/components/order/CustomerDetailsForm.tsx"
+    },
+    {
+      "source": "albayt/src/components/order/QuantitySelector.tsx",
+      "sha256": "77a037074198b54c2d608562616e566d985629a12199c72c836e54f58b94fe98",
+      "snapshot": "reference/webapp/src/components/order/QuantitySelector.tsx"
+    },
+    {
+      "source": "albayt/src/components/order/WhatsAppButton.tsx",
+      "sha256": "c031cb058b63df9fd5f3dde892fbef0febb10ed6c44cb45549cee60c359fbc12",
+      "snapshot": "reference/webapp/src/components/order/WhatsAppButton.tsx"
+    },
+    {
+      "source": "albayt/src/components/providers/LanguageProvider.tsx",
+      "sha256": "5d0fefd699131f6d05e7db8fa182fdb1b26e424847612540e2ff22cba8db1f13",
+      "snapshot": "reference/webapp/src/components/providers/LanguageProvider.tsx"
+    },
+    {
+      "source": "albayt/src/components/ui/FloatingOrderButton.tsx",
+      "sha256": "e61ac4890deaf7942af0193b6387cd9a2d6f234661d1e5497e1313488d81f915",
+      "snapshot": "reference/webapp/src/components/ui/FloatingOrderButton.tsx"
+    },
+    {
+      "source": "albayt/src/lib/constants.ts",
+      "sha256": "e17c1e64d9f2deab3e77c6dfc892f3e33e0b93e1426272f1b218b6d1f563f45b",
+      "snapshot": "reference/webapp/src/lib/constants.ts"
+    },
+    {
+      "source": "albayt/src/lib/formatPrice.ts",
+      "sha256": "e3deab509a29b21e533cef9777749348d24ae5c2245d4f429e14b707617f07d6",
+      "snapshot": "reference/webapp/src/lib/formatPrice.ts"
+    },
+    {
+      "source": "albayt/src/lib/hours.ts",
+      "sha256": "a0fa1e8716529f1aaf3759743682ab3237ace7800c7da4b885b809a335e1e9d1",
+      "snapshot": "reference/webapp/src/lib/hours.ts"
+    },
+    {
+      "source": "albayt/src/lib/i18n.ts",
+      "sha256": "6e0709a1779a8438dd338dbfc20471009ab09a365a126939f4b1d4925e6fbb14",
+      "snapshot": "reference/webapp/src/lib/i18n.ts"
+    },
+    {
+      "source": "albayt/src/lib/sanity/client.ts",
+      "sha256": "9787171ab41beb88045da11067a44576f6c9527c068c1043f3dea83deb6d8aca",
+      "snapshot": "reference/webapp/src/lib/sanity/client.ts"
+    },
+    {
+      "source": "albayt/src/lib/sanity/image.ts",
+      "sha256": "538a2744750f47ff74284f7ae1413faefa6265a17b265c8a1c4d6cdca8955d74",
+      "snapshot": "reference/webapp/src/lib/sanity/image.ts"
+    },
+    {
+      "source": "albayt/src/lib/sanity/queries.ts",
+      "sha256": "ec28ba8b8e8e8b96304aea43ea320a724ac12c37a1ef89ae55a526cf6bf519a6",
+      "snapshot": "reference/webapp/src/lib/sanity/queries.ts"
+    },
+    {
+      "source": "albayt/src/lib/whatsapp.ts",
+      "sha256": "e6bed8b54e684336b7f578ad57380668793a725be90ee51be8499599d9060b04",
+      "snapshot": "reference/webapp/src/lib/whatsapp.ts"
+    },
+    {
+      "source": "albayt/src/types/cart.ts",
+      "sha256": "1060835502ce54229a3fb3ee03edfbb519d1211c3eef9fd2915b36bd6572ee74",
+      "snapshot": "reference/webapp/src/types/cart.ts"
+    },
+    {
+      "source": "albayt/src/types/sanity.ts",
+      "sha256": "2fb2efcb59c06172f8df4cca4a0dfc8083ed9f8e01775954e1678d53d5be53ee",
+      "snapshot": "reference/webapp/src/types/sanity.ts"
+    },
+    {
+      "source": "albayt/package.json",
+      "sha256": "b824c23358d17d8d11497842c994ce1e9a87c7b441d87d7b4937c97ec7a3dfdd",
+      "snapshot": "reference/webapp/package.json"
+    },
+    {
+      "source": "albayt/postcss.config.mjs",
+      "sha256": "dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde",
+      "snapshot": "reference/webapp/postcss.config.mjs"
+    }
+  ]
+}

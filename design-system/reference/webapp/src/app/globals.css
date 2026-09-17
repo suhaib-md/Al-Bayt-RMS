@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  /* ── Brand Colors ── */
+  --color-midnight: #1A1A2E;
+  --color-gold: #C9A84C;
+  --color-cream: #F5F0E8;
+  --color-terracotta: #B85C38;
+  --color-olive: #5C6B4F;
+  --color-sand: #E8DCC8;
+  --color-charcoal: #2D2D3A;
+  --color-warm-gray: #A39B8B;
+  --color-deep-plum: #3D2C3E;
+
+  /* ── Typography ── */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+}
+
+:root {
+  --background: #F5F0E8;
+  --foreground: #1A1A2E;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* Smooth scroll for category nav */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Scrollbar for category nav on mobile */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

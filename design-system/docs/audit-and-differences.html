@@ -1,0 +1,151 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audit and differences to resolve during RMS adaptation</title><link rel="stylesheet" href="../preview.css"></head><body><header class="top"><span class="brand">Al Bayt / Design system</span><a href="../visual-reference.html">Visual reference ↗</a></header><main class="doc"><h1>Audit and differences to resolve during RMS adaptation</h1>
+<p>This is a source-based UI audit. It does not modify the website, perform a complete accessibility certification or infer that the deployed site uses the same build.</p>
+<h2>Authoritative differences</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Older guide or likely assumption</th>
+<th>Current source evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Framework</td>
+<td>Guide names Next.js 15</td>
+<td>package.json declares Next.js ^16.2.3</td>
+</tr>
+<tr>
+<td>Small radius</td>
+<td>Guide describes 2 px</td>
+<td>Installed Tailwind rounded-sm is 0.25 rem = 4 px</td>
+</tr>
+<tr>
+<td>All headings normal</td>
+<td>Guide states consistent weight 400</td>
+<td>MenuSection category title uses font-bold</td>
+</tr>
+<tr>
+<td>All cards square or small</td>
+<td>Guide omits large radii</td>
+<td>About gallery and fallback use rounded-2xl = 16 px</td>
+</tr>
+<tr>
+<td>Dietary inner dot</td>
+<td>Guide gives 10 px for small</td>
+<td>Small is 8 px; medium is 10 px</td>
+</tr>
+<tr>
+<td>Cart item font</td>
+<td>Broad guide suggests display font</td>
+<td>Cart item names use Inter medium</td>
+</tr>
+<tr>
+<td>Contextual amber</td>
+<td>Guide gives familiar v3 hex</td>
+<td>Tailwind v4 theme defines amber-600 in OKLCH</td>
+</tr>
+<tr>
+<td>Contact split</td>
+<td>Looks like intended two columns</td>
+<td>Authored comma-separated arbitrary grid requires correction before reuse</td>
+</tr>
+<tr>
+<td>Order completion</td>
+<td>Confirmation says sent</td>
+<td>State is set after opening WhatsApp, without confirmation of send or acceptance</td>
+</tr>
+</tbody></table>
+<h2>Measured contrast pairs</h2>
+<p>Ratios below use opaque sRGB values and the WCAG luminance calculation. They do not account for opacity, font weight, anti-aliasing or imagery. Normal-text AA reference is 4.5:1; large text 3:1. See <a href="https://www.w3.org/WAI/WCAG22/Techniques/general/G18.html">W3C</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Ratio</th>
+<th>RMS decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Midnight on cream</td>
+<td>15.04:1</td>
+<td>Preserve for primary text</td>
+</tr>
+<tr>
+<td>Midnight on gold</td>
+<td>7.46:1</td>
+<td>Preserve primary CTA</td>
+</tr>
+<tr>
+<td>Gold on white</td>
+<td>2.29:1</td>
+<td>Keep decorative; use darker amount/text colour</td>
+</tr>
+<tr>
+<td>Gold on cream</td>
+<td>2.01:1</td>
+<td>Do not use for essential small text</td>
+</tr>
+<tr>
+<td>Warm gray on white</td>
+<td>2.76:1</td>
+<td>Replace operational metadata with darker semantic token</td>
+</tr>
+<tr>
+<td>Warm gray on cream</td>
+<td>2.43:1</td>
+<td>Same change required for readable small text</td>
+</tr>
+<tr>
+<td>Warm gray on midnight</td>
+<td>6.19:1</td>
+<td>Suitable opaque supporting text on dark</td>
+</tr>
+<tr>
+<td>Terracotta on cream</td>
+<td>4.00:1</td>
+<td>Darken small error text in RMS</td>
+</tr>
+<tr>
+<td>Sand on white</td>
+<td>1.35:1</td>
+<td>Decorative divider only; control boundaries need stronger treatment where needed</td>
+</tr>
+<tr>
+<td>Proposed muted on cream</td>
+<td>4.91:1</td>
+<td>Use #706758</td>
+</tr>
+<tr>
+<td>Proposed accent text on cream</td>
+<td>5.02:1</td>
+<td>Use #80621F</td>
+</tr>
+<tr>
+<td>Proposed danger on cream</td>
+<td>5.79:1</td>
+<td>Use #9D4029</td>
+</tr>
+<tr>
+<td>Proposed control border on cream</td>
+<td>3.13:1</td>
+<td>Use #938675 for necessary light-surface control boundaries</td>
+</tr>
+</tbody></table>
+<h2>Interaction fixes for the RMS</h2>
+<ol>
+<li>Associate visible labels with form fields, add aria-invalid and linked error descriptions.</li>
+<li>Apply disabled logic consistently to both nonzero quantity controls. Increase frequent actions from 32 to 44 px targets.</li>
+<li>Separate decrement-one from remove-line wording and sent-item amendment actions.</li>
+<li>Add aria-current to navigation and aria-expanded/controls to disclosures. Provide clear focus and Escape behaviour.</li>
+<li>Replace in-memory-only order success with persisted pending/saved/rejected states. Opening a messaging app is not order acceptance.</li>
+<li>Provide dedicated loading, empty, error and retry states. Do not display a failed fetch as an empty restaurant menu.</li>
+<li>Respect reduced motion for both global CSS and JavaScript scrolling.</li>
+<li>Do not fade critical prices, status text and recovery actions with whole-card opacity.</li>
+<li>Ensure sticky anchors account for all stacked bars; reserve safe-area and bottom-action space.</li>
+<li>Prevent unrecognised category data from crashing the ordering list; use a visible fallback category or validated catalogue error.</li>
+<li>Scope fonts/styles to RMS components; replace the global all-heading display rule where dense panel headers need Inter.</li>
+<li>Use exact-decimal/server-calculated money from the RMS instead of copying the website&#39;s floating-point cart arithmetic.</li>
+</ol>
+<h2>Boundaries and omissions</h2>
+<p>The existing website has no branded modal, toast, PIN keypad, reporting grid, table tile, KDS ticket, refund flow, loading skeleton or persistent offline banner. Designs for these are new proposals in this package. Sanity Studio is third-party UI. The previews use sample content and do not include runtime CMS photography. The full snapshots preserve class expressions and UI copy beyond the curated specimens.</p>
+</main></body></html>

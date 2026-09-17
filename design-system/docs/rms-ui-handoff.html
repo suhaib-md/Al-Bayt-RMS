@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RMS UI and UX handoff</title><link rel="stylesheet" href="../preview.css"></head><body><header class="top"><span class="brand">Al Bayt / Design system</span><a href="../visual-reference.html">Visual reference ↗</a></header><main class="doc"><h1>RMS UI and UX handoff</h1>
+<p><strong>Status: proposed RMS adaptation.</strong> This document extends the extracted website styles for the SRS workflows. The visual reference is a design prototype with sample data, not a functional POS and not evidence of client approval.</p>
+<h2>1 Carry forward the identity</h2>
+<p>Preserve midnight, gold and cream; retain sand dividers, Playfair page titles and Inter controls. Use mostly 0–4 px radii. Reserve wide uppercase tracking for short section labels and major actions. The POS should have compact working space, explicit operational feedback and stable action placement.</p>
+<p>The app root is <code>.ab-rms</code>. <code>tokens/rms.css</code> supplies semantic variables and reusable CSS recipes. Website-source CSS and the proposed extension remain separate. English labels and English print content follow the SRS; branding on screens does not introduce additional print-language requirements.</p>
+<h3>Semantic colour mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Token</th>
+<th>Value or source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App canvas</td>
+<td><code>--rms-canvas</code></td>
+<td>Cream</td>
+</tr>
+<tr>
+<td>Surface</td>
+<td><code>--rms-surface</code></td>
+<td>White</td>
+</tr>
+<tr>
+<td>Navigation frame</td>
+<td><code>--rms-frame</code></td>
+<td>Midnight</td>
+</tr>
+<tr>
+<td>Primary foreground</td>
+<td><code>--rms-text</code></td>
+<td>Midnight</td>
+</tr>
+<tr>
+<td>Secondary readable text</td>
+<td><code>--rms-muted</code></td>
+<td>Proposed <code>#706758</code></td>
+</tr>
+<tr>
+<td>Accent text on light</td>
+<td><code>--rms-accent-text</code></td>
+<td>Proposed <code>#80621F</code></td>
+</tr>
+<tr>
+<td>Primary button fill</td>
+<td><code>--rms-primary</code></td>
+<td>Gold; midnight text</td>
+</tr>
+<tr>
+<td>Control outline</td>
+<td><code>--rms-control-border</code></td>
+<td>Proposed <code>#938675</code></td>
+</tr>
+<tr>
+<td>Decorative divider</td>
+<td><code>--rms-divider</code></td>
+<td>Sand</td>
+</tr>
+<tr>
+<td>Success or ready</td>
+<td><code>--rms-success</code></td>
+<td>Proposed <code>#44603B</code></td>
+</tr>
+<tr>
+<td>Warning or pending</td>
+<td><code>--rms-warning</code></td>
+<td>Proposed <code>#80621F</code></td>
+</tr>
+<tr>
+<td>Danger or failure</td>
+<td><code>--rms-danger</code></td>
+<td>Proposed <code>#9D4029</code></td>
+</tr>
+<tr>
+<td>Informational</td>
+<td><code>--rms-info</code></td>
+<td>Proposed <code>#385A75</code></td>
+</tr>
+</tbody></table>
+<p>Gold remains the brand accent but should not carry 12–14 px totals on white. Use midnight for amounts; darker accent for secondary emphasis. Every status has a text label and may have an icon. Semantic status colours must not be confused with dietary indicators.</p>
+<h2>2 Global layout</h2>
+<p>At 1280 px and above: fixed-width 208 px midnight navigation, 64 px workspace header, 24 px content padding, and flexible content. POS uses flexible menu plus 360 px summary with 24 px gap. At the target 1366 by 768 viewport, the shell and summary must remain usable without horizontal page scrolling.</p>
+<p>At 1024–1279 px: navigation collapses to a labelled compact rail or drawer and the summary may reduce to 320 px. At 768–1023 px: header navigation drawer, menu and summary displayed through explicit tabs or a slide-over; a persistent summary button shows current count and amount. Under 768 px: one-column workflows with 16 px padding and a bottom summary action. Mobile supports secondary workflows and previews; the desktop POS layout remains the primary target.</p>
+<p>Use CSS <code>minmax(0,1fr)</code> and <code>min-width:0</code> for flexible columns. Tables may have their own labelled horizontal scroll region; surrounding pages must not overflow. Sticky summary actions need bottom safe-area padding and sufficient content clearance.</p>
+<h3>Typography and density</h3>
+<p>Page heading: Playfair 28–30 px / 36 px, weight 400. Panel heading: Inter 16 px / 24 px, weight 600. Body and interactive labels: Inter 14 px / 20 px minimum for the dense desktop mode. Primary quantities and money: 16–20 px tabular numerals. KDS ticket number: 24 px; item name: 18–20 px. Metadata: 12 px only when noncritical. Default controls and icon-button hit areas are at least 44 px high and wide where applicable.</p>
+<h3>Navigation and continuity</h3>
+<p>Sections: Overview, POS, Tables, Kitchen, Bills, Reports, Menu and Settings. Each shows the active section with gold fill or a clear gold rule plus text. Header carries page title, current business day, staff identity, local connection status and lock action. Save state remains visible near the order reference. Do not hide unsaved or disconnected work behind a toast.</p>
+<h2>3 Screen specifications</h2>
+<h3>Sign in and lock</h3>
+<p>Compact cream/white credential panel against midnight framing; approved brand wordmark above. Identify staff before PIN entry. Owner password route is separate. Fields have visible labels, masked values, validation and lockout text. Show the current device identity and connectivity without revealing private transaction data. Unlock returns to the saved workflow only after reauthorisation. Provide a keyboard-accessible recovery route.</p>
+<h3>Overview</h3>
+<p>Four summary cards: invoiced sales, confirmed collections, active orders and occupied tables. Each amount has a business-day label and tax basis. Below: active-order list, kitchen delay overview and persistent backup/printer alerts. Summary cards use white with sand outlines, 20 px padding and restrained gold accents. A “New order” action stays at the top. Empty day state explains how to open trading rather than displaying unexplained zeroes.</p>
+<h3>POS</h3>
+<p>Left: order type, table/session context, search field, category chips and selectable item cards. Right: order reference, saved indicator, unsent and sent item groups, quantities, modifiers, charges and totals. Keep “Send KOT” separate from “Preview bill” and payment actions. Sent lines show their batch and require an amendment flow for cancellation. A disabled item displays “Unavailable”; no opaque grey-only cue.</p>
+<p>Variant selection uses a labelled dialog with required choices and an explicit “Add item” action. Paid modifiers show their amounts before addition. Notes belong to the item or order with a visible distinction. Item names may wrap two lines in the menu, but full names and modifiers are readable in order details. Images are optional; text-only mode is the default practical choice for offline use.</p>
+<p>Operational states: no order, empty order, saved draft, pending save, save rejected, conflict, disconnected, KOT queued, KOT adapter accepted, print uncertain and kitchen amendment awaiting acknowledgement. Menu browsing remains possible while connection state warns that saves cannot be confirmed. Disable repeat submission during a pending operation, while preserving the SRS retry identity.</p>
+<h3>Tables</h3>
+<p>Tiles in an adaptive grid, minimum width 140 px, minimum height 116 px, 16 px gap. Show table label, state text, party size and elapsed session time. Free: neutral/olive cue; occupied: midnight text with gold cue; bill requested: warning; awaiting clearance: plum/neutral cue. Colour is never the only label. Select a tile to show the running session or a seat-guests dialog.</p>
+<p>Transfer and merge use source/target previews and an explicit confirmation. A conflict dialog explains that another operator changed the table and offers refresh/review. Closing a paid table waits for fulfilment and departure according to the SRS.</p>
+<h3>Kitchen</h3>
+<p>Card grid with 16 px gaps; minimum card width 260 px. Header shows KOT number, table/takeaway reference and elapsed time. Item text 18–20 px, quantity in a fixed aligned slot, modifiers immediately below. Visual priority border plus “New”, “Preparing”, “Partially ready”, “Ready” or “Amended” text. Thresholds come from settings, not colour hardcoding. “Mark preparing” and “Mark ready” remain large and consistent.</p>
+<p>Dark KDS is optional styling on <code>.ab-rms[data-theme=&#39;dark&#39;]</code>: midnight canvas, charcoal panels, cream main text and warm-gray supporting text. Positive/warning/danger foregrounds lighten specifically for dark surfaces. Keep connection and sound-enabled indicators persistently visible. Reduced-motion mode replaces flashing with a stable high-contrast amendment label. Completed cards leave the queue but stay in history.</p>
+<h3>Billing and payment</h3>
+<p>Draft preview displays the exact line items, taxes, discounts, charges and rounding. Draft/final/duplicate labels must be prominent. A payment dialog shows the amount due at 24–30 px, payment-method choices, amount tendered, change or balance, and a clear confirmation action. Manual UPI confirmation includes an explicit verification step. “Awaiting confirmation” must not share the success treatment.</p>
+<p>Split-by-item uses checkboxes with quantities and a continuously reconciled remainder. Split payment shows method, amount and status rows under one invoice. Credits and refunds display original document links, reason, approval identity and execution status. Use the danger treatment only for actions that need attention, not all ordinary settlement actions.</p>
+<h3>Bills and reports</h3>
+<p>Searchable list with date/business-day filters, payment status filter, row count, empty-result message and clear-filter action. Table header uses small uppercase Inter; money is right-aligned, tabular, and never truncated. Long names wrap or open detail. Sort controls announce direction. CSV/PDF export shows current filters and pending state. Reprints show the original invoice number and “Duplicate” preview.</p>
+<p>Reports distinguish invoiced sales from collections. Charts need labels, text summaries and a table alternative. Use gold/midnight/olive/plum series with direct labels, not colour-only legends. Loading preserves filter state; failed exports offer retry without implying that a file was produced.</p>
+<h3>Menu administration</h3>
+<p>List English operational name, portion, current price, source revision and local availability. Show Sanity-owned fields separately from local operational controls. Availability changes show pending publication and last sync time. Expiring local price overrides carry a visible label, reason and expiry. Do not present a local saved state as successful website publication.</p>
+<h3>Settings backup and day close</h3>
+<p>Settings have sections for restaurant, staff, tax, printers, business day, sync and backup. Critical changes require validation and appropriate approval. Printer cards show known healthy, unavailable or unknown, plus test print and queue. Backup panel shows separate timestamps for local and external copies.</p>
+<p>Day close is a guided sequence: review outstanding work, count cash, inspect variance, confirm exceptions, then close. Never hide unresolved work in a collapsed default panel. Restore uses a blocking maintenance dialog with backup timestamp, compatibility result and recovery consequences before approval. The design should follow SRS recovery rules rather than invent an easy destructive reset.</p>
+<h2>4 Shared component contracts</h2>
+<table>
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Required props and states</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Button</td>
+<td>Variant, size, disabled, pending, leading icon; native button type; prevent duplicate action; labelled pending state</td>
+</tr>
+<tr>
+<td>Field</td>
+<td>ID, visible label, optional hint, required, error, disabled; linked description and aria-invalid</td>
+</tr>
+<tr>
+<td>Status badge</td>
+<td>Semantic tone, visible label, optional icon; no click behaviour unless a real button</td>
+</tr>
+<tr>
+<td>Panel</td>
+<td>Title, optional description/actions, content; no unnecessary nested card borders</td>
+</tr>
+<tr>
+<td>Quantity control</td>
+<td>Item label, value, min/max, disabled, increment/decrement; pending server state separate</td>
+</tr>
+<tr>
+<td>Dialog</td>
+<td>Title, description, cancel/confirm labels, safe focus placement, Escape policy, focus trap and return</td>
+</tr>
+<tr>
+<td>Table tile</td>
+<td>Table/session labels, state, elapsed, selected, action; accessible button name</td>
+</tr>
+<tr>
+<td>Ticket card</td>
+<td>KOT reference, batch, items, elapsed, urgency, fulfilment state and action callbacks</td>
+</tr>
+<tr>
+<td>Data table</td>
+<td>Caption, headers, sort state, row action, empty/loading/error states and exact money formatting</td>
+</tr>
+<tr>
+<td>Persistent banner</td>
+<td>Connection/printer/backup state, severity, explanation and recovery action; dismissal only when safe</td>
+</tr>
+</tbody></table>
+<p>Primary action: gold/midnight. Secondary: white/midnight with control border. Danger: dark terracotta/white. Loading: retain width, show verb such as “Saving…” and aria-busy. Disabled: retain readable reason nearby, with no hover feedback. Focus: 2 px midnight outline offset 3 px on light; gold or cream on dark.</p>
+<h2>5 Interaction and accessibility rules</h2>
+<p>Use 150 ms colour/border changes to match the website. Proposed panel transitions may use 180 ms; avoid animating financial values, scrolling work away or moving primary actions. Respect <code>prefers-reduced-motion</code> with immediate transitions and nonanimated scrolling.</p>
+<p>All controls must work with keyboard. Native buttons activate with Enter/Space. Disclosure controls use aria-expanded and aria-controls. Filter buttons use aria-pressed when appropriate. Dialog opening focuses the first meaningful safe control; closing restores trigger focus. New save/payment results use a polite live region; critical blocking failures use an alert sparingly.</p>
+<p>Tab order follows visual reading order. Errors are linked to fields and summarised after submission. Do not require hover to read modifiers or full invoice amounts. At 200 percent zoom, content may stack; no essential actions may disappear. Essential touch controls use a project target of 44 px, which is intentionally larger than WCAG 2.2 AA&#39;s 24 px minimum target criterion and its exceptions. <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum">W3C target size</a></p>
+<p>Normal text should meet 4.5:1 contrast; large text 3:1. The calculated pairs in <code>reference/contrast.json</code> help choose tokens, but do not replace end-to-end testing of actual states, opacity and images. <a href="https://www.w3.org/WAI/WCAG22/Techniques/general/G18.html">W3C contrast technique</a></p>
+<h2>6 Printing style</h2>
+<p>Screen typography is not the thermal-printer typography contract. English-only 80 mm output uses printer-supported fonts, black on white, clear hierarchy, aligned quantities/amounts and prominent document type. Avoid backgrounds, colour-dependent states, faint sand dividers and decorative wide tracking. “DRAFT BILL”, “DUPLICATE” and “KOT AMENDMENT” must remain recognisable on the actual printer. Use INR if its character set cannot reliably print the rupee symbol.</p>
+<h2>7 Handoff acceptance checklist</h2>
+<ul>
+<li>Approve visual identity and proposed semantic colours independently from business scope.</li>
+<li>Verify 1366 by 768 POS, 1024 px tablet, 768 px portrait and 390 px mobile layouts.</li>
+<li>Confirm full item names, long modifiers, large amounts, empty menus and unavailable variants remain legible.</li>
+<li>Verify keyboard-only operation, visible focus, associated field errors and modal focus return.</li>
+<li>Verify pending, disconnected, conflict, printer-uncertain and payment-unverified states have distinct copy and actions.</li>
+<li>Confirm local fonts and critical icons work with internet disabled.</li>
+<li>Confirm no visual success state precedes the correct backend acknowledgement.</li>
+<li>Print real English KOT and bill samples before finalising thermal spacing and line widths.</li>
+</ul>
+<p>Suggested implementation sequence: import tokens and fonts; build accessible primitives; implement shell and POS; then KDS/tables; then settlement, reports and settings. Keep the source snapshot untouched as an audit reference.</p>
+</main></body></html>

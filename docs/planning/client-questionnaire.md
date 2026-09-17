@@ -1,0 +1,92 @@
+# Deferred client questionnaire — before opening
+
+Created 17 September 2026. The restaurant has not opened. These questions are intentionally deferred until the client can answer them, during final configuration/handover preparation **before go-live**, rather than blocking generic development. No unanswered field represents consent. Already-confirmed project directions remain in [decisions.md](decisions.md).
+
+Each question starts **Deferred / unanswered** unless its wording records an existing answer. Record the response, respondent/authority, date, configuration version, evidence and affected tests when answered. Tax/document rules require accountant input; hardware answers require compatibility evidence. Reopen only affected implementation/tests when answers change.
+
+## A. Service walkthrough — original P01.1 questions
+
+| ID | Client question | Related decision |
+| --- | --- | --- |
+| Q01 | Who uses the system: owner, cashier, waiters, kitchen? Can one person cover multiple roles while using their own account? | DEC-05 |
+| Q02 | Do waiters enter orders on devices, or pass them to the cashier? How many simultaneous entry devices? | DEC-03/05 |
+| Q03 | Must seating record guest count? Can parties move, group or merge tables? | DEC-03/07 |
+| Q04 | Confirm explicit Send KOT after review, with additions sent as new incremental tickets. Who dispatches? | DEC-05 |
+| Q05 | Will kitchen service use paper tickets, a display or both? Where are devices located? | DEC-02 |
+| Q06 | Who may cancel unsent items? Which sent/prepared cancellations need approval, and whose approval? | DEC-05 |
+| Q07 | Is takeaway paid at placement, collection or either? Are name/phone optional, and when is contact information needed? | DEC-06/11 |
+| Q08 | Who reviews WhatsApp requests, confirms price/availability with the customer and manually enters accepted orders? | DEC-05/10 |
+| Q09 | Is dine-in usually served before billing? When is prepayment permitted or expected? | DEC-06/07 |
+| Q10 | How will staff use item-based split drafts and multiple cash/UPI payments against one bill? | DEC-06/13 |
+| Q11 | Who verifies UPI in the trusted merchant/bank channel? How are unverified receipts escalated? They must remain pending until verified. | DEC-05/06 |
+| Q12 | Is staff clearance required after fulfilment/payment, or immediate release after completed service and departure? | DEC-07 |
+| Q13 | Who opens/counts/closes cash? Will service continue after midnight, and what trading-date policy applies? | DEC-07 |
+| Q14 | Expected busiest-hour orders, daily volume, simultaneous staff and kitchen devices? | DEC-03 |
+| Q15 | What fallback will staff use for internet, printer, LAN or laptop failure? Which errors should training emphasise? There is no existing operation to observe yet. | DEC-02/08 |
+
+## B. Hardware and site
+
+| ID | Client question | Related decision |
+| --- | --- | --- |
+| Q16 | Windows 11 is selected: what exact laptop, CPU/RAM, free storage, browser and installation permissions will be available? | DEC-01 |
+| Q17 | Which counter/kitchen printer models, USB/LAN interfaces and drivers will be purchased? Is a cash drawer required? | DEC-02 |
+| Q18 | Which KDS devices, screen sizes, sound capability and mounting locations will be used? | DEC-02 |
+| Q19 | What private/guest network separation, router coverage and stable addressing are available? Who manages HTTPS device trust? | DEC-02 |
+| Q20 | Who controls host sleep/lid/update settings, and what backup power supports router/printers as well as laptop? | DEC-01/02 |
+| Q21 | Confirm final table labels, zones, capacities and count; the 10–12 four-seat estimate is adjustable, not final inventory. | DEC-03 |
+
+## C. Menu, permissions and operating policy
+
+| ID | Client question | Related decision |
+| --- | --- | --- |
+| Q22 | What is the final English catalogue, portions, prices, required/optional modifiers, notes and availability policy? | DEC-10/13 |
+| Q23 | Which packaging or other explicit charges apply, at order or item level, and with what approved tax treatment? | DEC-04/10 |
+| Q24 | Who owns the Sanity project and approves source IDs/schema extensions? Who controls RMS availability after cutover? | DEC-10 |
+| Q25 | Who may make emergency price overrides, for how long and with what approval/reason? | DEC-05/10 |
+| Q26 | What operator discount limits, cancellation rules, refund approvers and availability-editing permissions apply? | DEC-05 |
+| Q27 | Confirm login/idle-lock/KDS session policies, staff identities, owner recovery contact and session-revocation responsibility. | DEC-05 |
+| Q28 | What cutoff reminder, opening float, cash-movement approval limits, variance tolerance and carry-forward exceptions apply? | DEC-07 |
+| Q29 | What pickup estimates, packing notes, maximum line quantities, note limits and kitchen attention thresholds suit service? | DEC-03/10/13 |
+
+## D. Finance and document configuration
+
+| ID | Client/accountant question | Related decision |
+| --- | --- | --- |
+| Q30 | What verified legal/receipt identity, address, registration status and registration fields apply? | DEC-04/13 |
+| Q31 | Which tax profiles/rates/components, inclusive/exclusive pricing, discount/charge treatment and rounding rules are approved? Supply exact expected examples. | DEC-04 |
+| Q32 | Which invoice series, financial-year rules and opening numbers apply? What issued-document cancellation/credit process is approved? | DEC-04 |
+| Q33 | What B2B particulars and transaction types must be supported in the final configuration? | DEC-04 |
+| Q34 | Cash/manual UPI are confirmed. Which merchant channels/references provide receipt/refund evidence, and how are duplicates/disputes resolved? | DEC-06 |
+| Q35 | What refund destination, execution evidence and approval procedure apply to cash and manual UPI? | DEC-05/06 |
+| Q36 | Which English draft/final/duplicate/KOT wording, monochrome identity assets and accountant-review export fields are approved? | DEC-04/13 |
+
+## E. Recovery, privacy, acceptance and handover
+
+| ID | Client question | Related decision |
+| --- | --- | --- |
+| Q37 | What physically separate backup destination, responsible person, retention and external-copy schedule will be used? | DEC-08 |
+| Q38 | Is encryption required, who holds recovery keys, and which recovery-point/time targets can be supported by actual equipment? | DEC-08 |
+| Q39 | What paper fallback references and post-outage reconciliation procedure do owner/accountant approve? | DEC-07/08 |
+| Q40 | Which customer details are necessary, who can export them, and what retention/anonymisation rules apply? | DEC-11 |
+| Q41 | Who owns accounts, source/licensing rights and support responsibility? What budget, milestones, warranty and maintenance terms are agreed separately? | DEC-12 |
+| Q42 | Who supplies/repairs hardware, receives training, approves UAT and signs off go-live? What installation window is available? | DEC-01/02/12 |
+| Q43 | Are there opening balances, pre-existing transactions or records requiring an explicit cutover reconciliation? Historical sales migration is excluded unless separately selected. | DEC-04/07 |
+| Q44 | Confirm the installed release, menu/settings, tested devices, successful restore, training and accepted nonblocking defects before authorising go-live. | DEC-01–13 |
+| Q45 | Baseline-only scope is confirmed. Has any new optional requirement arisen that needs a separate change request? Do not implement options by default. | DEC-09 |
+
+## Answer record template
+
+```text
+Question ID(s):
+Status: Deferred / Answered / Validated / Superseded
+Answer and effective date:
+Client/accountant/technical respondent:
+Evidence or approval reference (no secrets):
+Affected DEC/SRS IDs and configuration fields:
+Development assumption being replaced:
+Migration/history implications:
+Tests and hardware checks to rerun:
+Verified by/date:
+```
+
+Review the complete questionnaire during P21 configuration/UAT preparation, preferably before final packaging when answers are available. Resolve relevant answers before production use, not after first live sales. Outstanding client decisions do not prevent implementing configurable generic logic against synthetic fixtures. They do prevent claiming final client configuration/hardware acceptance.

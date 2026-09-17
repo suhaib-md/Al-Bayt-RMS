@@ -1,0 +1,357 @@
+# Individual SRS requirement traceability
+
+Prepared during P00.3 on 16 September 2026. Source: [AB-RMS-SRS-002 v2.0](../requirements/source/Al%20Bayt%20RMS%20SRS.md). Owners refer to subphases in [AGENTS.md](../../AGENTS.md).
+
+This index covers every individually numbered source entry, including objectives, baseline requirements, decisions, acceptance scenarios and optional scope. It does not claim any functional requirement is accepted. Existing scaffold evidence remains in [current-state.md](current-state.md); project decisions remain in [decisions.md](decisions.md).
+
+## How to maintain the matrix
+
+Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workflow model](preopening-workflows.md). The user authorised generic development against configurable assumptions while client answers are collected in [questionnaire](client-questionnaire.md). DEC rows remain open/partial as recorded; no implementation or acceptance status is promoted by this exception. P01.1 evidence documents proposed service only, not actual restaurant practice.
+
+- The primary subphase owns delivery and evidence; supporting subphases complete integration. A primary phase alone cannot certify a cross-cutting requirement.
+- Listed AT IDs are relevant acceptance families, not a claim that each one independently proves the entire row. Expand the exact requirement into positive, negative and boundary cases during the owning subphase.
+- Consult the source ID for its full normative text. Include exact monetary expectations, role/retry failures and hardware evidence where applicable.
+- Replace Pending with Implemented, Verified or Accepted only when the corresponding evidence exists; keep these distinct in progress records.
+- For decision entries, a confirmed project direction does not equal accountant/hardware/client sign-off. Optional rows stay excluded until approved change control.
+- Add an evidence path, release/schema, environment, dataset, tester/date, expected/actual result and limitations when tested. No evidence yet means no acceptance claim.
+
+## Coverage
+
+208 unique source identifiers; 22 acceptance scenarios; 13 decisions. Every entry has a primary subphase, supporting ownership and verification route.
+
+## OBJ
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| OBJ-01 | P07.1 | P19.1, P22.5 | AT-01, AT-15, AT-22 | Demonstration and approved outcome record | Pending verification | Not yet recorded |
+| OBJ-02 | P19.5 | P19.1, P22.5 | AT-01, AT-15, AT-22 | Demonstration and approved outcome record | Pending verification | Not yet recorded |
+| OBJ-03 | P14.5 | P19.1, P22.5 | AT-01, AT-15, AT-22 | Demonstration and approved outcome record | Pending verification | Not yet recorded |
+| OBJ-04 | P22.4 | P19.1, P22.5 | AT-01, AT-15, AT-22 | Demonstration and approved outcome record | Pending verification | Not yet recorded |
+| OBJ-05 | P11.5 | P19.1, P22.5 | AT-01, AT-15, AT-22 | Demonstration and approved outcome record | Pending verification | Not yet recorded |
+
+## SCP
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| SCP-01 | P17.6 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| SCP-02 | P16.5 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| SCP-03 | P17.5 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| SCP-04 | P01.2 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| SCP-05 | P17.4 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| SCP-06 | P02.1 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| SCP-07 | P07.2 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| SCP-08 | P16.5 | P01.2, P17.6 | AT-15, AT-16, AT-22 | Scope review and full baseline demonstration | Pending verification | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+
+## ENV
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| ENV-01 | P03.2 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-02 | P20.1 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-03 | P01.3 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-04 | P02.1 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-05 | P02.1 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-06 | P19.4 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-07 | P20.3 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-08 | P20.3 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-09 | P21.2 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| ENV-10 | P01.3 | P20.6, P21.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Environment/hardware inspection and outage/deployment test | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+
+## ACC
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| ACC-01 | P04.2 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+| ACC-02 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+| ACC-03 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+| ACC-04 | P04.5 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+| ACC-05 | P04.3 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+| ACC-06 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+| ACC-07 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+
+## MEN
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| MEN-01 | P05.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-02 | P05.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-03 | P05.3 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-04 | P10.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-05 | P05.5 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-06 | P07.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-07 | P05.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-08 | P10.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-09 | P05.3 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+
+## TBL
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| TBL-01 | P06.2 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
+| TBL-02 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
+| TBL-03 | P06.4 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
+| TBL-04 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
+| TBL-05 | P06.5 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
+
+## ORD
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| ORD-01 | P07.1 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-02 | P07.2 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-03 | P07.2 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-04 | P07.3 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-05 | P07.4 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-06 | P11.6 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-07 | P08.2 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-08 | P13.1 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-09 | P12.5 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-10 | P12.5 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+
+## KIT
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| KIT-01 | P08.1 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-02 | P08.4 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-03 | P08.1 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-04 | P08.2 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-05 | P15.1 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-06 | P15.2 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-07 | P15.4 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-08 | P15.3 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+| KIT-09 | P15.4 | P08.5, P15.6 | AT-05, AT-06, AT-07, AT-13 | Dispatch/amendment quantities and reconnect scenarios | Pending verification | Not yet recorded |
+
+## BIL
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| BIL-01 | P11.1 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-02 | P11.2 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-03 | P11.2 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-04 | P11.5 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-05 | P11.5 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-06 | P11.4 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-07 | P10.3 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-08 | P10.4 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-09 | P10.4 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-10 | P10.1 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-11 | P11.3 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-12 | P12.4 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-13 | P13.1 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+| BIL-14 | P13.2 | P10.5, P13.2, P18.3 | AT-08, AT-09, AT-11, AT-12, AT-18 | Accountant-approved exact values, sequence races and snapshot tests | Pending verification | Not yet recorded |
+
+## PAY
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| PAY-01 | P12.1 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-02 | P12.2 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-03 | P12.3 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-04 | P12.3 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-05 | P12.4 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-06 | P12.5 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-07 | P13.4 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-08 | P17.1 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+| PAY-09 | P12.6 | P13.5, P14.5, P17.6 | AT-09, AT-10, AT-11, AT-12, AT-15 | Exact allocations, pending/confirmed evidence and duplicate/race tests | Pending verification | Not yet recorded |
+
+## DAY
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| DAY-01 | P06.1 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
+| DAY-02 | P06.1 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
+| DAY-03 | P14.1 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
+| DAY-04 | P14.2 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
+| DAY-05 | P14.3 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
+| DAY-06 | P14.4 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
+
+## REP
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| REP-01 | P17.2 | P17.6, P19.4 | AT-15, AT-20, AT-21 | Record-to-screen/CSV/PDF reconciliation and access tests | Pending verification | Not yet recorded |
+| REP-02 | P17.3 | P17.6, P19.4 | AT-15, AT-20, AT-21 | Record-to-screen/CSV/PDF reconciliation and access tests | Pending verification | Not yet recorded |
+| REP-03 | P17.4 | P17.6, P19.4 | AT-15, AT-20, AT-21 | Record-to-screen/CSV/PDF reconciliation and access tests | Pending verification | Not yet recorded |
+| REP-04 | P17.5 | P17.6, P19.4 | AT-15, AT-20, AT-21 | Record-to-screen/CSV/PDF reconciliation and access tests | Pending verification | Not yet recorded |
+| REP-05 | P17.5 | P17.6, P19.4 | AT-15, AT-20, AT-21 | Record-to-screen/CSV/PDF reconciliation and access tests | Pending verification | Not yet recorded |
+| REP-06 | P17.5 | P17.6, P19.4 | AT-15, AT-20, AT-21 | Record-to-screen/CSV/PDF reconciliation and access tests | Pending verification | Not yet recorded |
+| REP-07 | P17.4 | P17.6, P19.4 | AT-15, AT-20, AT-21 | Record-to-screen/CSV/PDF reconciliation and access tests | Pending verification | Not yet recorded |
+
+## PRN
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| PRN-01 | P08.4 | P11.5, P15.6 | AT-05, AT-13, AT-18 | Simulated failure boundaries plus actual-device output checks | Pending verification | Not yet recorded |
+| PRN-02 | P15.5 | P11.5, P15.6 | AT-05, AT-13, AT-18 | Simulated failure boundaries plus actual-device output checks | Pending verification | Not yet recorded |
+| PRN-03 | P08.3 | P11.5, P15.6 | AT-05, AT-13, AT-18 | Simulated failure boundaries plus actual-device output checks | Pending verification | Not yet recorded |
+| PRN-04 | P15.6 | P11.5, P15.6 | AT-05, AT-13, AT-18 | Simulated failure boundaries plus actual-device output checks | Pending verification | Not yet recorded |
+| PRN-05 | P08.5 | P11.5, P15.6 | AT-05, AT-13, AT-18 | Simulated failure boundaries plus actual-device output checks | Pending verification | Not yet recorded |
+| PRN-06 | P15.5 | P11.5, P15.6 | AT-05, AT-13, AT-18 | Simulated failure boundaries plus actual-device output checks | Pending verification | Not yet recorded |
+| PRN-07 | P15.5 | P11.5, P15.6 | AT-05, AT-13, AT-18 | Simulated failure boundaries plus actual-device output checks | Pending verification | Not yet recorded |
+
+## SYN
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| SYN-01 | P16.1 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-02 | P16.2 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-03 | P16.3 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-04 | P16.3 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-05 | P16.4 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-06 | P16.2 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-07 | P16.1 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-08 | P16.5 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+
+## DAT
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| DAT-01 | P02.3 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+| DAT-02 | P03.4 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+| DAT-03 | P07.4 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+| DAT-04 | P03.4 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+| DAT-05 | P18.5 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+| DAT-06 | P17.5 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+| DAT-07 | P18.3 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+
+## NFR
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| NFR-01 | P19.4 | P02.5, P21.5 | AT-20 | Measured workload and staff usability evidence | Pending verification | Not yet recorded |
+| NFR-02 | P19.4 | P02.5, P21.5 | AT-20 | Measured workload and staff usability evidence | Pending verification | Not yet recorded |
+| NFR-03 | P19.4 | P02.5, P21.5 | AT-20 | Measured workload and staff usability evidence | Pending verification | Not yet recorded |
+| NFR-04 | P19.4 | P02.5, P21.5 | AT-20 | Measured workload and staff usability evidence | Pending verification | Not yet recorded |
+| NFR-05 | P19.6 | P02.5, P21.5 | AT-20 | Measured workload and staff usability evidence | Pending verification | Not yet recorded |
+| NFR-06 | P19.6 | P02.5, P21.5 | AT-20 | Measured workload and staff usability evidence | Pending verification | Not yet recorded |
+
+## SEC
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| SEC-01 | P04.4 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-02 | P19.3 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-03 | P18.1 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-04 | P03.6 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-05 | P19.3 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-06 | P20.4 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-07 | P19.1 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+
+## BKP
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| BKP-01 | P09.2 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-02 | P09.1 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-03 | P09.3 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-04 | P09.3 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-05 | P18.6 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-06 | P18.2 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-07 | P18.3 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-08 | P18.3 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-09 | P18.6 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+| BKP-10 | P18.4 | P14.4, P18.6, P21.5 | AT-18, AT-19, AT-22 | Integrity/checksum verification, isolated restore and external-drive failure | Pending verification | Not yet recorded |
+
+## DEP
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| DEP-01 | P03.2 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-02 | P20.1 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-03 | P20.2 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-04 | P20.1 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-05 | P22.1 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-06 | P22.4 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-07 | P20.2 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-08 | P20.4 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-09 | P21.4 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+| DEP-10 | P22.4 | P20.6, P21.5, P22.5 | AT-01, AT-13, AT-16, AT-20, AT-22 | Clean package/site install, restart, upgrade and independence rehearsal | Pending verification | Not yet recorded |
+
+## SUP
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| SUP-01 | P01.5 | P01.5, P22.5 | AT-22 | Recorded agreement/change/support/export review | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| SUP-02 | P23.1 | P01.5, P22.5 | AT-22 | Recorded agreement/change/support/export review | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| SUP-03 | P23.4 | P01.5, P22.5 | AT-22 | Recorded agreement/change/support/export review | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| SUP-04 | P23.5 | P01.5, P22.5 | AT-22 | Recorded agreement/change/support/export review | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+
+## UAT
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| UAT-01 | P21.5 | P19.1, P22.2 | AT-01 through AT-22 | Actual-client test and explicit sign-off record | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| UAT-02 | P21.6 | P19.1, P22.2 | AT-01 through AT-22 | Actual-client test and explicit sign-off record | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+| UAT-03 | P22.2 | P19.1, P22.2 | AT-01 through AT-22 | Actual-client test and explicit sign-off record | Pending verification | [P01 planning review](p01-readiness-review.md); implementation/client evidence pending |
+
+## DEC
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| DEC-01 | P01.3 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-02 | P01.3 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-03 | P01.3 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-04 | P01.4 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-05 | P01.4 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-06 | P01.4 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Project direction confirmed; see decisions | [Decision register](decisions.md) |
+| DEC-07 | P01.4 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-08 | P01.4 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-09 | P01.2 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Project direction confirmed; see decisions | [Decision register](decisions.md) |
+| DEC-10 | P01.4 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-11 | P01.4 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-12 | P01.5 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+| DEC-13 | P02.5 | P01.6 | Decision evidence at stated gate | Record answer, owner, date, evidence and outstanding scope | Open or partial; see decisions | [Decision register](decisions.md) |
+
+## AT
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| AT-01 | P21.2 | undefined | AT-01 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-02 | P04.5 | undefined | AT-02 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-03 | P05.5 | undefined | AT-03 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-04 | P07.4 | undefined | AT-04 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-05 | P08.1 | undefined | AT-05 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-06 | P15.2 | undefined | AT-06 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-07 | P15.3 | undefined | AT-07 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-08 | P10.5 | undefined | AT-08 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-09 | P12.4 | undefined | AT-09 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-10 | P12.6 | undefined | AT-10 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-11 | P12.5 | undefined | AT-11 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-12 | P13.5 | undefined | AT-12 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-13 | P15.6 | undefined | AT-13 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-14 | P14.5 | undefined | AT-14 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-15 | P17.6 | undefined | AT-15 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-16 | P16.5 | undefined | AT-16 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-17 | P19.2 | undefined | AT-17 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-18 | P18.6 | undefined | AT-18 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-19 | P09.3 | undefined | AT-19 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-20 | P19.4 | undefined | AT-20 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-21 | P19.3 | undefined | AT-21 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-22 | P22.5 | undefined | AT-22 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+
+## OPT
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| OPT-01 | O01.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-02 | O02.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-03 | O03.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-04 | O04.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-05 | O05.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-06 | O06.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-07 | O07.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-08 | O08.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-09 | O09.1 | P23.4 | Option-specific tests before selection/release | Separate option specification and signed acceptance plan | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+
+## OPT-PAY
+
+| ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| OPT-PAY-01 | O01.2 | O01.4 | Option-specific provider/event tests | Provider sandbox signatures, deduplication and financial reconciliation | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-PAY-02 | O01.3 | O01.4 | Option-specific provider/event tests | Provider sandbox signatures, deduplication and financial reconciliation | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+| OPT-PAY-03 | O01.3 | O01.4 | Option-specific provider/event tests | Provider sandbox signatures, deduplication and financial reconciliation | Excluded - not selected | [P01.2 scope record](scope-baseline.md); implementation evidence pending |
+
+## P02 design evidence - 17 September 2026
+
+[Deployment](../architecture/deployment-decisions.md) supports ENV/SEC/DEP; [lifecycles](../architecture/lifecycles.md) supports TBL/ORD/KIT/BIL/PAY/DAY/PRN/SYN/BKP; [records and transactions](../architecture/data-transactions.md) supports DAT/ORD/BIL/PAY; [API contracts](../architecture/api-contracts.md) supports ACC/SEC/NFR and operational families; [screens/print](../design/rms-screen-spec.md) supports NFR/PRN and staff workflows. [Test design](../testing/design-test-plan.md) supplies F01-F14 and T01-T14, linked to AT-01 through AT-22. These supplement each primary owner's future evidence; no matrix row is promoted to implemented, verified or accepted by documentation alone.

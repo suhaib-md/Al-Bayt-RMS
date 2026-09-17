@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Al Bayt Restaurant — RMS Requirements Document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ───────── Brand Tokens ───────── */
+  :root {
+    --midnight: #1A1A2E;
+    --gold: #C9A84C;
+    --gold-hover: #B8943C;
+    --cream: #F5F0E8;
+    --terracotta: #B85C38;
+    --olive: #5C6B4F;
+    --sand: #E8DCC8;
+    --charcoal: #2D2D3A;
+    --warm-gray: #A39B8B;
+    --deep-plum: #3D2C3E;
+    --white: #ffffff;
+    --font-sans: "Inter", -apple-system, system-ui, sans-serif;
+    --font-display: "Playfair Display", Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--charcoal);
+    background: var(--cream);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; color: var(--midnight); margin: 0; }
+
+  /* ───────── Layout ───────── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+
+  /* ───────── Print controls ───────── */
+  .print-bar {
+    position: fixed; top: 16px; right: 16px; z-index: 100;
+    background: var(--midnight); color: var(--cream);
+    padding: 10px 18px; border-radius: 2px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 600; cursor: pointer; border: none;
+    transition: background 0.2s;
+  }
+  .print-bar:hover { background: var(--gold); color: var(--midnight); }
+
+  /* ───────── Cover Section ───────── */
+  .cover {
+    background: var(--midnight);
+    color: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 80px 32px;
+  }
+  .cover::before, .cover::after {
+    content: "";
+    position: absolute;
+    width: 520px; height: 200px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.13) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .cover::before { bottom: -30px; left: -120px; transform: rotate(-15deg); }
+  .cover::after { top: -30px; right: -120px; transform: rotate(165deg); }
+  .cover-top-line {
+    position: absolute; top: 0; left: 50%; width: 1px; height: 64px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.6));
+  }
+  .cover-inner { position: relative; z-index: 10; max-width: 720px; }
+  .cover-eyebrow {
+    color: var(--gold); font-size: 11px; letter-spacing: 0.5em;
+    text-transform: uppercase; font-weight: 300; margin-bottom: 24px;
+  }
+  .cover h1 {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 7vw, 84px);
+    color: var(--cream);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .cover-sub {
+    color: var(--gold); font-size: 13px; letter-spacing: 0.3em;
+    text-transform: uppercase; font-weight: 300; margin-bottom: 40px;
+  }
+  .cover-divider {
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; margin: 32px 0;
+  }
+  .cover-divider .line { height: 1px; width: 48px; background: rgba(201,168,76,0.5); }
+  .cover-divider .dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(201,168,76,0.7); }
+  .cover-divider .ba { color: var(--gold); font-family: var(--font-display); font-size: 22px; }
+  .cover-title {
+    font-family: var(--font-sans); font-size: 14px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--cream); font-weight: 400;
+    margin-bottom: 8px;
+  }
+  .cover-meta {
+    color: rgba(245,240,232,0.6); font-size: 13px; letter-spacing: 0.15em;
+    text-transform: uppercase; margin-top: 24px;
+  }
+
+  /* ───────── Section ───────── */
+  section.block { padding: 80px 0; border-bottom: 1px solid var(--sand); }
+  section.block.dark { background: var(--midnight); color: var(--cream); border-bottom: none; }
+  section.block.dark h2, section.block.dark h3, section.block.dark h4 { color: var(--cream); }
+
+  .section-eyebrow {
+    color: var(--terracotta); font-size: 11px; letter-spacing: 0.4em;
+    text-transform: uppercase; font-weight: 500; margin-bottom: 14px;
+  }
+  section.block.dark .section-eyebrow { color: var(--gold); }
+  .section-number {
+    display: inline-block; font-family: var(--font-sans); font-size: 11px;
+    letter-spacing: 0.3em; color: var(--warm-gray); font-weight: 500;
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  h2.section-title {
+    font-size: 38px; margin-bottom: 24px; letter-spacing: -0.01em;
+  }
+  .section-intro {
+    font-size: 16px; color: var(--charcoal); max-width: 760px;
+    margin-bottom: 48px; line-height: 1.75;
+  }
+  section.block.dark .section-intro { color: var(--warm-gray); }
+
+  h3.sub-title {
+    font-size: 22px; margin-top: 48px; margin-bottom: 16px;
+    color: var(--midnight);
+  }
+  section.block.dark h3.sub-title { color: var(--cream); }
+
+  /* Inline ornament */
+  .ornament {
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; margin: 16px 0 24px;
+  }
+  .ornament .line { height: 1px; width: 32px; background: rgba(201,168,76,0.5); }
+  .ornament .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+
+  /* ───────── Text ───────── */
+  p { margin: 0 0 14px; }
+  strong { color: var(--midnight); font-weight: 600; }
+  section.block.dark strong { color: var(--cream); }
+
+  /* ───────── Cards ───────── */
+  .card {
+    background: var(--white); border: 1px solid var(--sand);
+    padding: 24px; margin-bottom: 16px;
+  }
+  .card h4 {
+    font-family: var(--font-display); font-size: 18px;
+    color: var(--midnight); margin-bottom: 8px;
+  }
+  .card-grid {
+    display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin-top: 24px;
+  }
+  .feature-card {
+    background: var(--white); border: 1px solid var(--sand); padding: 24px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .feature-card:hover { border-color: rgba(201,168,76,0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .feature-card .tag {
+    display: inline-block; font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold); font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .feature-card h4 { font-size: 17px; margin-bottom: 8px; }
+  .feature-card p { font-size: 13px; color: var(--warm-gray); line-height: 1.65; margin: 0; }
+
+  /* ───────── Tables ───────── */
+  table {
+    width: 100%; border-collapse: collapse; background: var(--white);
+    border: 1px solid var(--sand); margin: 24px 0; font-size: 14px;
+  }
+  th {
+    background: var(--midnight); color: var(--cream);
+    text-align: left; padding: 14px 16px;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase; font-weight: 600;
+  }
+  td {
+    padding: 14px 16px; border-top: 1px solid var(--sand);
+    color: var(--charcoal); vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #FAF7F1; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.mono { font-family: "Courier New", monospace; font-size: 13px; color: var(--midnight); }
+
+  /* ───────── Callouts ───────── */
+  .callout {
+    border-left: 4px solid var(--gold);
+    background: rgba(201,168,76,0.08);
+    padding: 20px 24px; margin: 24px 0;
+  }
+  .callout-title {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: #8a6b1a; font-weight: 600; margin-bottom: 6px;
+  }
+  .callout.terracotta { border-left-color: var(--terracotta); background: rgba(184,92,56,0.08); }
+  .callout.terracotta .callout-title { color: var(--terracotta); }
+  .callout.olive { border-left-color: var(--olive); background: rgba(92,107,79,0.08); }
+  .callout.olive .callout-title { color: var(--olive); }
+  .callout.plum { border-left-color: var(--deep-plum); background: rgba(61,44,62,0.08); }
+  .callout.plum .callout-title { color: var(--deep-plum); }
+
+  /* ───────── Lists ───────── */
+  ul.clean, ol.clean { padding-left: 0; list-style: none; }
+  ul.clean li, ol.clean li {
+    position: relative; padding: 8px 0 8px 28px;
+    border-bottom: 1px solid var(--sand);
+  }
+  ul.clean li:last-child, ol.clean li:last-child { border-bottom: none; }
+  ul.clean li::before {
+    content: ""; position: absolute; left: 4px; top: 17px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+  }
+  ol.clean { counter-reset: step; }
+  ol.clean li { padding-left: 36px; counter-increment: step; }
+  ol.clean li::before {
+    content: counter(step); position: absolute; left: 0; top: 10px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gold); color: var(--midnight);
+    font-size: 11px; font-weight: 700; display: flex;
+    align-items: center; justify-content: center;
+    font-family: var(--font-sans);
+  }
+  section.block.dark ul.clean li, section.block.dark ol.clean li {
+    border-bottom-color: rgba(245,240,232,0.1);
+    color: var(--warm-gray);
+  }
+
+  /* ───────── Architecture Diagram ───────── */
+  .arch-diagram {
+    background: var(--white); border: 1px solid var(--sand);
+    padding: 32px; margin: 24px 0;
+  }
+  .arch-layer {
+    padding: 20px; margin-bottom: 16px; border-radius: 2px;
+    text-align: center;
+  }
+  .arch-layer h4 {
+    font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 12px; font-weight: 600;
+  }
+  .arch-layer.browser { background: var(--midnight); color: var(--cream); }
+  .arch-layer.server { background: var(--charcoal); color: var(--cream); }
+  .arch-layer.hardware { background: var(--deep-plum); color: var(--cream); }
+  .arch-boxes { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+  .arch-box {
+    background: rgba(245,240,232,0.1); padding: 14px;
+    border: 1px solid rgba(201,168,76,0.4);
+    font-size: 13px; color: var(--cream);
+  }
+  .arch-box strong { color: var(--gold); display: block; margin-bottom: 4px; font-size: 13px; }
+  .arch-connector {
+    text-align: center; color: var(--warm-gray); margin: 8px 0;
+    font-size: 20px;
+  }
+
+  /* ───────── Flow Diagram ───────── */
+  .flow {
+    display: flex; flex-wrap: wrap; gap: 0; margin: 32px 0;
+    counter-reset: flowstep;
+  }
+  .flow-step {
+    flex: 1 1 180px; background: var(--white); border: 1px solid var(--sand);
+    padding: 18px; position: relative; counter-increment: flowstep;
+  }
+  .flow-step::after {
+    content: "→"; position: absolute; right: -18px; top: 50%;
+    transform: translateY(-50%); color: var(--gold);
+    font-size: 22px; font-weight: bold; z-index: 2;
+    background: var(--cream); width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flow-step:last-child::after { display: none; }
+  .flow-step .step-num {
+    font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.25em;
+    color: var(--gold); font-weight: 700; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .flow-step h5 {
+    font-family: var(--font-display); font-size: 15px; margin: 0 0 4px;
+    color: var(--midnight); font-weight: 500;
+  }
+  .flow-step p { font-size: 12px; color: var(--warm-gray); margin: 0; line-height: 1.5; }
+
+  /* ───────── Order State Machine ───────── */
+  .state-chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 24px 0; }
+  .state-pill {
+    padding: 8px 14px; background: var(--white); border: 1px solid var(--sand);
+    font-size: 12px; color: var(--charcoal); letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .state-pill.active { background: var(--gold); color: var(--midnight); border-color: var(--gold); font-weight: 600; }
+  .state-arrow { color: var(--gold); font-weight: bold; }
+
+  /* ───────── POS Mockup ───────── */
+  .mockup {
+    background: var(--white); border: 1px solid var(--sand);
+    padding: 0; margin: 24px 0; overflow: hidden;
+  }
+  .mockup-header {
+    background: var(--midnight); color: var(--cream);
+    padding: 12px 18px; display: flex; justify-content: space-between;
+    font-family: var(--font-display); font-size: 14px;
+  }
+  .mockup-header .order-id { color: var(--gold); font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.15em; }
+  .mockup-body { display: grid; grid-template-columns: 1.1fr 0.9fr; min-height: 380px; }
+  .mockup-menu { padding: 18px; border-right: 1px solid var(--sand); background: #FDFBF6; }
+  .mockup-cart { padding: 18px; background: var(--white); }
+  .mockup-section-title {
+    font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--warm-gray); font-weight: 600; margin-bottom: 10px;
+  }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; }
+  .cat-chip {
+    padding: 10px 8px; background: var(--white); border: 1px solid var(--sand);
+    text-align: center; font-size: 12px; color: var(--midnight);
+    font-weight: 500;
+  }
+  .cat-chip.active { background: var(--gold); border-color: var(--gold); color: var(--midnight); font-weight: 600; }
+  .menu-row {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    border-bottom: 1px dashed var(--sand); font-size: 13px;
+  }
+  .menu-row .dot { display: inline-block; width: 10px; height: 10px; border: 2px solid; margin-right: 6px; position: relative; }
+  .menu-row .dot.veg { border-color: #16a34a; }
+  .menu-row .dot.veg::after { content: ""; position: absolute; width: 4px; height: 4px; background: #16a34a; border-radius: 50%; top: 1px; left: 1px; }
+  .menu-row .dot.nonveg { border-color: #dc2626; }
+  .menu-row .dot.nonveg::after { content: ""; position: absolute; width: 4px; height: 4px; background: #dc2626; border-radius: 50%; top: 1px; left: 1px; }
+  .menu-row .price { color: var(--gold); font-weight: 600; }
+
+  .cart-item { padding: 10px 0; border-bottom: 1px solid var(--sand); font-size: 13px; }
+  .cart-item .row1 { display: flex; justify-content: space-between; }
+  .cart-item .note { font-size: 11px; color: var(--warm-gray); font-style: italic; margin-top: 2px; }
+  .kot-separator {
+    text-align: center; padding: 6px 0; color: var(--gold);
+    font-size: 10px; letter-spacing: 0.2em; font-weight: 600;
+    text-transform: uppercase; border-top: 1px dashed var(--gold);
+    border-bottom: 1px dashed var(--gold); margin: 6px 0;
+  }
+  .cart-totals { margin-top: 16px; padding-top: 10px; border-top: 2px solid var(--midnight); font-size: 13px; }
+  .cart-totals .row { display: flex; justify-content: space-between; padding: 3px 0; }
+  .cart-totals .row.total { font-size: 15px; font-weight: 700; color: var(--gold); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--sand); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+  .btn {
+    padding: 8px; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 600; text-align: center; cursor: default;
+  }
+  .btn.primary { background: var(--gold); color: var(--midnight); }
+  .btn.ghost { border: 1px solid var(--midnight); color: var(--midnight); background: var(--white); }
+
+  /* ───────── Kitchen Display Mockup ───────── */
+  .kitchen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 24px 0; }
+  .kot-card {
+    background: var(--white); border-top: 4px solid var(--gold);
+    border: 1px solid var(--sand); padding: 14px; font-size: 13px;
+  }
+  .kot-card.urgent { border-top-color: var(--terracotta); background: #FDF6F2; }
+  .kot-card.warn { border-top-color: #D97706; background: #FFFBEB; }
+  .kot-card .kot-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .kot-card .kot-num {
+    font-family: var(--font-display); font-size: 17px; color: var(--midnight); font-weight: 500;
+  }
+  .kot-card .kot-time {
+    font-size: 10px; letter-spacing: 0.15em; color: var(--warm-gray); text-transform: uppercase;
+  }
+  .kot-card .kot-meta { font-size: 11px; color: var(--warm-gray); margin-bottom: 8px; letter-spacing: 0.05em; }
+  .kot-card .kot-items { padding: 8px 0; border-top: 1px dashed var(--sand); border-bottom: 1px dashed var(--sand); margin-bottom: 8px; }
+  .kot-card .kot-items div { padding: 2px 0; }
+  .kot-card .note-line { color: var(--terracotta); font-size: 11px; font-style: italic; padding-left: 12px; }
+  .kot-card .status-pill {
+    display: inline-block; padding: 4px 10px; font-size: 10px;
+    letter-spacing: 0.15em; text-transform: uppercase; font-weight: 600;
+  }
+  .status-pill.cooking { background: #FEF3C7; color: #92400E; }
+  .status-pill.ready { background: #D1FAE5; color: #065F46; }
+  .status-pill.new { background: var(--sand); color: var(--midnight); }
+
+  /* ───────── Receipt ───────── */
+  .receipts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+  .receipt {
+    background: #FFFEF8; border: 1px solid var(--sand);
+    padding: 22px; font-family: "Courier New", monospace;
+    font-size: 12px; color: var(--charcoal); line-height: 1.65;
+    max-width: 360px; margin: 0 auto; width: 100%;
+  }
+  .receipt .center { text-align: center; }
+  .receipt .divider { text-align: center; letter-spacing: 1px; color: var(--warm-gray); margin: 6px 0; }
+  .receipt .brand {
+    font-family: var(--font-display); font-size: 18px;
+    font-weight: 500; color: var(--midnight); letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .receipt .row-item { display: flex; justify-content: space-between; }
+  .receipt .total { font-weight: 700; font-size: 14px; color: var(--midnight); }
+  .receipt-label {
+    text-align: center; font-size: 10px; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--gold); font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  /* ───────── Tables, Floor plan ───────── */
+  .floor-plan {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 12px; margin: 24px 0; padding: 24px;
+    background: var(--white); border: 1px solid var(--sand);
+  }
+  .table-tile {
+    aspect-ratio: 1; padding: 12px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center;
+    font-size: 12px; border: 2px solid;
+  }
+  .table-tile .tnum { font-family: var(--font-display); font-size: 22px; font-weight: 500; }
+  .table-tile .tstatus { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+  .table-tile.free { background: rgba(22,163,74,0.08); border-color: #16a34a; color: #14532d; }
+  .table-tile.occupied { background: rgba(217,119,6,0.08); border-color: #D97706; color: #7c2d12; }
+  .table-tile.bill { background: rgba(184,92,56,0.1); border-color: var(--terracotta); color: var(--terracotta); }
+  .table-tile.reserved { background: rgba(26,26,46,0.06); border-color: var(--midnight); color: var(--midnight); }
+
+  /* ───────── Phase Timeline ───────── */
+  .timeline { position: relative; padding-left: 32px; margin: 24px 0; }
+  .timeline::before {
+    content: ""; position: absolute; left: 11px; top: 0; bottom: 0;
+    width: 2px; background: var(--sand);
+  }
+  .timeline-item { position: relative; padding: 16px 0 28px; }
+  .timeline-item::before {
+    content: ""; position: absolute; left: -28px; top: 22px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--gold); border: 3px solid var(--cream);
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+  .timeline-item h4 { font-family: var(--font-display); font-size: 20px; color: var(--midnight); margin-bottom: 4px; }
+  .timeline-item .weeks { font-size: 11px; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+  .timeline-item .goal { font-style: italic; color: var(--warm-gray); margin-bottom: 10px; font-size: 14px; }
+  .timeline-item ul.clean { margin: 8px 0; }
+  .timeline-item ul.clean li { font-size: 13px; padding: 5px 0 5px 20px; border-bottom: none; }
+  .timeline-item ul.clean li::before { top: 13px; width: 4px; height: 4px; }
+
+  /* ───────── Cost Totals Banner ───────── */
+  .cost-banner {
+    background: linear-gradient(135deg, var(--midnight) 0%, var(--deep-plum) 100%);
+    color: var(--cream); padding: 40px; margin: 32px 0;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cost-banner::before, .cost-banner::after {
+    content: ""; position: absolute; width: 280px; height: 120px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.18) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .cost-banner::before { bottom: -20px; left: -50px; }
+  .cost-banner::after { top: -20px; right: -50px; }
+  .cost-banner .label {
+    font-size: 11px; letter-spacing: 0.4em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 8px;
+    position: relative; z-index: 1;
+  }
+  .cost-banner .amount {
+    font-family: var(--font-display); font-size: 46px; color: var(--cream);
+    font-weight: 400; letter-spacing: 0.05em;
+    position: relative; z-index: 1;
+  }
+  .cost-banner .sub {
+    font-size: 13px; color: var(--warm-gray); margin-top: 8px;
+    position: relative; z-index: 1;
+  }
+
+  /* ───────── TOC ───────── */
+  .toc {
+    background: var(--white); border: 1px solid var(--sand);
+    padding: 32px; margin-top: 32px;
+  }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; counter-reset: tocitem; }
+  .toc ol li {
+    counter-increment: tocitem;
+    display: flex; justify-content: space-between; padding: 10px 0;
+    border-bottom: 1px solid var(--sand); font-size: 14px;
+  }
+  .toc ol li::before {
+    content: counter(tocitem, decimal-leading-zero);
+    color: var(--gold); font-weight: 700; margin-right: 16px;
+    font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.15em;
+  }
+  .toc ol li a {
+    color: var(--midnight); text-decoration: none; flex: 1;
+    font-family: var(--font-display); font-size: 16px;
+  }
+  .toc ol li a:hover { color: var(--gold); }
+  .toc ol li:last-child { border-bottom: none; }
+
+  /* ───────── Footer ───────── */
+  footer {
+    background: var(--midnight); color: var(--warm-gray); padding: 48px 32px;
+    text-align: center;
+  }
+  footer .brand {
+    font-family: var(--font-display); font-size: 20px; color: var(--cream);
+    letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  footer .meta { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; }
+  footer .copy { font-size: 12px; color: rgba(163,155,139,0.6); }
+
+  /* ───────── Legend / Status key ───────── */
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0 24px; font-size: 12px; color: var(--warm-gray); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 12px; height: 12px; border: 2px solid; }
+
+  /* ───────── Print optimisations ───────── */
+  @media print {
+    .print-bar { display: none; }
+    body { background: white; color: var(--charcoal); }
+    section.block, .cover, footer { page-break-inside: avoid; }
+    .cover { min-height: 980px; }
+    section.block { padding: 40px 0; border-bottom: 1px solid var(--sand); }
+    .feature-card, .card, .mockup, .arch-diagram, .callout, .timeline-item { page-break-inside: avoid; }
+    table { page-break-inside: auto; }
+    tr { page-break-inside: avoid; }
+    h2.section-title { page-break-after: avoid; }
+    h3.sub-title { page-break-after: avoid; }
+    a { color: inherit; text-decoration: none; }
+    .flow-step::after { background: white; }
+  }
+
+  @page { size: A4; margin: 14mm; }
+
+  @media (max-width: 720px) {
+    .mockup-body { grid-template-columns: 1fr; }
+    .mockup-menu { border-right: none; border-bottom: 1px solid var(--sand); }
+    .receipts { grid-template-columns: 1fr; }
+    .flow-step::after { display: none; }
+    .arch-boxes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-bar" onclick="window.print()">Print / Save as PDF</button>
+
+<!-- ═══════════════ COVER ═══════════════ -->
+<section class="cover">
+  <span class="cover-top-line"></span>
+  <div class="cover-inner">
+    <p class="cover-eyebrow">Vellore · Est. 2026</p>
+    <h1>Al Bayt</h1>
+    <p class="cover-sub">Restaurant Management System</p>
+
+    <div class="cover-divider">
+      <span class="line"></span>
+      <span class="ba">ب</span>
+      <span class="line"></span>
+    </div>
+
+    <p class="cover-title">Requirements &amp; Specification Document</p>
+    <p style="color: rgba(245,240,232,0.7); font-size: 13px; max-width: 540px; margin: 16px auto 0; line-height: 1.7;">
+      A complete functional, technical, and operational brief for the self-hosted, browser-based POS &amp; kitchen management system.
+    </p>
+
+    <p class="cover-meta">Version 1.0 · April 2026 · Confidential</p>
+  </div>
+</section>
+
+<!-- ═══════════════ TABLE OF CONTENTS ═══════════════ -->
+<section class="block">
+  <div class="page">
+    <p class="section-number">Contents</p>
+    <h2 class="section-title">What's Inside</h2>
+    <p class="section-intro">This document is structured as a complete brief for the RMS build — covering architecture, hardware, every functional module, user flows, non-functional requirements, and a phased development plan.</p>
+    <div class="toc">
+      <ol>
+        <li><a href="#s1">System Architecture Overview</a></li>
+        <li><a href="#s2">Hardware Requirements &amp; Costs</a></li>
+        <li><a href="#s3">Module Breakdown</a></li>
+        <li><a href="#s4">Dashboard (Home)</a></li>
+        <li><a href="#s5">Table Management</a></li>
+        <li><a href="#s6">Order Management (POS)</a></li>
+        <li><a href="#s7">Kitchen Display &amp; Live Queue</a></li>
+        <li><a href="#s8">Billing &amp; Payments</a></li>
+        <li><a href="#s9">Reporting &amp; Analytics</a></li>
+        <li><a href="#s10">Compliance &amp; Accounting</a></li>
+        <li><a href="#s11">Admin Settings &amp; CMS</a></li>
+        <li><a href="#s12">Technical Flows</a></li>
+        <li><a href="#s13">Non-Functional Requirements</a></li>
+        <li><a href="#s14">Development Phases</a></li>
+        <li><a href="#s15">Future Enhancements</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 1. ARCHITECTURE ═══════════════ -->
+<section class="block" id="s1">
+  <div class="page">
+    <p class="section-number">01 · Foundation</p>
+    <p class="section-eyebrow">Architecture Overview</p>
+    <h2 class="section-title">System Architecture</h2>
+    <p class="section-intro">A self-hosted, browser-based POS and kitchen management system for a small-scale restaurant in rural India. Designed to run on 1–2 monitors, fully functional offline, with online requirements limited to payment processing and optional cloud backup.</p>
+
+    <h3 class="sub-title">1.1 High-Level Architecture</h3>
+    <div class="arch-diagram">
+      <div class="arch-layer browser">
+        <h4>Browser — Chrome</h4>
+        <div class="arch-boxes">
+          <div class="arch-box"><strong>POS / Order</strong>Table map, menu entry, KOT dispatch</div>
+          <div class="arch-box"><strong>Kitchen View</strong>Live order queue, status updates</div>
+          <div class="arch-box"><strong>Reports</strong>Analytics, sales, compliance</div>
+        </div>
+      </div>
+      <div class="arch-connector">↕ WebSocket &amp; REST API</div>
+      <div class="arch-layer server">
+        <h4>Backend Server — Node.js</h4>
+        <div class="arch-boxes">
+          <div class="arch-box"><strong>REST API</strong>Express — orders, bills, settings</div>
+          <div class="arch-box"><strong>WebSocket Server</strong>Socket.IO — live kitchen sync</div>
+          <div class="arch-box"><strong>Print Service</strong>ESC/POS thermal printing</div>
+        </div>
+        <div class="arch-connector" style="color: var(--gold); margin-top: 16px;">↓ SQLite Database (single-file, local)</div>
+      </div>
+      <div class="arch-connector">↓</div>
+      <div class="arch-layer hardware">
+        <h4>Hardware</h4>
+        <div class="arch-boxes">
+          <div class="arch-box"><strong>POS Printer</strong>80mm ESC/POS (Counter)</div>
+          <div class="arch-box"><strong>Kitchen Printer</strong>80mm ESC/POS (Kitchen)</div>
+          <div class="arch-box"><strong>Cash Drawer</strong>Triggered by POS printer</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-title">1.2 Recommended Tech Stack</h3>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Technology</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Frontend</strong></td><td class="mono">React + Vite + Tailwind CSS</td><td>SPA with tabbed navigation, fast HMR, same styling system as the website for brand continuity</td></tr>
+        <tr><td><strong>Backend</strong></td><td class="mono">Node.js + Express</td><td>Single-language stack (JS everywhere), strong ecosystem for ESC/POS and Razorpay</td></tr>
+        <tr><td><strong>Database</strong></td><td class="mono">SQLite</td><td>Single-file local DB — no DB server to administer; upgradable to PostgreSQL later if needed</td></tr>
+        <tr><td><strong>Real-time</strong></td><td class="mono">Socket.IO</td><td>Live kitchen queue updates and order status sync</td></tr>
+        <tr><td><strong>Printing</strong></td><td class="mono">node-thermal-printer / escpos</td><td>Proven ESC/POS libraries for both USB and network printers</td></tr>
+        <tr><td><strong>Payments</strong></td><td class="mono">Razorpay</td><td>Widely adopted in India; supports UPI, cards, netbanking; SMB-friendly onboarding</td></tr>
+        <tr><td><strong>Auth</strong></td><td class="mono">PIN (POS) + JWT (Admin)</td><td>Simple PIN for counter staff; JWT for admin panel access</td></tr>
+        <tr><td><strong>Deployment</strong></td><td class="mono">Local mini-PC + LAN</td><td>Accessible across restaurant network; no cloud dependency</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <div class="callout-title">Why Local-First</div>
+      <p style="margin:0;">Cloud-hosted systems fail in rural India due to unreliable internet. The RMS runs entirely on a local machine — internet is only required for payment gateway transactions and optional cloud backup. The system functions fully offline for every core operation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 2. HARDWARE ═══════════════ -->
+<section class="block dark" id="s2">
+  <div class="page">
+    <p class="section-number">02 · Infrastructure</p>
+    <p class="section-eyebrow">Physical Setup</p>
+    <h2 class="section-title" style="color: var(--cream);">Hardware Requirements &amp; Costs</h2>
+    <p class="section-intro">One-time setup cost for a single-location deployment. All figures in Indian Rupees (₹). Prices are indicative for small-city / rural India procurement.</p>
+
+    <h3 class="sub-title" style="color: var(--cream);">2.1 Minimum Hardware (Required)</h3>
+    <table style="background: #24243d; border-color: #333;">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Specification</th>
+          <th class="num">Cost (₹)</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody style="color: var(--cream);">
+        <tr><td style="background: #2a2a44; color: var(--cream);"><strong style="color: var(--gold);">Mini PC / Laptop</strong></td><td style="background: #2a2a44; color: var(--warm-gray);">i3/Ryzen 3, 8GB RAM, 256GB SSD</td><td class="num" style="background: #2a2a44; color: var(--gold);">₹20,000–30,000</td><td style="background: #2a2a44; color: var(--warm-gray);">Runs backend server + main POS display</td></tr>
+        <tr><td style="background: #1f1f38; color: var(--cream);"><strong style="color: var(--gold);">Primary Monitor</strong></td><td style="background: #1f1f38; color: var(--warm-gray);">15–21" display (laptop screen OK)</td><td class="num" style="background: #1f1f38; color: var(--gold);">₹7,000–12,000</td><td style="background: #1f1f38; color: var(--warm-gray);">POS + Table management interface</td></tr>
+        <tr><td style="background: #2a2a44; color: var(--cream);"><strong style="color: var(--gold);">POS Thermal Printer</strong></td><td style="background: #2a2a44; color: var(--warm-gray);">80mm ESC/POS (Epson TM-T82, TVS RP-3200)</td><td class="num" style="background: #2a2a44; color: var(--gold);">₹8,000–15,000</td><td style="background: #2a2a44; color: var(--warm-gray);">Bill printing at the counter</td></tr>
+        <tr><td style="background: #1f1f38; color: var(--cream);"><strong style="color: var(--gold);">Kitchen Thermal Printer</strong></td><td style="background: #1f1f38; color: var(--warm-gray);">80mm ESC/POS (LAN preferred)</td><td class="num" style="background: #1f1f38; color: var(--gold);">₹8,000–15,000</td><td style="background: #1f1f38; color: var(--warm-gray);">KOT printing in the kitchen</td></tr>
+        <tr><td style="background: #2a2a44; color: var(--cream);"><strong style="color: var(--gold);">Cash Drawer</strong></td><td style="background: #2a2a44; color: var(--warm-gray);">RJ11 connection (printer-triggered)</td><td class="num" style="background: #2a2a44; color: var(--gold);">₹3,000–5,000</td><td style="background: #2a2a44; color: var(--warm-gray);">Auto-opens on cash payment</td></tr>
+        <tr><td style="background: #1f1f38; color: var(--cream);"><strong style="color: var(--gold);">UPI QR Stand</strong></td><td style="background: #1f1f38; color: var(--warm-gray);">Printed QR code on stand</td><td class="num" style="background: #1f1f38; color: var(--gold);">₹100–200</td><td style="background: #1f1f38; color: var(--warm-gray);">Direct UPI payments</td></tr>
+        <tr><td style="background: #2a2a44; color: var(--cream);"><strong style="color: var(--gold);">UPS / Inverter</strong></td><td style="background: #2a2a44; color: var(--warm-gray);">600VA–1KVA</td><td class="num" style="background: #2a2a44; color: var(--gold);">₹3,000–5,000</td><td style="background: #2a2a44; color: var(--warm-gray);">Power backup (critical in rural areas)</td></tr>
+        <tr><td style="background: #1f1f38; color: var(--cream);"><strong style="color: var(--gold);">WiFi Router</strong></td><td style="background: #1f1f38; color: var(--warm-gray);">Basic consumer router</td><td class="num" style="background: #1f1f38; color: var(--gold);">₹1,000–2,000</td><td style="background: #1f1f38; color: var(--warm-gray);">Local network for all devices</td></tr>
+      </tbody>
+    </table>
+
+    <div class="cost-banner">
+      <p class="label">Minimum Hardware Total</p>
+      <p class="amount">₹50,100 – ₹84,200</p>
+      <p class="sub">One-time investment · Range reflects entry-level vs. mid-range options</p>
+    </div>
+
+    <h3 class="sub-title" style="color: var(--cream);">2.2 Optional Hardware</h3>
+    <table style="background: #24243d; border-color: #333;">
+      <thead>
+        <tr><th>Item</th><th>Specification</th><th class="num">Cost (₹)</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="background: #2a2a44; color: var(--cream);"><strong style="color: var(--gold);">Second Monitor / Tablet</strong></td><td style="background: #2a2a44; color: var(--warm-gray);">10–15" screen</td><td class="num" style="background: #2a2a44; color: var(--gold);">₹7,000–15,000</td><td style="background: #2a2a44; color: var(--warm-gray);">Kitchen display (alternative to kitchen printer)</td></tr>
+        <tr><td style="background: #1f1f38; color: var(--cream);"><strong style="color: var(--gold);">Barcode Scanner</strong></td><td style="background: #1f1f38; color: var(--warm-gray);">USB handheld</td><td class="num" style="background: #1f1f38; color: var(--gold);">₹1,500–3,000</td><td style="background: #1f1f38; color: var(--warm-gray);">For packaged items (future use)</td></tr>
+        <tr><td style="background: #2a2a44; color: var(--cream);"><strong style="color: var(--gold);">Tablet for Waitstaff</strong></td><td style="background: #2a2a44; color: var(--warm-gray);">Budget Android tablet</td><td class="num" style="background: #2a2a44; color: var(--gold);">₹8,000–12,000</td><td style="background: #2a2a44; color: var(--warm-gray);">Tableside ordering (future enhancement)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout olive">
+      <div class="callout-title">Network Setup</div>
+      <p style="margin:0; color: var(--cream);">Local WiFi connects the POS machine, kitchen printer (if LAN), and optional kitchen display. The system runs on <span style="font-family: 'Courier New', monospace; color: var(--gold);">http://localhost:3000</span> on the main machine and is accessible at <span style="font-family: 'Courier New', monospace; color: var(--gold);">http://192.168.x.x:3000</span> from any other device on the same LAN.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 3. MODULES OVERVIEW ═══════════════ -->
+<section class="block" id="s3">
+  <div class="page">
+    <p class="section-number">03 · Scope</p>
+    <p class="section-eyebrow">Module Breakdown</p>
+    <h2 class="section-title">Eight Core Modules</h2>
+    <p class="section-intro">The system is organised as a single application with a sidebar/tab navigation. Since there are only 1–2 monitors, the Kitchen Display can run in a separate browser window — ideally on a second monitor or wall-mounted tablet.</p>
+
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Module 01</span><h4>Dashboard</h4><p>At-a-glance home view — today's revenue, active orders, table overview, and quick actions. Real-time updates via WebSocket.</p></div>
+      <div class="feature-card"><span class="tag">Module 02</span><h4>Table Management</h4><p>Visual floor-plan with real-time table status. Seat guests, transfer, merge, split bills, and configure layouts.</p></div>
+      <div class="feature-card"><span class="tag">Module 03</span><h4>Order Management (POS)</h4><p>The core module — take orders, add modifiers, send KOTs, and manage order state through preparation to payment.</p></div>
+      <div class="feature-card"><span class="tag">Module 04</span><h4>Kitchen Display</h4><p>Live order queue with colour-coded urgency, audio alerts on new KOT, and one-tap status updates for kitchen staff.</p></div>
+      <div class="feature-card"><span class="tag">Module 05</span><h4>Billing &amp; Payments</h4><p>GST-compliant bill generation, cash/UPI/card payments via Razorpay, split payments, voids, and reprints.</p></div>
+      <div class="feature-card"><span class="tag">Module 06</span><h4>Reporting &amp; Analytics</h4><p>Daily sales, hourly breakdown, menu performance, KOT timing, settlement reports, and long-term trend analytics.</p></div>
+      <div class="feature-card"><span class="tag">Module 07</span><h4>Compliance &amp; Accounting</h4><p>GST reports (GSTR-1), HSN codes, invoice numbering, credit notes, daily ledgers, and Tally export.</p></div>
+      <div class="feature-card"><span class="tag">Module 08</span><h4>Admin &amp; CMS</h4><p>Menu management with two-way Sanity CMS sync, printer &amp; payment configuration, PIN access, and backup controls.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 4. DASHBOARD ═══════════════ -->
+<section class="block" id="s4">
+  <div class="page">
+    <p class="section-number">04 · Module One</p>
+    <p class="section-eyebrow">Home View</p>
+    <h2 class="section-title">Dashboard</h2>
+    <p class="section-intro">At-a-glance view of the restaurant's current state when the system is opened. Every widget updates live as orders flow through the system.</p>
+
+    <h3 class="sub-title">Dashboard Widgets</h3>
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Revenue</span><h4>Today's Summary</h4><p>Total orders, revenue, average order value, dine-in vs takeaway split.</p></div>
+      <div class="feature-card"><span class="tag">Floor</span><h4>Table Overview</h4><p>Mini-map of tables with status colours. Clickable to jump to Table Management.</p></div>
+      <div class="feature-card"><span class="tag">Live</span><h4>Active Orders</h4><p>Number of orders currently in the kitchen with average preparation time.</p></div>
+      <div class="feature-card"><span class="tag">Actions</span><h4>Quick Actions</h4><p>New Order · Table Map · Kitchen Queue · Today's Report.</p></div>
+      <div class="feature-card"><span class="tag">Alerts</span><h4>System Notifications</h4><p>Printer offline, pending settlements, end-of-day not generated.</p></div>
+      <div class="feature-card"><span class="tag">Realtime</span><h4>WebSocket Updates</h4><p>All widgets refresh automatically — no manual refresh needed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 5. TABLE MANAGEMENT ═══════════════ -->
+<section class="block" id="s5">
+  <div class="page">
+    <p class="section-number">05 · Module Two</p>
+    <p class="section-eyebrow">Floor Plan</p>
+    <h2 class="section-title">Table Management</h2>
+    <p class="section-intro">A visual representation of the restaurant floor plan with real-time table status. Each table is a clickable tile that shows status at a glance.</p>
+
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch" style="background: rgba(22,163,74,0.08); border-color: #16a34a;"></span> Free</div>
+      <div class="legend-item"><span class="legend-swatch" style="background: rgba(217,119,6,0.08); border-color: #D97706;"></span> Occupied</div>
+      <div class="legend-item"><span class="legend-swatch" style="background: rgba(184,92,56,0.1); border-color: var(--terracotta);"></span> Bill Pending</div>
+      <div class="legend-item"><span class="legend-swatch" style="background: rgba(26,26,46,0.06); border-color: var(--midnight);"></span> Reserved</div>
+    </div>
+
+    <div class="floor-plan">
+      <div class="table-tile free"><span class="tnum">T1</span><span class="tstatus">Free</span></div>
+      <div class="table-tile occupied"><span class="tnum">T2</span><span class="tstatus">4 Guests · 22 min</span></div>
+      <div class="table-tile free"><span class="tnum">T3</span><span class="tstatus">Free</span></div>
+      <div class="table-tile bill"><span class="tnum">T4</span><span class="tstatus">Bill Pending</span></div>
+      <div class="table-tile occupied"><span class="tnum">T5</span><span class="tstatus">2 Guests · 15 min</span></div>
+      <div class="table-tile reserved"><span class="tnum">T6</span><span class="tstatus">Reserved · 8 PM</span></div>
+      <div class="table-tile free"><span class="tnum">T7</span><span class="tstatus">Free</span></div>
+      <div class="table-tile occupied"><span class="tnum">T8</span><span class="tstatus">6 Guests · 40 min</span></div>
+    </div>
+
+    <h3 class="sub-title">Table Actions</h3>
+    <ul class="clean">
+      <li><strong>Seat Guests</strong> — Click free table → enter guest count → status changes to "Occupied" → Order Management opens automatically for that table</li>
+      <li><strong>View / Edit Order</strong> — Click an occupied table to open the running order</li>
+      <li><strong>Transfer Table</strong> — Move an order from one table to another (customer moves)</li>
+      <li><strong>Merge Tables</strong> — Combine two tables into one order (for larger groups)</li>
+      <li><strong>Split Bill</strong> — Split an order into multiple bills (by item selection or equal split)</li>
+      <li><strong>Close Table</strong> — After bill is paid, the table returns to "Free" status</li>
+    </ul>
+
+    <h3 class="sub-title">Admin Configuration</h3>
+    <p>Add, remove, and rename tables. Set capacity (2-seater, 4-seater, 6-seater). Arrange the layout on a grid using drag-and-drop. Define sections/zones (Indoor, Outdoor, AC Section) if applicable.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ 6. POS ═══════════════ -->
+<section class="block" id="s6">
+  <div class="page">
+    <p class="section-number">06 · Module Three</p>
+    <p class="section-eyebrow">Point of Sale</p>
+    <h2 class="section-title">Order Management (POS)</h2>
+    <p class="section-intro">The core module — where orders are taken, modified, and sent to the kitchen. A split-screen interface: menu on the left, running order on the right.</p>
+
+    <h3 class="sub-title">Interface Mockup</h3>
+
+    <div class="mockup">
+      <div class="mockup-header">
+        <span>Table #5 — 4 Guests</span>
+        <span class="order-id">ORDER #1042</span>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-menu">
+          <p class="mockup-section-title">Categories</p>
+          <div class="cat-grid">
+            <div class="cat-chip">Starters</div>
+            <div class="cat-chip active">Mains</div>
+            <div class="cat-chip">Breads</div>
+            <div class="cat-chip">Beverages</div>
+            <div class="cat-chip">Desserts</div>
+            <div class="cat-chip">Specials</div>
+          </div>
+          <p class="mockup-section-title">Items — Mains</p>
+          <div class="menu-row"><span><span class="dot nonveg"></span>Chicken Biryani</span><span class="price">₹180</span></div>
+          <div class="menu-row"><span><span class="dot veg"></span>Paneer Tikka Masala</span><span class="price">₹160</span></div>
+          <div class="menu-row"><span><span class="dot nonveg"></span>Mutton Rogan Josh</span><span class="price">₹260</span></div>
+          <div class="menu-row"><span><span class="dot veg"></span>Dal Makhani</span><span class="price">₹140</span></div>
+          <div class="menu-row"><span><span class="dot nonveg"></span>Fish Fry</span><span class="price">₹200</span></div>
+          <div class="menu-row"><span><span class="dot veg"></span>Veg Manchurian</span><span class="price">₹120</span></div>
+        </div>
+        <div class="mockup-cart">
+          <p class="mockup-section-title">Current Order</p>
+          <div class="cart-item">
+            <div class="row1"><span>1 × Chicken Biryani</span><span style="color: var(--gold); font-weight: 600;">₹180</span></div>
+            <div class="note">&raquo; Extra raita</div>
+          </div>
+          <div class="cart-item">
+            <div class="row1"><span>2 × Butter Naan</span><span style="color: var(--gold); font-weight: 600;">₹80</span></div>
+          </div>
+          <div class="cart-item">
+            <div class="row1"><span>1 × Paneer Tikka</span><span style="color: var(--gold); font-weight: 600;">₹160</span></div>
+            <div class="note">&raquo; Less spicy</div>
+          </div>
+          <div class="kot-separator">— KOT #1 Sent —</div>
+          <div class="cart-item">
+            <div class="row1"><span>1 × Gulab Jamun</span><span style="color: var(--gold); font-weight: 600;">₹60</span></div>
+          </div>
+          <div class="kot-separator" style="color: var(--terracotta); border-color: var(--terracotta);">— KOT #2 Pending —</div>
+
+          <div class="cart-totals">
+            <div class="row"><span>Subtotal</span><span>₹480</span></div>
+            <div class="row"><span>GST (5%)</span><span>₹24</span></div>
+            <div class="row total"><span>Total</span><span>₹504</span></div>
+          </div>
+          <div class="btn-row">
+            <div class="btn primary">Send KOT</div>
+            <div class="btn ghost">Print Bill</div>
+            <div class="btn ghost">Hold Order</div>
+            <div class="btn ghost">Cancel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-title">Key Features</h3>
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Navigation</span><h4>Categories &amp; Search</h4><p>Tap a category then an item to add it. Fuzzy search for large menus. Quantity defaults to 1 with +/- controls.</p></div>
+      <div class="feature-card"><span class="tag">Notes</span><h4>Item Modifiers</h4><p>Popup per item for notes: "less spicy", "no onion", "extra cheese". Notes print on the KOT.</p></div>
+      <div class="feature-card"><span class="tag">Veg/Non-Veg</span><h4>Dietary Indicator</h4><p>Green dot for veg, red dot for non-veg — matching the FSSAI standard.</p></div>
+      <div class="feature-card"><span class="tag">Availability</span><h4>Out-of-Stock Toggle</h4><p>Items marked unavailable are dimmed and cannot be added. Operator or admin can toggle in real-time.</p></div>
+      <div class="feature-card"><span class="tag">Order Type</span><h4>Dine-In / Takeaway / Parcel</h4><p>Each order is tagged. Takeaway captures customer name and phone. Parcel flags packaging requirements.</p></div>
+      <div class="feature-card"><span class="tag">Control</span><h4>Hold &amp; Cancel</h4><p>Orders can be held and resumed. Items can be cancelled with a mandatory reason (logged for reports).</p></div>
+    </div>
+
+    <h3 class="sub-title">KOT (Kitchen Order Ticket) System</h3>
+    <p>Operators send batches of new items to the kitchen using <strong>Send KOT</strong>. Each KOT is numbered sequentially per day (KOT #1, #2, ...) and linked to the parent order. The KOT prints on the kitchen thermal printer <em>and</em> appears on the Kitchen Display. When a customer orders more items later (common in Indian restaurants — starters first, then mains), a new KOT is generated and linked to the same order.</p>
+
+    <div class="receipts">
+      <div>
+        <p class="receipt-label">KOT · Kitchen Receipt</p>
+        <div class="receipt">
+          <p class="center divider">════════════════════</p>
+          <p class="center" style="font-weight: 700;">KOT #12</p>
+          <p class="center">Table: 5 | Guests: 4</p>
+          <p class="center">Order: #1042</p>
+          <p class="center">Time: 07:35 PM</p>
+          <p class="center" style="color: var(--terracotta); font-weight: 700;">Type: DINE-IN</p>
+          <p class="center divider">════════════════════</p>
+          <p>1 × Chicken Biryani</p>
+          <p style="padding-left: 16px; color: var(--terracotta);">&gt;&gt; Extra raita</p>
+          <p>2 × Butter Naan</p>
+          <p>1 × Paneer Tikka</p>
+          <p style="padding-left: 16px; color: var(--terracotta);">&gt;&gt; Less spicy</p>
+          <p class="center divider">════════════════════</p>
+          <p class="center">Waiter: Counter</p>
+          <p class="center divider">════════════════════</p>
+        </div>
+      </div>
+      <div>
+        <p class="receipt-label" style="color: var(--terracotta);">KOT Amendment</p>
+        <div class="receipt">
+          <p class="center divider">════════════════════</p>
+          <p class="center" style="color: var(--terracotta); font-weight: 700;">*** KOT CANCEL ***</p>
+          <p class="center">Table: 5 | Order: #1042</p>
+          <p class="center">Time: 07:42 PM</p>
+          <p class="center divider">════════════════════</p>
+          <p style="color: var(--terracotta);">CANCEL: 1 × Butter Naan</p>
+          <p>Reason: Customer changed mind</p>
+          <p class="center divider">════════════════════</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-title">Order State Machine</h3>
+    <p>Every dine-in order moves through these states. Each transition is timestamped and logged.</p>
+    <div class="state-chain">
+      <span class="state-pill">New</span><span class="state-arrow">→</span>
+      <span class="state-pill">KOT Sent</span><span class="state-arrow">→</span>
+      <span class="state-pill">In Preparation</span><span class="state-arrow">→</span>
+      <span class="state-pill">Ready</span><span class="state-arrow">→</span>
+      <span class="state-pill">Served</span><span class="state-arrow">→</span>
+      <span class="state-pill">Bill Generated</span><span class="state-arrow">→</span>
+      <span class="state-pill">Paid</span><span class="state-arrow">→</span>
+      <span class="state-pill active">Closed</span>
+    </div>
+    <p style="font-size: 13px; color: var(--warm-gray);">For takeaway: <em>New → KOT Sent → In Preparation → Ready → Packed → Paid → Closed.</em></p>
+  </div>
+</section>
+
+<!-- ═══════════════ 7. KITCHEN DISPLAY ═══════════════ -->
+<section class="block dark" id="s7">
+  <div class="page">
+    <p class="section-number">07 · Module Four</p>
+    <p class="section-eyebrow">Live Queue</p>
+    <h2 class="section-title" style="color: var(--cream);">Kitchen Display</h2>
+    <p class="section-intro">A real-time view of all active orders for kitchen staff — a digital supplement to (or replacement for) paper KOT slips. Runs as a separate browser tab/window, ideally on a second monitor or wall-mounted tablet.</p>
+
+    <h3 class="sub-title" style="color: var(--cream);">Live Queue Mockup</h3>
+
+    <div class="kitchen-grid">
+      <div class="kot-card">
+        <div class="kot-head"><span class="kot-num">KOT #10</span><span class="kot-time">07:20 PM</span></div>
+        <div class="kot-meta">T3 · Dine-In · <strong style="color: var(--midnight);">⏱ 25 min</strong></div>
+        <div class="kot-items">
+          <div>1 × Dal Fry</div>
+          <div>2 × Roti</div>
+          <div>1 × Rice</div>
+        </div>
+        <span class="status-pill cooking">🔥 Cooking</span>
+      </div>
+      <div class="kot-card warn">
+        <div class="kot-head"><span class="kot-num">KOT #11</span><span class="kot-time">07:28 PM</span></div>
+        <div class="kot-meta">Takeaway · <strong style="color: var(--midnight);">⏱ 17 min</strong></div>
+        <div class="kot-items">
+          <div>2 × Biryani</div>
+          <div>1 × Raita</div>
+        </div>
+        <span class="status-pill ready">✅ Ready</span>
+      </div>
+      <div class="kot-card">
+        <div class="kot-head"><span class="kot-num">KOT #12</span><span class="kot-time">07:35 PM</span></div>
+        <div class="kot-meta">T5 · Dine-In · <strong style="color: var(--midnight);">⏱ 10 min</strong></div>
+        <div class="kot-items">
+          <div>1 × Chicken Biryani</div>
+          <div>2 × Butter Naan</div>
+          <div>1 × Paneer Tikka</div>
+          <div class="note-line">&raquo; Less spicy</div>
+        </div>
+        <span class="status-pill new">⏳ New</span>
+      </div>
+      <div class="kot-card urgent">
+        <div class="kot-head"><span class="kot-num">KOT #09</span><span class="kot-time">07:05 PM</span></div>
+        <div class="kot-meta">T1 · Dine-In · <strong style="color: var(--terracotta);">⏱ 40 min</strong></div>
+        <div class="kot-items">
+          <div>1 × Mutton Rogan Josh</div>
+          <div>2 × Rumali Roti</div>
+        </div>
+        <span class="status-pill cooking">🔥 Cooking</span>
+      </div>
+    </div>
+
+    <h3 class="sub-title" style="color: var(--cream);">Display Features</h3>
+    <div class="card-grid">
+      <div class="feature-card" style="background: #24243d; border-color: #333;"><span class="tag">Layout</span><h4 style="color: var(--cream);">Card-Based Queue</h4><p>Each active KOT is a card with table number, type, elapsed time, and all items with modifiers.</p></div>
+      <div class="feature-card" style="background: #24243d; border-color: #333;"><span class="tag">Urgency</span><h4 style="color: var(--cream);">Colour-Coded Timing</h4><p>White &lt;10 min, yellow 10–20 min, red &gt;20 min. Thresholds configurable.</p></div>
+      <div class="feature-card" style="background: #24243d; border-color: #333;"><span class="tag">Workflow</span><h4 style="color: var(--cream);">Tap to Update Status</h4><p>New → Cooking → Ready. WebSocket pushes update back to the POS.</p></div>
+      <div class="feature-card" style="background: #24243d; border-color: #333;"><span class="tag">Alerts</span><h4 style="color: var(--cream);">Audio on New KOT</h4><p>A chime plays when a new KOT arrives — ensures no order is missed.</p></div>
+      <div class="feature-card" style="background: #24243d; border-color: #333;"><span class="tag">Auto-archive</span><h4 style="color: var(--cream);">Served = Removed</h4><p>Once POS marks "Served", the KOT card is removed from the queue.</p></div>
+      <div class="feature-card" style="background: #24243d; border-color: #333;"><span class="tag">Amendments</span><h4 style="color: var(--cream);">Flash on Change</h4><p>Modified or cancelled items flash with amendment details highlighted.</p></div>
+    </div>
+
+    <div class="callout olive" style="background: rgba(92,107,79,0.18);">
+      <div class="callout-title" style="color: var(--gold);">Dual-Monitor Setup (Recommended)</div>
+      <p style="margin:0; color: var(--cream);"><strong style="color: var(--gold);">Monitor 1 (Counter):</strong> POS + Table Map + Billing.  <strong style="color: var(--gold);">Monitor 2 (Kitchen):</strong> Kitchen Display in full-screen.  <strong style="color: var(--gold);">Single monitor fallback:</strong> Kitchen Display runs as a switchable tab; the kitchen printer remains the primary notification channel.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 8. BILLING ═══════════════ -->
+<section class="block" id="s8">
+  <div class="page">
+    <p class="section-number">08 · Module Five</p>
+    <p class="section-eyebrow">Settlement</p>
+    <h2 class="section-title">Billing &amp; Payments</h2>
+    <p class="section-intro">GST-compliant bill generation, multi-method payment capture, split bills, voids, and reprints — with an audit trail on every monetary action.</p>
+
+    <h3 class="sub-title">8.1 Bill Generation Flow</h3>
+    <div class="flow">
+      <div class="flow-step"><div class="step-num">Step 01</div><h5>Generate Bill</h5><p>Operator clicks "Generate Bill" on the order</p></div>
+      <div class="flow-step"><div class="step-num">Step 02</div><h5>Calculate</h5><p>Subtotal, GST, discounts, and total</p></div>
+      <div class="flow-step"><div class="step-num">Step 03</div><h5>Preview</h5><p>Bill shown on screen for review</p></div>
+      <div class="flow-step"><div class="step-num">Step 04</div><h5>Discount</h5><p>Apply optional discount with reason</p></div>
+      <div class="flow-step"><div class="step-num">Step 05</div><h5>Print</h5><p>Thermal printer produces the bill</p></div>
+    </div>
+
+    <h3 class="sub-title">8.2 Tax Calculation (Indian GST)</h3>
+    <table>
+      <thead>
+        <tr><th>Category</th><th>GST Rate</th><th>Split</th><th>ITC Allowed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Non-AC restaurant, no alcohol</td><td>5%</td><td>2.5% CGST + 2.5% SGST</td><td>No</td></tr>
+        <tr><td>AC restaurant or alcohol served</td><td>18% (configurable)</td><td>9% CGST + 9% SGST</td><td>Yes</td></tr>
+        <tr><td>Below ₹20 lakh turnover</td><td>GST registration optional</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size: 13px; color: var(--warm-gray);">GST rate is configurable per item or globally. GSTIN prints on the bill if the restaurant is GST-registered. The system supports operating without GST (toggle in settings).</p>
+
+    <h3 class="sub-title">8.3 Customer Bill Format</h3>
+    <div style="max-width: 400px; margin: 24px auto;">
+      <p class="receipt-label">Customer Receipt · 80mm</p>
+      <div class="receipt">
+        <p class="center divider">════════════════════</p>
+        <p class="center brand">Al Bayt</p>
+        <p class="center">Vellore, Tamil Nadu</p>
+        <p class="center">GSTIN: 33XXXXX1234X1Z5</p>
+        <p class="center">Ph: +91 98765 43210</p>
+        <p class="center divider">════════════════════</p>
+        <p>Bill No: INV-2026-0042</p>
+        <p>Date: 07-Apr-2026 07:55 PM</p>
+        <p>Table: 5 | Guests: 4</p>
+        <p>Order: #1042</p>
+        <p class="center divider">════════════════════</p>
+        <p style="font-weight: 700;">Item             Qty   Amount</p>
+        <p class="center divider" style="margin: 2px 0;">─────────────────────</p>
+        <div class="row-item"><span>Chicken Biryani  1</span><span>₹180</span></div>
+        <div class="row-item"><span>Butter Naan      2</span><span>₹80</span></div>
+        <div class="row-item"><span>Paneer Tikka     1</span><span>₹160</span></div>
+        <div class="row-item"><span>Gulab Jamun      1</span><span>₹60</span></div>
+        <p class="center divider" style="margin: 2px 0;">─────────────────────</p>
+        <div class="row-item"><span>Subtotal</span><span>₹480</span></div>
+        <div class="row-item"><span>CGST (2.5%)</span><span>₹12</span></div>
+        <div class="row-item"><span>SGST (2.5%)</span><span>₹12</span></div>
+        <p class="center divider" style="margin: 2px 0;">─────────────────────</p>
+        <div class="row-item total"><span>TOTAL</span><span>₹504</span></div>
+        <p class="center divider" style="margin: 2px 0;">─────────────────────</p>
+        <p>Payment: UPI</p>
+        <p class="center divider">════════════════════</p>
+        <p class="center">Thank you! Visit again!</p>
+        <p class="center" style="margin-top: 8px;">[QR: UPI / Review]</p>
+        <p class="center divider">════════════════════</p>
+      </div>
+    </div>
+
+    <h3 class="sub-title">8.4 Supported Payment Methods</h3>
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Offline</span><h4>Cash</h4><p>Operator enters amount received, system calculates change. Cash drawer auto-opens via printer RJ11.</p></div>
+      <div class="feature-card"><span class="tag">Offline</span><h4>UPI (Direct)</h4><p>Static UPI QR code — no integration needed. Operator manually confirms payment from the UPI app notification.</p></div>
+      <div class="feature-card"><span class="tag">Online</span><h4>Razorpay Gateway</h4><p>Card / UPI / Netbanking / Wallets. ~2% transaction fee. T+2 settlement. Transaction ID stored against the order.</p></div>
+      <div class="feature-card"><span class="tag">Flexible</span><h4>Split Payment</h4><p>A bill can be split across multiple methods (e.g., ₹300 cash + ₹204 UPI). Each partial recorded separately.</p></div>
+    </div>
+
+    <h3 class="sub-title">8.5 Void &amp; Reprint</h3>
+    <ul class="clean">
+      <li><strong>Void Bill</strong> — Cancels a generated bill with a mandatory reason. Creates a credit note. Admin PIN required.</li>
+      <li><strong>Reprint</strong> — Any bill can be reprinted from order history. Reprints are watermarked <em>DUPLICATE</em>.</li>
+      <li><strong>Bill Copy to Kitchen</strong> — Optional setting: print a summary on the kitchen printer when a bill is generated, useful for reconciling what was made vs. billed.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════ 9. REPORTING ═══════════════ -->
+<section class="block" id="s9">
+  <div class="page">
+    <p class="section-number">09 · Module Six</p>
+    <p class="section-eyebrow">Business Intelligence</p>
+    <h2 class="section-title">Reporting &amp; Analytics</h2>
+    <p class="section-intro">Two layers — operational reports for day-to-day visibility, and the Analytics module for long-term trends and business insights.</p>
+
+    <h3 class="sub-title">9.1 Operational Reports</h3>
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Daily</span><h4>Sales Report</h4><p>Gross / net revenue, order counts (dine-in / takeaway), payment breakdown, average order value, peak hours, top 10 items, cancellations, discounts.</p></div>
+      <div class="feature-card"><span class="tag">Timing</span><h4>Hourly Breakdown</h4><p>Revenue and orders by hour — identifies rush hours for staffing decisions.</p></div>
+      <div class="feature-card"><span class="tag">Menu</span><h4>Category &amp; Item Sales</h4><p>Revenue and quantity per category and per item, with average selling price.</p></div>
+      <div class="feature-card"><span class="tag">Finance</span><h4>Settlement Report</h4><p>Cash vs. digital breakdown, Razorpay reconciliation (pending/settled/failed), UPI confirmations.</p></div>
+      <div class="feature-card"><span class="tag">Kitchen</span><h4>KOT Performance</h4><p>Number of KOTs, average preparation time (KOT sent → ready), amendments and cancellations.</p></div>
+      <div class="feature-card"><span class="tag">Cash</span><h4>Cash Reconciliation</h4><p>Expected cash (from bills) vs. actual cash (operator-counted) at end of day.</p></div>
+    </div>
+
+    <h3 class="sub-title">9.2 Analytics Module</h3>
+    <ul class="clean">
+      <li><strong>Revenue Trends</strong> — Daily/weekly/monthly revenue with period-over-period comparison</li>
+      <li><strong>Order Volume Trends</strong> — Order count over time</li>
+      <li><strong>Day-of-Week Analysis</strong> — Heatmap showing which days are busiest</li>
+      <li><strong>Menu Performance</strong> — Item-level popularity trends over time</li>
+      <li><strong>Average Order Value</strong> — AOV trend line to spot upsell opportunities</li>
+      <li><strong>Table Utilization</strong> — Average time per table and turnover rate</li>
+      <li><strong>Takeaway vs Dine-In Ratio</strong> — Shift in revenue mix over time</li>
+    </ul>
+
+    <div class="callout">
+      <div class="callout-title">Export &amp; Delivery</div>
+      <p style="margin:0;">All reports export as <strong>PDF or CSV</strong>. A date-range picker (today, yesterday, this week, this month, custom) is available on every report. The daily report can be auto-emailed to the owner at end of day if email is configured.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 10. COMPLIANCE ═══════════════ -->
+<section class="block" id="s10">
+  <div class="page">
+    <p class="section-number">10 · Module Seven</p>
+    <p class="section-eyebrow">Tax &amp; Accounting</p>
+    <h2 class="section-title">Compliance &amp; Accounting</h2>
+    <p class="section-intro">Built-in GST compliance, invoice sequencing, accounting exports, and a tamper-proof audit trail — so year-end filings are straightforward.</p>
+
+    <h3 class="sub-title">10.1 GST Compliance</h3>
+    <ul class="clean">
+      <li><strong>GST Report</strong> — Monthly summary of GST collected (CGST + SGST breakup), formatted for GSTR-1 filing</li>
+      <li><strong>Invoice Numbering</strong> — Sequential, financial-year-based (e.g., <span style="font-family: 'Courier New', monospace;">INV-2026-27-0001</span>). No gaps — voided invoices occupy their number and are marked cancelled</li>
+      <li><strong>HSN/SAC Codes</strong> — Each item can map to an HSN/SAC code (SAC 996331 is typical for restaurant services)</li>
+      <li><strong>GSTIN on Bills</strong> — Printed on every bill when GST-registered. Customer GSTIN can be entered for B2B invoicing</li>
+      <li><strong>Credit Notes</strong> — Generated for voided bills, linked to the original invoice number</li>
+    </ul>
+
+    <h3 class="sub-title">10.2 Accounting Integration</h3>
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Ledger</span><h4>Daily Ledger</h4><p>Auto-generated daily ledger of all transactions: sales, taxes, payment methods, voids, discounts.</p></div>
+      <div class="feature-card"><span class="tag">Export</span><h4>Tally Export</h4><p>CSV/XML in Tally's import format — widely used accounting software across India.</p></div>
+      <div class="feature-card"><span class="tag">P&amp;L</span><h4>Profit &amp; Loss</h4><p>Simplified P&amp;L — revenue, taxes, Razorpay fees, net revenue. Inventory-free in the initial scope.</p></div>
+      <div class="feature-card"><span class="tag">Cash Flow</span><h4>Cash Flow Report</h4><p>Daily cash inflow vs. expected digital settlements.</p></div>
+    </div>
+
+    <h3 class="sub-title">10.3 Audit Trail</h3>
+    <div class="callout plum">
+      <div class="callout-title">Tamper-Proof Logging</div>
+      <p style="margin:0;">Every action is logged: order creation, item addition, KOT sent, bill generation, payment received, void, discount, price change, availability toggle, settings change. Each entry includes timestamp, PIN of the actor, action type, affected entity, and old/new values. The log is read-only — cannot be modified or deleted.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 11. ADMIN ═══════════════ -->
+<section class="block" id="s11">
+  <div class="page">
+    <p class="section-number">11 · Module Eight</p>
+    <p class="section-eyebrow">Configuration</p>
+    <h2 class="section-title">Admin Settings &amp; CMS</h2>
+    <p class="section-intro">All operational configuration — menu, printers, payments, tables, users, and backups — centralised in a single admin area. Because the owner is non-technical, the interfaces are kept deliberately simple.</p>
+
+    <h3 class="sub-title">11.1 Menu Management — Two-Way Sanity Sync</h3>
+    <p>Since the public website already runs on Sanity CMS, the RMS doesn't duplicate menu authoring. It syncs with Sanity: the website and POS stay perfectly aligned.</p>
+
+    <div class="arch-diagram">
+      <div class="arch-layer" style="background: var(--deep-plum); color: var(--cream);">
+        <h4>Menu Sync Architecture</h4>
+        <div class="arch-boxes" style="grid-template-columns: 1fr 1fr;">
+          <div class="arch-box"><strong>Sanity CMS</strong>Source of truth: names, descriptions, prices, images, categories. Owner edits here.</div>
+          <div class="arch-box"><strong>RMS Database</strong>Local copy synced every 5 min (or via webhook). Operator toggles availability, pushed back to Sanity.</div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="clean">
+      <li><strong>Sanity is the source of truth</strong> for menu content (names, descriptions, prices, images, categories)</li>
+      <li>RMS syncs from Sanity on startup, every 5 minutes, and via webhook on content changes</li>
+      <li>When the kitchen runs out of an item, the POS operator toggles it unavailable — the change is pushed back to Sanity so the public website also reflects it</li>
+      <li>During internet outages, the RMS uses its local menu copy. Sync resumes when connectivity returns</li>
+      <li>Local price overrides are supported for edge cases (flagged as "local override" in reports)</li>
+    </ul>
+
+    <h3 class="sub-title">11.2 Restaurant, Printer &amp; Payment Configuration</h3>
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Identity</span><h4>Restaurant Details</h4><p>Name, address, phone, GSTIN, FSSAI license number — all printed on bills.</p></div>
+      <div class="feature-card"><span class="tag">Tax</span><h4>Tax Settings</h4><p>Default GST rate, CGST/SGST split, GST registration toggle.</p></div>
+      <div class="feature-card"><span class="tag">Invoice</span><h4>Invoice Settings</h4><p>Invoice prefix, starting number, financial year configuration.</p></div>
+      <div class="feature-card"><span class="tag">Printer</span><h4>Printer Setup</h4><p>USB or Network, IP address, test print, auto-print toggles for KOT and bills.</p></div>
+      <div class="feature-card"><span class="tag">Payments</span><h4>Razorpay &amp; UPI</h4><p>Razorpay API keys (env vars), static UPI ID + QR for direct payments.</p></div>
+      <div class="feature-card"><span class="tag">Tables</span><h4>Table Layout</h4><p>Add/remove/rename, capacity, sections, drag-and-drop grid arrangement.</p></div>
+    </div>
+
+    <h3 class="sub-title">11.3 User Access (PIN-Based)</h3>
+    <table>
+      <thead>
+        <tr><th>Role</th><th>PIN Access To</th><th>Restrictions</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Owner / Admin</strong></td><td>All modules, all reports, settings, voids, discounts</td><td>None</td></tr>
+        <tr><td><strong>Operator</strong></td><td>POS, table management, kitchen display</td><td>Cannot void bills, change settings, or view detailed reports</td></tr>
+        <tr><td><strong>Kitchen (optional)</strong></td><td>Kitchen Display only</td><td>No access to POS or billing</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-title">11.4 Backup &amp; Data</h3>
+    <ul class="clean">
+      <li><strong>Auto Backup</strong> — SQLite file backed up locally every 6 hours; last 7 days retained</li>
+      <li><strong>Cloud Backup (Optional)</strong> — Encrypted daily upload to Google Drive when internet is available</li>
+      <li><strong>Data Export</strong> — Full CSV export for any date range</li>
+      <li><strong>Restore</strong> — Restore from backup file (admin PIN required)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════ 12. TECHNICAL FLOWS ═══════════════ -->
+<section class="block" id="s12">
+  <div class="page">
+    <p class="section-number">12 · End-to-End</p>
+    <p class="section-eyebrow">Operational Flows</p>
+    <h2 class="section-title">Technical Flows</h2>
+    <p class="section-intro">Putting every module together — the complete path a dine-in customer, a takeaway customer, and the end-of-day close take through the system.</p>
+
+    <h3 class="sub-title">12.1 Complete Dine-In Flow</h3>
+    <ol class="clean">
+      <li>Customer arrives</li>
+      <li>Operator opens Table Map → clicks empty table → enters guest count</li>
+      <li>Table status changes to "Occupied"; Order Management opens for this table</li>
+      <li>Operator adds items from the menu (browsing categories or searching)</li>
+      <li>Modifiers / notes added to specific items if needed</li>
+      <li>Operator clicks <strong>Send KOT</strong> — KOT prints in kitchen, appears on Kitchen Display, items locked in order</li>
+      <li>Kitchen starts preparation → status updated to "Cooking" on display</li>
+      <li>Kitchen completes items → marks KOT "Ready" → POS shows "Table 5 — Order Ready"</li>
+      <li>Waiter serves food → marks "Served" on POS</li>
+      <li>Customer orders more items → repeat steps 4–9 (new KOT generated)</li>
+      <li>Customer asks for the bill → operator clicks "Generate Bill" → discount applied if needed → bill printed</li>
+      <li>Customer pays (cash / UPI / Razorpay / split) → drawer opens if cash</li>
+      <li>Payment recorded → order status "Paid"</li>
+      <li>Table status returns to "Free"</li>
+      <li>Order archived and visible in reports &amp; history</li>
+    </ol>
+
+    <h3 class="sub-title">12.2 Takeaway Flow</h3>
+    <div class="flow">
+      <div class="flow-step"><div class="step-num">Step 01</div><h5>New Order</h5><p>Operator creates a Takeaway order</p></div>
+      <div class="flow-step"><div class="step-num">Step 02</div><h5>Customer Info</h5><p>Name &amp; phone captured (optional)</p></div>
+      <div class="flow-step"><div class="step-num">Step 03</div><h5>Send KOT</h5><p>KOT prints with "TAKEAWAY" flag</p></div>
+      <div class="flow-step"><div class="step-num">Step 04</div><h5>Prepare &amp; Pack</h5><p>Kitchen marks Ready</p></div>
+      <div class="flow-step"><div class="step-num">Step 05</div><h5>Bill &amp; Pay</h5><p>Customer pays, order closed</p></div>
+    </div>
+
+    <h3 class="sub-title">12.3 WhatsApp Takeaway (Website → RMS)</h3>
+    <div class="callout terracotta">
+      <div class="callout-title">Initial Phase — Manual Handover</div>
+      <p style="margin:0;">Website sends WhatsApp order message → staff reads message → manually enters order into RMS as a Takeaway. The normal takeaway flow continues from there. <em>Future enhancement: automated parsing of WhatsApp messages with pre-filled order for operator confirmation.</em></p>
+    </div>
+
+    <h3 class="sub-title">12.4 End-of-Day Flow</h3>
+    <ol class="clean">
+      <li>Operator clicks <strong>End of Day</strong> from Dashboard or Reports</li>
+      <li>System checks for any open orders and warns if found</li>
+      <li>All orders closed → daily sales report auto-generated</li>
+      <li>Cash settlement report: expected vs. actual (operator enters counted cash)</li>
+      <li>Digital payment reconciliation shown</li>
+      <li>Daily ledger entry created</li>
+      <li>KOT counter resets for the next day</li>
+      <li>Backup triggered; daily report optionally emailed to owner</li>
+      <li>System ready for the next business day</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ═══════════════ 13. NON-FUNCTIONAL ═══════════════ -->
+<section class="block" id="s13">
+  <div class="page">
+    <p class="section-number">13 · Quality</p>
+    <p class="section-eyebrow">Non-Functional Requirements</p>
+    <h2 class="section-title">Performance, Reliability, Security, Usability</h2>
+    <p class="section-intro">The qualitative standards the system must meet beyond feature completeness.</p>
+
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">13.1</span><h4>Performance</h4><p>Order-to-KOT-print under 2 s. Bill generation under 1 s. Kitchen display latency under 500 ms. System handles 50+ concurrent orders. Proper SQLite indexing on orders, bills, and date ranges.</p></div>
+      <div class="feature-card"><span class="tag">13.2</span><h4>Reliability</h4><p>Fully offline except Razorpay. Graceful printer-failure handling (queue, retry, alert). Auto-restart via PM2/systemd. Transactional DB operations — no partial writes.</p></div>
+      <div class="feature-card"><span class="tag">13.3</span><h4>Security</h4><p>PIN lockout after 5 failed attempts. Razorpay keys in env vars only. Tamper-proof audit trail. Optional DB encryption at rest. Admin PIN required for voids, discounts, settings.</p></div>
+      <div class="feature-card"><span class="tag">13.4</span><h4>Usability</h4><p>Touch-friendly large buttons. Keyboard shortcuts (F1 New Order, F2 Send KOT, F3 Print Bill). Under 10 taps from order to paid. Dark mode for kitchen display.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 14. DEV PHASES ═══════════════ -->
+<section class="block dark" id="s14">
+  <div class="page">
+    <p class="section-number">14 · Delivery</p>
+    <p class="section-eyebrow">Development Roadmap</p>
+    <h2 class="section-title" style="color: var(--cream);">Development Phases</h2>
+    <p class="section-intro">Six phases across approximately 18 weeks. Each phase produces a shippable increment; client review follows every phase.</p>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <p class="weeks">Phase 1 · Weeks 1–4</p>
+        <h4 style="color: var(--cream);">Core POS &amp; KOT</h4>
+        <p class="goal">Goal: get the basic order-to-kitchen flow working.</p>
+        <ul class="clean">
+          <li style="color: var(--warm-gray);">Project setup (React + Vite, Express, SQLite)</li>
+          <li style="color: var(--warm-gray);">Database schema (tables, menu, orders, KOTs, bills, payments, audit)</li>
+          <li style="color: var(--warm-gray);">Basic Menu CRUD in admin (Sanity sync comes later)</li>
+          <li style="color: var(--warm-gray);">POS module — menu browsing, item selection, modifiers</li>
+          <li style="color: var(--warm-gray);">KOT generation, numbering, ESC/POS printer integration</li>
+          <li style="color: var(--warm-gray);">Kitchen Display with Socket.IO real-time updates</li>
+          <li style="color: var(--warm-gray);">Basic table management with status indicators</li>
+          <li style="color: var(--warm-gray);">Order state machine implementation</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <p class="weeks">Phase 2 · Weeks 5–7</p>
+        <h4 style="color: var(--cream);">Billing &amp; Payments</h4>
+        <p class="goal">Goal: complete the billing cycle with tax compliance.</p>
+        <ul class="clean">
+          <li style="color: var(--warm-gray);">Bill generation with GST calculation</li>
+          <li style="color: var(--warm-gray);">80mm thermal bill print formatting</li>
+          <li style="color: var(--warm-gray);">Cash payment flow with drawer trigger</li>
+          <li style="color: var(--warm-gray);">Razorpay integration (checkout + webhook verification)</li>
+          <li style="color: var(--warm-gray);">UPI direct payment confirmation</li>
+          <li style="color: var(--warm-gray);">Split payment functionality</li>
+          <li style="color: var(--warm-gray);">Void + credit note flow with admin PIN</li>
+          <li style="color: var(--warm-gray);">Reprint with DUPLICATE watermark</li>
+          <li style="color: var(--warm-gray);">Sequential invoice numbering</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <p class="weeks">Phase 3 · Weeks 8–9</p>
+        <h4 style="color: var(--cream);">Table Management &amp; Order Features</h4>
+        <p class="goal">Goal: complete the table and order lifecycle.</p>
+        <ul class="clean">
+          <li style="color: var(--warm-gray);">Table configuration (add/remove/rename, sections, layout)</li>
+          <li style="color: var(--warm-gray);">Transfer, merge, split-bill features</li>
+          <li style="color: var(--warm-gray);">Takeaway flow with customer details capture</li>
+          <li style="color: var(--warm-gray);">Order hold / resume</li>
+          <li style="color: var(--warm-gray);">Item cancellation with mandatory reason</li>
+          <li style="color: var(--warm-gray);">Discount flow with PIN gate for large discounts</li>
+          <li style="color: var(--warm-gray);">End-of-day flow with cash reconciliation</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <p class="weeks">Phase 4 · Weeks 10–12</p>
+        <h4 style="color: var(--cream);">Reporting &amp; Analytics</h4>
+        <p class="goal">Goal: business visibility for the owner.</p>
+        <ul class="clean">
+          <li style="color: var(--warm-gray);">Dashboard live widgets</li>
+          <li style="color: var(--warm-gray);">Daily sales report with full breakdowns</li>
+          <li style="color: var(--warm-gray);">Hourly / category / item-wise reports</li>
+          <li style="color: var(--warm-gray);">KOT performance metrics</li>
+          <li style="color: var(--warm-gray);">Settlement and cash reconciliation reports</li>
+          <li style="color: var(--warm-gray);">Analytics module (trends, heatmaps, utilization)</li>
+          <li style="color: var(--warm-gray);">PDF / CSV export on all reports</li>
+          <li style="color: var(--warm-gray);">Optional daily report email</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <p class="weeks">Phase 5 · Weeks 13–15</p>
+        <h4 style="color: var(--cream);">Compliance, Accounting &amp; Sanity Sync</h4>
+        <p class="goal">Goal: tax compliance and CMS integration.</p>
+        <ul class="clean">
+          <li style="color: var(--warm-gray);">GSTR-1 compliance report</li>
+          <li style="color: var(--warm-gray);">HSN/SAC code mapping</li>
+          <li style="color: var(--warm-gray);">B2B invoice support</li>
+          <li style="color: var(--warm-gray);">Credit note management</li>
+          <li style="color: var(--warm-gray);">Daily ledger auto-generation</li>
+          <li style="color: var(--warm-gray);">Tally CSV/XML export</li>
+          <li style="color: var(--warm-gray);">Basic P&amp;L and cash flow</li>
+          <li style="color: var(--warm-gray);">Sanity CMS two-way sync with webhook</li>
+          <li style="color: var(--warm-gray);">Offline/online sync reconciliation</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <p class="weeks">Phase 6 · Weeks 16–18</p>
+        <h4 style="color: var(--cream);">Admin, Polish &amp; Deployment</h4>
+        <p class="goal">Goal: harden, test, and go live.</p>
+        <ul class="clean">
+          <li style="color: var(--warm-gray);">Printer / Razorpay / UPI configuration UIs</li>
+          <li style="color: var(--warm-gray);">PIN-based user management (admin, operator, kitchen)</li>
+          <li style="color: var(--warm-gray);">Audit trail viewer (searchable, filterable)</li>
+          <li style="color: var(--warm-gray);">Local + cloud backup (Google Drive)</li>
+          <li style="color: var(--warm-gray);">Data export &amp; restore</li>
+          <li style="color: var(--warm-gray);">Keyboard shortcut layer</li>
+          <li style="color: var(--warm-gray);">Performance optimisation and stress testing</li>
+          <li style="color: var(--warm-gray);">Security review (PIN lockout, key protection, injection)</li>
+          <li style="color: var(--warm-gray);">PM2 / systemd auto-restart setup</li>
+          <li style="color: var(--warm-gray);">Installation guide + owner training + quick-reference card</li>
+          <li style="color: var(--warm-gray);">Go live</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 15. FUTURE ═══════════════ -->
+<section class="block" id="s15">
+  <div class="page">
+    <p class="section-number">15 · Roadmap</p>
+    <p class="section-eyebrow">Beyond the Initial Scope</p>
+    <h2 class="section-title">Future Enhancements</h2>
+    <p class="section-intro">Features intentionally kept out of Version 1 to ship a focused, dependable core — but planned as natural extensions once the RMS is running stably.</p>
+
+    <div class="card-grid">
+      <div class="feature-card"><span class="tag">Ops</span><h4>Inventory Management</h4><p>Track raw material stock, auto-deduct on order, low-stock alerts, purchase orders.</p></div>
+      <div class="feature-card"><span class="tag">HR</span><h4>Staff Management</h4><p>Staff profiles, attendance, shift scheduling, per-waiter order attribution.</p></div>
+      <div class="feature-card"><span class="tag">CRM</span><h4>Customer Database</h4><p>Customer history, loyalty points / rewards, birthday offers.</p></div>
+      <div class="feature-card"><span class="tag">Mobility</span><h4>Tablet Ordering</h4><p>Waitstaff take orders on a tablet synced with the POS.</p></div>
+      <div class="feature-card"><span class="tag">Self-Serve</span><h4>QR Self-Ordering</h4><p>Customer scans QR, browses menu, places order from their phone (dine-in).</p></div>
+      <div class="feature-card"><span class="tag">Scale</span><h4>Multi-Terminal</h4><p>Upgrade to PostgreSQL, support multiple simultaneous POS terminals.</p></div>
+      <div class="feature-card"><span class="tag">Aggregators</span><h4>Swiggy / Zomato</h4><p>Accept aggregator orders directly in the RMS, auto-generate KOTs.</p></div>
+      <div class="feature-card"><span class="tag">Automation</span><h4>WhatsApp Bot</h4><p>Auto-parse WhatsApp takeaway orders and pre-fill in RMS.</p></div>
+      <div class="feature-card"><span class="tag">Notify</span><h4>SMS / WhatsApp Alerts</h4><p>Order-ready notifications to takeaway customers.</p></div>
+      <div class="feature-card"><span class="tag">Routing</span><h4>KDS Stations</h4><p>Route KOTs to specific kitchen stations (grill, tandoor, beverages).</p></div>
+      <div class="feature-card"><span class="tag">Feedback</span><h4>Post-Meal Reviews</h4><p>Feedback collection via QR code printed on the bill.</p></div>
+      <div class="feature-card"><span class="tag">Expansion</span><h4>Multi-Branch</h4><p>Support for multiple restaurant locations under one system.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <p class="brand">Al Bayt</p>
+  <div class="cover-divider">
+    <span class="line" style="background: rgba(201,168,76,0.4);"></span>
+    <span class="ba">ب</span>
+    <span class="line" style="background: rgba(201,168,76,0.4);"></span>
+  </div>
+  <p class="meta">Restaurant Management System · v1.0</p>
+  <p class="copy">© 2026 Al Bayt Restaurant · Requirements Document · Vellore, Tamil Nadu</p>
+  <p class="copy" style="margin-top: 8px;">Prepared April 2026 · Confidential — Internal &amp; Vendor Use Only</p>
+</footer>
+
+</body>
+</html>

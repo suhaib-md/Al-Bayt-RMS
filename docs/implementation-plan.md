@@ -1,0 +1,38 @@
+# Implementation plan and decision register
+
+**The detailed, authoritative working plan is now [AGENTS.md](../AGENTS.md).** It contains P00–P23, optional O01–O09, subphases, dependencies, review gates and acceptance-test mapping. This document is a short background summary only; follow AGENTS.md for sequencing and progress. Start with P00.1 to review the existing scaffold, rather than jumping directly to owner authentication.
+
+Authority: AB-RMS-SRS-002 v2.0. Current delivery: **project foundation only**, not M1 completion. Client approval or commercial terms are not inferred from technical setup.
+
+| Milestone / requirements | Foundation coverage | Remaining work |
+| --- | --- | --- |
+| M0 / ENV, Section 19 | Proposed stack and local configuration | Approvals, hardware, printer proof, commercial agreement |
+| M1 / ACC, MEN, TBL, ORD, KIT | Schema primitives, seed, API/UI structure | Auth, catalogue, tables, saved orders, idempotent KOTs, consistent backup |
+| M2 / BIL, PAY, DAY | Integer paise variant prices only | Tax, invoices, sequences, splits, payments, refunds, close |
+| M3 / KIT, PRN, REP, SYN | Explicit unconfigured health states | KDS, print recovery, reports, exports, Sanity polling |
+| M4 / DAT, SEC, NFR, BKP, DEP | Migration checksums, FK/WAL, rollback tests, isolated environments, build manifest | Security, concurrency/performance, restore, installer and guides |
+| M5–M6 / UAT, SUP | Acceptance source retained | Client UAT, training, go-live and handover |
+
+No optional OPT-01–09 modules are enabled. The public website is unchanged. WhatsApp remains a manual handoff. Fulfilment, invoices and payments must have separate lifecycles. Printing must be English. No tax assumption or invented halal certification is included.
+
+All decisions below are **open**; proposed defaults are not approvals.
+
+| ID | Decision | Gate |
+| --- | --- | --- |
+| DEC-01 | Laptop, OS, permissions and storage | M0 |
+| DEC-02 | Printers, drawer, KDS and network | M0 |
+| DEC-03 | Tables, concurrent sessions and workload | M0 |
+| DEC-04 | Accountant-approved taxes, prices, series and adjustments | Before financial implementation |
+| DEC-05 | Discounts, cancellation/refund and availability permissions | Before workflow implementation |
+| DEC-06 | Cash/UPI and optional payment methods | M0 |
+| DEC-07 | Business day, carry-forward, cash and table clearance | Before close implementation |
+| DEC-08 | Backup destination, retention, encryption and ownership | Before backup implementation |
+| DEC-09 | Optional modules selected in writing | M0 |
+| DEC-10 | Menu, modifiers, charges and Sanity ownership | Before catalogue integration |
+| DEC-11 | Customer data, retention and export | Before go-live |
+| DEC-12 | Budget, milestones, source terms and support | Before development starts |
+| DEC-13 | English UI and receipt wording | Before UI/print approval |
+
+The later implementation sequence includes owner bootstrap and staff sessions, server-enforced API roles, menu settings, table sessions, atomic saved-order changes, incremental KOT/print jobs and consistent backup. These are future phases, not the next authorised action. First follow P00/P01 review and decision gates in AGENTS.md. Use simulated printer adapters during development until actual hardware is tested.
+
+Expand SRS Appendix A to individual requirement IDs and negative-case tests during each slice. AT-01–22 remains pending; scaffold tests do not substitute for UAT.

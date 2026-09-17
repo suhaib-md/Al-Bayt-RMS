@@ -1,0 +1,440 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Al Bayt RMS Software Requirements Specification</title><style>body{font:16px/1.65 Calibri,Arial,sans-serif;color:#20242a;max-width:940px;margin:60px auto;padding:0 28px}h1,h2,h3{color:#000;line-height:1.2}h1{font-size:34px}h2{margin-top:44px;font-size:25px}h3{margin-top:28px;font-size:20px}table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14px}td,th{border:1px solid #d9d9d9;padding:10px;text-align:left}th{background:#263444;color:white}tr:nth-child(even){background:#f3f5f7}a{color:#285577}p{margin:0 0 15px}@media print{body{margin:0;max-width:none;font-size:10pt}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}@page{size:A4;margin:18mm}}</style><main>
+<h1>Al Bayt Restaurant</h1>
+<h1>Software Requirements Specification</h1>
+<p>Version 2.0 | 16 September 2026 | Client review and approval</p>
+<p>Prepared for Al Bayt Restaurant, Vellore. Prepared for implementation planning by the development team.</p>
+<p>This document defines the proposed Restaurant Management System for Al Bayt, a Muslim halal restaurant. It describes the operating workflows, functional requirements, data controls, hardware dependencies, installation process and acceptance tests to be agreed before development starts. The system will be developed and tested on the developer&#x27;s laptop, then installed and operated locally on the client&#x27;s laptop at the restaurant.</p>
+<p>The proposed baseline supports a single restaurant, local order entry, kitchen tickets, billing, payment recording, staff permissions, reporting and recoverable data storage. Every printed receipt, kitchen ticket, amendment, report and export intended for printing shall be in English. Online integrations are separately identified so that they do not become dependencies for core restaurant operations.</p>
+<p>Approval of this specification establishes the scope and acceptance baseline. It does not approve a price, delivery date, hardware purchase or ongoing support agreement. Those commitments shall be recorded separately after the open decisions in Section 19 are resolved.</p>
+<h2>Document control</h2>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>Document identifier</td><td>AB-RMS-SRS-002</td></tr>
+<tr><td>Version</td><td>2.0</td></tr>
+<tr><td>Status</td><td>Proposed baseline for client approval</td></tr>
+<tr><td>Supersedes</td><td>RMS Requirements Document version 1.0, April 2026, for the new RMS scope</td></tr>
+<tr><td>Client</td><td>Al Bayt Restaurant</td></tr>
+<tr><td>Deployment</td><td>One client laptop serving the restaurant over its private local network</td></tr>
+<tr><td>Development</td><td>Separate developer laptop using test data and development credentials</td></tr>
+<tr><td>Currency and location</td><td>Indian rupees; Vellore, Tamil Nadu; Asia/Kolkata time</td></tr>
+<tr><td>Change authority</td><td>Client owner or authorised representative and development lead</td></tr>
+</tbody></table>
+<h3>Revision summary</h3>
+<p>Version 2.0 replaces the earlier feature brief with testable requirements. It separates fulfilment, invoice and payment lifecycles; clarifies local installation and recovery; establishes English printing; defines menu ownership and synchronisation; corrects tax configuration assumptions; and adds acceptance tests, responsibilities and scope control.</p>
+<h3>Reading this document</h3>
+<p>Sections 1 to 4 establish scope and operating assumptions. Sections 5 to 11 define restaurant workflows. Sections 12 to 17 describe integration, data, quality, recovery and installation. Sections 18 to 20 provide acceptance tests, decisions and sign-off. Appendix A maps requirements to acceptance tests; Appendix B records reference material.</p>
+<p>A requirement uses a unique identifier such as ORD-01. “Shall” means mandatory within the approved baseline. “Optional” means excluded unless selected in writing. Proposed defaults become binding only when approved. An unresolved decision is identified by a DEC identifier and must be closed at its stated gate.</p>
+<h2>1 Purpose and business objectives</h2>
+<h3>1.1 Objectives</h3>
+<p><strong>OBJ-01</strong> The RMS shall provide one durable record of dine-in and takeaway orders, their kitchen tickets, invoices, payments and adjustments.</p>
+<p><strong>OBJ-02</strong> Staff shall be able to operate core sales workflows without an internet connection while the client laptop, restaurant local network and required peripherals remain available.</p>
+<p><strong>OBJ-03</strong> The owner shall be able to reconcile sales, cash and manually confirmed digital collections for each business day and trace discounts, cancellations and refunds to a staff member.</p>
+<p><strong>OBJ-04</strong> The installation shall be maintainable on the client laptop without the developer&#x27;s laptop remaining connected. The client shall receive operating instructions, backup and restore instructions, and a documented support route.</p>
+<p><strong>OBJ-05</strong> All operational printing shall use English text. The restaurant&#x27;s approved halal identity may appear in the receipt header; the software shall not imply independent certification or verification of ingredients or suppliers.</p>
+<h3>1.2 Definitions</h3>
+<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>RMS</td><td>Restaurant Management System</td></tr>
+<tr><td>POS</td><td>Point of sale interface used by counter staff</td></tr>
+<tr><td>KOT</td><td>Kitchen order ticket containing one batch of items sent for preparation</td></tr>
+<tr><td>KDS</td><td>Kitchen display screen showing ticket and preparation status</td></tr>
+<tr><td>Table session</td><td>One customer party&#x27;s use of one or more tables until the session is closed</td></tr>
+<tr><td>Business day</td><td>An explicitly opened restaurant trading period that may continue after midnight</td></tr>
+<tr><td>Invoice</td><td>Final numbered financial document; different from a draft bill preview</td></tr>
+<tr><td>Fulfilment</td><td>Preparing, serving or handing over ordered food</td></tr>
+<tr><td>Idempotency</td><td>Processing a repeated request once, without creating duplicate business records</td></tr>
+<tr><td>RPO</td><td>Maximum intended amount of data loss measured in time since a usable backup</td></tr>
+<tr><td>RTO</td><td>Target time to restore operation when the required machine and usable backup are available</td></tr>
+</tbody></table>
+<h2>2 Scope and release boundaries</h2>
+<h3>2.1 Baseline release</h3>
+<p><strong>SCP-01</strong> The baseline shall include local staff access, menu import and maintenance rules, portions and modifiers, table sessions, dine-in and takeaway orders, incremental KOTs, kitchen printing, KDS, English bill printing, cash and manually confirmed UPI recording, split payments, draft bill splitting, discounts, controlled corrections, refunds, cash reconciliation, operational reports, basic trends, audit history, backup and restore, installation, training and client acceptance testing.</p>
+<p><strong>SCP-02</strong> The baseline shall include menu synchronisation with the existing Sanity project when internet is available, with a local operational copy for offline use. It shall retain manual entry of website WhatsApp takeaway requests.</p>
+<p><strong>SCP-03</strong> The baseline shall provide accountant-reviewable sales, tax, payment and adjustment exports in CSV and printable PDF. The owner dashboard shall be available on the restaurant&#x27;s private network. Automatic statutory filing and a full accounting ledger are outside this baseline.</p>
+<h3>2.2 Optional additions requiring separate selection</h3>
+<table><thead><tr><th>Option</th><th>Additional scope and dependency</th></tr></thead><tbody>
+<tr><td>OPT-01 Payment gateway</td><td>Razorpay or another agreed provider, public webhook receiver, verified events, transaction reconciliation and provider onboarding</td></tr>
+<tr><td>OPT-02 Remote owner access</td><td>Authenticated remote reporting, secure connectivity, hosting and explicit access policy</td></tr>
+<tr><td>OPT-03 Cloud backup</td><td>Encrypted upload to a client-owned destination, recovery-key custody, storage costs and internet dependency</td></tr>
+<tr><td>OPT-04 Accounting integration</td><td>Tally import format or other accounting connector validated against the client&#x27;s actual software and sample records</td></tr>
+<tr><td>OPT-05 Digital notifications</td><td>Automated email or approved messaging service for receipts, daily reports or order readiness</td></tr>
+<tr><td>OPT-06 Direct online orders</td><td>Customer order API, availability checks, restaurant acceptance, abuse controls and disconnected-store behaviour</td></tr>
+<tr><td>OPT-07 Customer self ordering</td><td>Secure table-session links, staff acceptance, customer-device connectivity and duplicate-order prevention</td></tr>
+<tr><td>OPT-08 Inventory and costing</td><td>Recipes, ingredient purchases, units, yield, waste, stock counts, stock valuation and cost reporting</td></tr>
+<tr><td>OPT-09 Additional operations</td><td>Loyalty, staff attendance, reservations, delivery dispatch, aggregator integration or multiple branches</td></tr>
+</tbody></table>
+<p><strong>SCP-04</strong> Optional additions shall not be assumed to be included because they are described in this document. Selecting an option requires an approved change covering detailed acceptance tests, dependencies, price and schedule. Core functionality shall remain usable when an optional online service is unavailable.</p>
+<p><strong>SCP-05</strong> The baseline shall not claim to produce a profit and loss statement. It shall report sales, taxes, collections, recorded cash movements and refunds; accurate profit reporting requires cost and expense information beyond this scope.</p>
+<h3>2.3 Existing website boundary</h3>
+<p><strong>SCP-06</strong> The existing Next.js public website and Sanity content studio shall remain separate from the local RMS. Existing branding, menu identifiers and suitable components may be reused. Transaction processing, authorisation and financial records shall be implemented in the RMS backend.</p>
+<p><strong>SCP-07</strong> Website WhatsApp handoff shall not be treated as an accepted RMS order. Staff shall manually create or accept the corresponding takeaway record. The RMS shall record “WhatsApp” as its source and offer a reference or note for matching the request.</p>
+<p><strong>SCP-08</strong> The baseline website connection shall cover approved menu field mapping, operational availability publication and correction of misleading order-handoff confirmation if required. A website redesign, customer accounts and automatic WhatsApp parsing are excluded. Printed QR links shall use valid absolute HTTPS URLs; existing signs shall be checked before any reprint.</p>
+<h2>3 Operating environment and architecture</h2>
+<h3>3.1 Deployment model</h3>
+<p><strong>ENV-01</strong> Development and automated testing shall run on the developer&#x27;s laptop against a separate development database. Demonstrations shall use labelled test data. Production credentials, invoices and customer records shall not be committed to source control or copied into test fixtures.</p>
+<p><strong>ENV-02</strong> Production shall run on the client&#x27;s laptop using a packaged production build, a local application service and a local SQLite database. A desktop shortcut shall open the POS. Development servers and hot-reload tooling shall not be used for routine production operation.</p>
+<p><strong>ENV-03</strong> The proposed production operating system is a supported 64-bit Windows 11 edition, subject to DEC-01. The exact operating system, browser version, account permissions, laptop condition and peripheral compatibility shall be recorded before implementation is finalised. A different operating system requires a validated installation plan.</p>
+<p><strong>ENV-04</strong> The client laptop shall host the API, staff interface, KDS interface, print worker, backup scheduler and local database. Other approved devices shall access the service over the restaurant&#x27;s private LAN. Only the server process shall open the database file; shared network folders and live cloud-sync folders shall not host it.</p>
+<p><strong>ENV-05</strong> The proposed stack is React with TypeScript and Tailwind for staff screens, Node.js with an HTTP API and Socket.IO for local updates, SQLite with foreign keys and transactional writes, and a tested ESC/POS-compatible print adapter. Exact versions shall be locked and recorded in the release manifest. An equivalent implementation may be chosen before approval if it satisfies the requirements.</p>
+<p><strong>ENV-06</strong> Multiple staff browsers may use the same local API. SQLite suitability shall be demonstrated under the agreed workload; adding a second browser alone shall not require a database migration. Multi-server or multi-branch operation requires a separate architecture decision. [R2]</p>
+<h3>3.2 Connectivity and availability</h3>
+<table><thead><tr><th>Condition</th><th>Required behaviour</th></tr></thead><tbody>
+<tr><td>Internet unavailable</td><td>Local POS, KOT, KDS, bills, cash records and reports continue; online sync pauses visibly</td></tr>
+<tr><td>Local Wi-Fi unavailable</td><td>Main laptop continues on its local interface where possible; remote displays disconnect visibly; USB printing remains available</td></tr>
+<tr><td>Client laptop unavailable</td><td>All server-dependent devices stop accepting new operations; staff use the documented manual fallback</td></tr>
+<tr><td>Printer unavailable</td><td>Order remains saved; print job becomes failed or uncertain with a visible alert and controlled recovery</td></tr>
+<tr><td>Browser disconnected</td><td>Screen shows disconnected status; unacknowledged operations are not presented as successful</td></tr>
+<tr><td>Router or peripheral loses power</td><td>Affected devices are identified; laptop battery alone is not described as whole-system power backup</td></tr>
+</tbody></table>
+<p><strong>ENV-07</strong> A stable local address or hostname shall be configured. Firewall access shall be limited to approved interfaces and the private network. No public port forwarding to the laptop shall be part of the baseline.</p>
+<p><strong>ENV-08</strong> LAN access shall use HTTPS with device trust configured during installation. Localhost-only access may use HTTP on the client laptop. Guest Wi-Fi shall not allow access to staff services. If network separation is unavailable, the deployment design shall resolve this before LAN access is enabled.</p>
+<p><strong>ENV-09</strong> Power and sleep settings shall keep the host available during trading. Service restart, sign-in behaviour, browser opening and lid-close behaviour shall be verified on the actual laptop. Updates and shutdowns shall be scheduled outside service hours.</p>
+<h3>3.3 Hardware planning</h3>
+<table><thead><tr><th>Component</th><th>Proposed requirement</th></tr></thead><tbody>
+<tr><td>Client laptop</td><td>Supported 64-bit OS, 4 CPU cores or equivalent, 8 GB RAM minimum, SSD, at least 20 GB free application and backup space; verify actual workload</td></tr>
+<tr><td>Counter display</td><td>Existing laptop screen, at least 1366 by 768 usable resolution; external display optional</td></tr>
+<tr><td>Counter printer</td><td>Tested 80 mm thermal printer with agreed USB or LAN interface and English ESC/POS compatibility</td></tr>
+<tr><td>Kitchen output</td><td>Tested 80 mm LAN or USB thermal printer; KDS on an existing or separately supplied device</td></tr>
+<tr><td>KDS device</td><td>Browser-capable tablet or computer with reliable LAN access; second monitor requires a practical operator input arrangement</td></tr>
+<tr><td>Network</td><td>Private router or access point with stable addressing and adequate kitchen coverage</td></tr>
+<tr><td>Backup destination</td><td>Separate removable drive or another approved physically separate destination</td></tr>
+<tr><td>Power</td><td>Working laptop battery; appropriate backup power for router and required peripherals if continuous operation is needed</td></tr>
+<tr><td>Cash drawer</td><td>Optional printer-compatible drawer; model and connector verified before implementation</td></tr>
+</tbody></table>
+<p><strong>ENV-10</strong> Hardware shall be selected by compatibility testing, not by an assumed connector or printer brand alone. Procurement prices, warranties and responsibility for repairs shall be separately agreed. Existing usable hardware shall be recorded before proposing purchases.</p>
+<h2>4 Users and access control</h2>
+<h3>4.1 Role permissions</h3>
+<table><thead><tr><th>Capability</th><th>Owner or administrator</th><th>Operator</th><th>Kitchen</th></tr></thead><tbody>
+<tr><td>Create and update active orders</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Send KOT and mark served or collected</td><td>Yes</td><td>Yes</td><td>Kitchen status only</td></tr>
+<tr><td>Issue bill and record payment</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Refund or post-issue correction</td><td>Yes</td><td>Request approval</td><td>No</td></tr>
+<tr><td>Apply discount</td><td>Yes</td><td>Within approved limit</td><td>No</td></tr>
+<tr><td>Change local availability</td><td>Yes</td><td>Yes if enabled</td><td>Yes if enabled</td></tr>
+<tr><td>Edit master prices or tax settings</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>View detailed reports and export</td><td>Yes</td><td>Own session close summary</td><td>No</td></tr>
+<tr><td>Manage staff or restore backup</td><td>Yes</td><td>No</td><td>No</td></tr>
+</tbody></table>
+<p><strong>ACC-01</strong> Each staff member shall have a unique user identifier and active or disabled status. Shared credentials shall not be the intended operating model. Historical actions shall continue to identify disabled users.</p>
+<p><strong>ACC-02</strong> Owner access shall use a password or equivalent stronger credential. Staff PIN access shall be tied to an identified staff account or registered device context. PINs and passwords shall be stored as salted adaptive hashes, never plaintext. Logs shall contain user IDs and approval IDs, never entered credentials.</p>
+<p><strong>ACC-03</strong> Authorisation shall be enforced by the API for every protected action, including direct requests that bypass the screen. Hiding a button shall not be the only control. Kitchen accounts shall not receive customer contact information or financial totals they do not need.</p>
+<p><strong>ACC-04</strong> Five failed authentication attempts shall trigger a timed lockout with a visible recovery route; the proposed duration is 15 minutes. Rate limits shall apply per account and source. Owner-assisted unlock and credential reset shall be audited.</p>
+<p><strong>ACC-05</strong> The proposed operator idle lock is 10 minutes. A configured KDS may remain signed in with restricted rights. Switching staff shall retain saved orders without exposing the prior user&#x27;s privileges. The owner shall be able to revoke sessions after a device is lost or staff leave.</p>
+<p><strong>ACC-06</strong> Restricted operations shall record both the requesting user and approving administrator, action, reason and affected record. The approver shall authenticate at the time of approval. The administrator&#x27;s PIN or password shall not be written into the audit entry.</p>
+<p><strong>ACC-07</strong> Initial owner setup shall require a new credential. Recovery shall use a documented owner-verification procedure without an undocumented master password or permanent developer backdoor.</p>
+<h2>5 Menu and operational configuration</h2>
+<p><strong>MEN-01</strong> Each sellable item shall have a stable identifier, English operational name, category, price configuration, active status, availability, applicable tax profile and optional description, image and dietary information. Archive shall replace deletion once an item appears in a transaction.</p>
+<p><strong>MEN-02</strong> Items may have named portions such as half and full with distinct prices and stable variant identifiers. A staff member shall explicitly choose a portion where required. Paid extras shall have their own price and tax treatment; free preparation instructions shall not silently change the price.</p>
+<p><strong>MEN-03</strong> Modifier groups shall support required or optional selection and minimum and maximum selections. Free-text preparation notes shall have a proposed 200-character limit. Unsupported characters shall be rejected with a clear English-printing message, or replaced only after staff confirmation.</p>
+<p><strong>MEN-04</strong> Price, quantity, tax, discount and charge validation shall run on the server. Currency shall be stored and calculated using integer paise or an equivalent exact decimal representation. Floating-point arithmetic shall not determine final monetary values.</p>
+<p><strong>MEN-05</strong> Unavailable items shall be disabled for new order lines. If availability changes during entry, the server shall reject or request reconfirmation before saving the affected line. Existing accepted lines shall remain visible and require an explicit cancellation or fulfilment decision.</p>
+<p><strong>MEN-06</strong> Every accepted order line shall snapshot the English name, variant, modifiers, unit price, tax profile and relevant catalogue revision. Later catalogue edits shall not rewrite historical orders or issued invoices. Price changes to an open order require explicit authorised action and an audit record.</p>
+<p><strong>MEN-07</strong> The owner shall configure restaurant name, address, contact details, approved receipt identity text, applicable registration information, trading hours, table list, business-day settings, printers, tax profile and discount limits. Financial configuration changes shall be versioned and effective-dated.</p>
+<p><strong>MEN-08</strong> Tax profiles shall be approved by the client&#x27;s accountant before live invoicing. The application shall not infer tax registration or tax rate from the premises&#x27; amenities. It shall support approved registered and unregistered billing configurations, with the correct document fields and no unauthorised tax collection.</p>
+<p><strong>MEN-09</strong> Non-menu charges shall be explicit lines with labels, amounts and approved tax treatment. Packaging charges may be configured per applicable order or item. No discretionary charge shall be silently added to a bill.</p>
+<h2>6 Table sessions and order entry</h2>
+<h3>6.1 Tables</h3>
+<p><strong>TBL-01</strong> The owner shall configure table labels, capacities and optional zones. A simple reorderable grid is in scope; a graphical floor-plan designer is optional. The final count shall be entered during setup rather than inferred from existing QR files.</p>
+<p><strong>TBL-02</strong> Staff shall open a table session with guest count and optional staff attribution. Table indicators shall show free, occupied, bill requested or awaiting settlement, and awaiting clearance. The last state may be disabled if the client prefers immediate release after completion.</p>
+<p><strong>TBL-03</strong> Staff shall transfer a session to a free table or group free tables into one session. Occupied sessions may be merged only after an explicit preview, conflict validation and confirmation. Existing issued invoices shall retain their original identity and shall not be silently merged or renumbered.</p>
+<p><strong>TBL-04</strong> The server shall prevent two devices from simultaneously opening conflicting sessions on the same table. Version checks shall detect stale edits and ask the second operator to refresh and review the current state.</p>
+<p><strong>TBL-05</strong> Closing a table session shall require no unresolved kitchen items and no unsettled invoices, except an administrator-approved documented exception. Paying before service shall not immediately release the table. Final guest departure or staff clearance shall release it.</p>
+<h3>6.2 Order capture</h3>
+<p><strong>ORD-01</strong> Staff shall create dine-in or takeaway orders with unique internal IDs, human-readable references, business-day association, source, staff actor and timestamps. “Parcel” shall be a takeaway packaging choice rather than an ambiguous separate accounting category.</p>
+<p><strong>ORD-02</strong> The POS shall support category browsing, text search, portions, modifiers, quantities, preparation notes, running totals and saved held orders. Quantity controls shall not permit negative quantities; removal shall use the cancellation rules. The proposed maximum quantity per line is 99 and shall be configurable by the owner.</p>
+<p><strong>ORD-03</strong> Takeaway shall support optional customer name, optional telephone number, pickup estimate and packing notes. The baseline shall not require personal details for an anonymous counter sale. A supplied phone number shall be validated without blocking an otherwise valid anonymous order.</p>
+<p><strong>ORD-04</strong> Staff shall be able to hold and resume an order without sending unsent lines to the kitchen. Held state shall be visible and distinct from kitchen preparation. A saved draft shall survive a browser refresh; typed but unsaved changes shall be clearly identified.</p>
+<p><strong>ORD-05</strong> The server shall save accepted mutations durably before acknowledging success. Repeated submission of the same operation ID shall return the original result. The screen shall show pending, saved, rejected or disconnected status instead of assuming a click succeeded.</p>
+<p><strong>ORD-06</strong> Every order shall retain linked kitchen batches, issued invoices, payments, refunds and adjustments. The displayed outstanding amount shall derive from financial records and shall not be editable as a free number.</p>
+<p><strong>ORD-07</strong> Staff shall cancel unsent lines with a recorded reason. Cancellation or quantity reduction after kitchen dispatch shall create an amendment ticket and audit entry; it shall not erase the original KOT. A prepared-item cancellation shall record the waste or loss reason without claiming inventory deduction.</p>
+<p><strong>ORD-08</strong> Whole-order cancellation shall resolve sent kitchen items and any collected payment. An order with money received shall not be erased or closed without the corresponding approved financial disposition.</p>
+<h3>6.3 Independent lifecycles</h3>
+<table><thead><tr><th>Record</th><th>States and governing rule</th></tr></thead><tbody>
+<tr><td>Order</td><td>Open, completed or cancelled; progress summary is derived from its child records</td></tr>
+<tr><td>Kitchen item</td><td>Queued, preparing, ready, served or collected, cancelled; transitions are timestamped</td></tr>
+<tr><td>KOT</td><td>Aggregate of its items; partially ready is valid; new batches do not reset older items</td></tr>
+<tr><td>Draft bill</td><td>Editable preview, never represented as a final tax invoice</td></tr>
+<tr><td>Invoice</td><td>Issued with immutable financial snapshot; later changes use linked adjustments</td></tr>
+<tr><td>Payment</td><td>Recorded or confirmed according to method, reversed if corrected; invoice balance derived from allocations</td></tr>
+<tr><td>Refund</td><td>Requested, approved, pending execution, completed or failed; completion requires method-specific evidence</td></tr>
+</tbody></table>
+<p><strong>ORD-09</strong> Preparation and settlement shall be independent. Prepayment shall be recorded against an issued invoice or supported financial record, while fulfilment continues. Later additions shall use an additional bill; staff shall not edit a paid issued invoice to insert new items.</p>
+<p><strong>ORD-10</strong> Completion shall require all billable quantities assigned to invoices, all amounts settled or resolved by authorised adjustments, and all kitchen items fulfilled or cancelled. Outstanding or disputed collections shall remain visible until resolved.</p>
+<h2>7 Kitchen tickets and display</h2>
+<p><strong>KIT-01</strong> “Send KOT” shall include only new unsent quantities and their modifiers. Ticket creation, sent-quantity updates and the durable print request shall be committed atomically. Pressing the button again with the same request ID shall not create another ticket.</p>
+<p><strong>KIT-02</strong> Each KOT shall have a permanent unique ID and a readable business-day sequence. It shall show English item names, variants, quantities, notes, table or takeaway reference, order reference, timestamp and responsible staff identifier. It shall omit selling prices and unnecessary customer contact details.</p>
+<p><strong>KIT-03</strong> KOT sequences shall be unique within a business day and never reused within that day. A newly opened day may start a new display sequence, but historical IDs shall remain unambiguous. Reprinting shall preserve the original number.</p>
+<p><strong>KIT-04</strong> Amendments shall identify the original ticket, changed quantity or note, reason, time and staff actor. The KDS shall visibly distinguish additions and cancellations. Staff shall acknowledge important amendments before they disappear from the active queue.</p>
+<p><strong>KIT-05</strong> The KDS shall show active tickets ordered by dispatch time, elapsed time, order type and table or takeaway reference. Default attention thresholds are 10 and 20 minutes, configurable by the owner. Colour shall be accompanied by text so that urgency is not communicated by colour alone.</p>
+<p><strong>KIT-06</strong> Kitchen staff shall mark items or complete tickets preparing and ready. Counter staff shall mark served or collected. Partial readiness shall be supported. Served or collected items may leave the active queue but shall remain available in history.</p>
+<p><strong>KIT-07</strong> New tickets shall trigger a visual alert and an audible alert where the browser permits it. KDS setup shall include an explicit sound-enablement test and a visual fallback. A muted tab shall not be assumed to notify staff audibly.</p>
+<p><strong>KIT-08</strong> On reconnect, the KDS shall load the authoritative active queue and any missed changes. Socket messages shall provide fast updates, but the database and API shall remain the source of truth. A visible connection indicator shall distinguish live, reconnecting and offline states.</p>
+<p><strong>KIT-09</strong> Baseline routing shall use one kitchen queue and the configured kitchen printer. Routing by grill, beverage or other kitchen station is optional. The client may operate with paper tickets before actively using KDS, but the selected operational mode shall be tested at handover.</p>
+<h2>8 Billing tax and financial controls</h2>
+<h3>8.1 Drafts and final invoices</h3>
+<p><strong>BIL-01</strong> Staff shall preview a draft bill containing accepted non-cancelled items, quantities, modifiers that affect price, discounts, explicit charges, applicable taxes, rounding and total. Printing a draft shall label it “DRAFT BILL” and shall not consume a final invoice number.</p>
+<p><strong>BIL-02</strong> Final issue shall allocate a unique invoice number and save all financial fields in one transaction. The configured series shall meet the accountant-approved format and applicable invoice rules. A proposed series such as AB/2627/000001 is within the 16-character limit specified in Rule 46; final configuration shall be checked at go-live. [R1]</p>
+<p><strong>BIL-03</strong> Financial-year boundaries shall use the approved India financial-year configuration. Numbers shall not be reused. Cancelled or otherwise accounted-for numbers shall remain traceable. Database restore and migration shall include a sequence check against the latest issued external records before invoicing resumes.</p>
+<p><strong>BIL-04</strong> Issued invoice amounts, lines and numbering shall not be overwritten or hard-deleted. Reprints shall use the stored snapshot and visibly state “DUPLICATE”. Printing a duplicate shall not generate a new sale or payment.</p>
+<p><strong>BIL-05</strong> English receipts shall include restaurant identity and address, invoice number and date, table or takeaway reference where applicable, item description, quantity, unit price or line amount, discount, charges, tax breakup where applicable, total and payment or balance details. Applicable registration fields shall be configured from verified client information.</p>
+<p><strong>BIL-06</strong> B2B billing shall support customer name, address, GSTIN and other accountant-approved particulars. Invalid or missing required data shall block final issue when that document type requires it. The baseline is for the agreed restaurant transaction types; any unusual tax treatment requires a reviewed profile before use.</p>
+<h3>8.2 Calculation rules</h3>
+<p><strong>BIL-07</strong> Each tax profile shall specify inclusive or exclusive pricing, component rates, treatment of discounts and charges, calculation precision and final rounding. Monetary calculations shall use exact arithmetic. Rounding differences shall appear explicitly rather than being hidden in item prices.</p>
+<p><strong>BIL-08</strong> Percentage and fixed discounts shall be supported with a reason. Discounts shall not exceed the permitted chargeable amount. Operator authority shall follow an owner-approved amount or percentage limit; exceeding it requires administrator approval.</p>
+<p><strong>BIL-09</strong> A whole-bill discount shall be allocated deterministically across eligible lines so that line totals, tax bases and document totals reconcile exactly. The same rules shall apply to split invoices and adjustments. Tax-inclusive prices shall not have the same tax added a second time.</p>
+<p><strong>BIL-10</strong> The following arithmetic test uses a hypothetical approved 5 percent profile only: two items at INR 100.00 each, a 10 percent eligible discount and exclusive pricing yield INR 180.00 taxable value, INR 9.00 tax and INR 189.00 payable before any configured final rounding. The accountant shall approve real profiles and additional inclusive-price cases before release.</p>
+<h3>8.3 Splitting and corrections</h3>
+<p><strong>BIL-11</strong> Before final issue, staff shall split a draft by selected whole-item quantities into multiple invoices. Every chargeable quantity shall be allocated exactly once. Split totals, taxes, charges and allocated discounts shall equal the original draft, subject only to explicit deterministic rounding adjustments.</p>
+<p><strong>BIL-12</strong> Equal sharing shall be supported as split payment allocations against one invoice. Separate invoices for equal monetary shares that do not map to item quantities are outside the baseline unless explicitly approved. Issued invoices shall not be split through silent rewriting.</p>
+<p><strong>BIL-13</strong> Draft cancellation, issued-document correction and payment refund shall be separate actions. The permitted issued-document cancellation or credit-note process shall be configured with the accountant. A refund record alone shall not rewrite tax reporting, and a credit note shall not falsely indicate that money was returned.</p>
+<p><strong>BIL-14</strong> Adjustments shall reference the original invoice, affected lines or amounts, reason, authorising user and date. Full and partial credits shall be bounded by the remaining eligible original value and quantity. Their effect shall appear in reports for the correct posting period.</p>
+<h2>9 Payments refunds and reconciliation</h2>
+<p><strong>PAY-01</strong> The baseline shall record cash and manually confirmed direct UPI. An external card-terminal payment may be recorded if selected in DEC-06; it shall remain a manual record and shall not imply integration with the terminal or collection of card details.</p>
+<p><strong>PAY-02</strong> For cash, staff shall enter amount tendered, view change due and confirm receipt. Only the amount applied to the invoice shall count as sales collection; change shall not be treated as revenue. A supported cash drawer may open after confirmation, with drawer-only opening restricted and logged.</p>
+<p><strong>PAY-03</strong> A direct UPI payment shall remain pending until an authorised operator verifies receipt through the restaurant&#x27;s trusted merchant or bank channel. A customer&#x27;s screenshot alone shall not count as confirmation. The record shall contain amount, reference where available, confirmer and confirmation timestamp. The application shall detect reuse of a recorded reference and require review.</p>
+<p><strong>PAY-04</strong> The RMS may record a UPI entry without its own internet connection, but shall not describe the external transfer as an offline payment service. If staff cannot verify receipt, the invoice shall retain an outstanding or pending balance.</p>
+<p><strong>PAY-05</strong> Multiple payment allocations shall settle one invoice. Their sum shall not exceed the permitted balance, except explicit cash tender and change handling. Double taps, retries and simultaneous settlement attempts shall not duplicate a payment or close an underpaid invoice.</p>
+<p><strong>PAY-06</strong> Manually entered payment mistakes shall be corrected through a linked reversal and replacement record with reason and authorisation. Confirmed payment records shall not be edited in place to conceal the original entry.</p>
+<p><strong>PAY-07</strong> Refunds shall support full or partial amounts with an administrator approval, original invoice and payment links, reason, destination method and remaining refundable balance check. A manually executed UPI refund shall remain pending until the operator records reliable confirmation. Failed refunds shall remain actionable and shall not reduce the outstanding refund obligation as if successful.</p>
+<p><strong>PAY-08</strong> The system shall distinguish invoiced sales, confirmed collections, pending payments, refunds and settlement information. The baseline shall not claim automatic bank reconciliation or gateway settlement tracking for manually recorded methods.</p>
+<p><strong>PAY-09</strong> The close report shall list unverified digital receipts and possible duplicate references. Differences between recorded digital receipts and the merchant statement shall be recorded as reconciliation exceptions, with investigation and resolution history.</p>
+<h2>10 Business day cash and reporting</h2>
+<h3>10.1 Business day and cash control</h3>
+<p><strong>DAY-01</strong> An authorised operator shall open a business day with a trading date and opening cash float. One active business day per location shall be the default. Server timestamps shall be stored consistently and displayed in Asia/Kolkata, while business-date allocation remains explicit.</p>
+<p><strong>DAY-02</strong> Midnight shall not silently close tables, reset active transactions or change an order&#x27;s business date. A proposed business-day cutoff of 04:00 shall generate a reminder, not automatically rewrite open transactions. The final policy shall be confirmed in DEC-07.</p>
+<p><strong>DAY-03</strong> Staff shall record permitted cash paid in and paid out with amount, category, reason and actor. Approval thresholds shall apply. These cash movements shall affect expected drawer cash without being reported as restaurant sales.</p>
+<p><strong>DAY-04</strong> Expected closing cash shall equal opening float plus confirmed cash collections plus cash paid in, less completed cash refunds and cash paid out. Staff shall enter counted cash, and the system shall calculate variance and require an explanation when outside the agreed tolerance.</p>
+<p><strong>DAY-05</strong> Day close shall show open orders, outstanding balances, pending refunds, unverified payments, failed print jobs and backup health. Unresolved work shall block close unless an administrator records an approved carry-forward or exception. The closing snapshot shall preserve what was known at close; later resolutions shall be separately traceable.</p>
+<p><strong>DAY-06</strong> Closing shall create a durable close record and trigger a backup. If the backup fails, the close record shall remain saved but show a prominent backup failure requiring action. New business-day sequences shall start only through the explicit open-day procedure.</p>
+<h3>10.2 Dashboard and reports</h3>
+<p><strong>REP-01</strong> The local dashboard shall show invoiced sales, confirmed collections, open orders, occupied tables, pending kitchen work, outstanding balances and operational alerts. Every financial widget shall state its date basis and whether tax is included.</p>
+<p><strong>REP-02</strong> Baseline reports shall include daily sales, payment method totals, tax summary, item and category quantities and sales, hourly sales, discounts, cancelled items, refunds and credits, cash movements and variance, kitchen timing, and staff action history within permitted roles.</p>
+<p><strong>REP-03</strong> Basic trend reports shall support daily, weekly and monthly invoiced sales and order counts, average order value, dine-in versus takeaway mix and table-session duration. Gross sales, net sales and average order value definitions shall be documented on the report or help text. Revenue shall not be inferred solely from money received that day.</p>
+<p><strong>REP-04</strong> Each report shall support a stated date or business-day range, display the selected filters and generation time, and export matching CSV and printable English PDF. Export totals shall reconcile to the same underlying records as the on-screen report.</p>
+<p><strong>REP-05</strong> The accounting export shall include invoice and adjustment references, dates, tax components, payment methods and links needed for accountant review. It shall be labelled as an export for review, not a filed return. Automatic GSTR submission, guaranteed filing-ready formats and Tally import are not implied by a CSV export.</p>
+<p><strong>REP-06</strong> Customer phone numbers shall be excluded from general sales exports unless explicitly needed and requested by an authorised owner. CSV export shall neutralise spreadsheet formula injection in user-entered text without altering the stored business record.</p>
+<p><strong>REP-07</strong> KOT preparation time shall be measured from dispatch to ready, with cancelled items excluded or clearly reported separately. Table duration shall be measured from seating to release. The report shall identify incomplete timing data rather than treating it as zero.</p>
+<h2>11 Printing and peripheral recovery</h2>
+<p><strong>PRN-01</strong> All printed output shall use English operational names and English labels. Approved printable characters shall be validated before kitchen dispatch or invoice issue. INR may be used instead of a currency symbol if the printer&#x27;s tested encoding requires it. No regional-language printing engine is required.</p>
+<p><strong>PRN-02</strong> Counter and kitchen printers shall have separate configurations, connection checks and test-print actions. A configured printer role may be redirected to another tested printer with administrator approval and a visible operational warning.</p>
+<p><strong>PRN-03</strong> The durable print queue shall track pending, sending, accepted by adapter, failed, uncertain and manually resolved outcomes. Adapter acceptance shall not be represented as proof that paper physically emerged unless the selected hardware provides reliable confirmation.</p>
+<p><strong>PRN-04</strong> Definite failures before transmission may be retried automatically using a bounded policy. Timeouts after possible transmission shall become uncertain and require staff review before reprint. The software shall not promise exactly-once physical printing.</p>
+<p><strong>PRN-05</strong> Reprint actions shall preserve document numbers, identify duplicate output and record actor, reason and time. Staff shall be able to view the underlying order or invoice while printer issues are resolved. Reprints shall never resend items to preparation as new orders.</p>
+<p><strong>PRN-06</strong> Printer disconnection, paper-out where detectable and repeated job failure shall raise visible alerts. The app shall provide safe instructions to check power, paper, cable or network and then retry. Unavailable hardware status shall be shown as unknown, not falsely healthy.</p>
+<p><strong>PRN-07</strong> Printer tests shall cover long English item names, large quantities, multiple modifiers, narrow receipts, totals, duplicate marking, cut commands and optional cash-drawer operation on the actual client equipment.</p>
+<h2>12 Website and Sanity synchronisation</h2>
+<h3>12.1 Ownership rules</h3>
+<table><thead><tr><th>Data</th><th>Authority and behaviour</th></tr></thead><tbody>
+<tr><td>Names descriptions images categories</td><td>Sanity master; local copy uses stable source IDs</td></tr>
+<tr><td>Base prices and variants</td><td>Sanity master after agreed schema extension; approved changes applied to new lines only</td></tr>
+<tr><td>Operational availability</td><td>RMS authority after cutover; queued publication to the website</td></tr>
+<tr><td>Tax printer and cash settings</td><td>RMS owner configuration; not editable from public menu content</td></tr>
+<tr><td>Orders invoices payments audit</td><td>RMS database only; never stored as public CMS documents</td></tr>
+</tbody></table>
+<p><strong>SYN-01</strong> Initial setup shall import the approved catalogue and report missing English names, prices, variants, duplicate identifiers or invalid mappings. Staff shall resolve errors before affected items are sellable. The existing simple item schema shall be extended for portions and paid modifiers only as required by the approved scope.</p>
+<p><strong>SYN-02</strong> The proposed normal refresh interval is five minutes while internet is available, with a manual owner refresh. Successful sync time, pending operations and failures shall be visible. The last valid local catalogue shall remain usable when Sanity cannot be reached.</p>
+<p><strong>SYN-03</strong> Availability changes shall be committed locally and placed in a durable outgoing queue. Reconnection shall replay them idempotently with version checks. Remote content refresh shall not overwrite a newer locally authoritative availability decision.</p>
+<p><strong>SYN-04</strong> After cutover, Sanity availability editing shall be restricted or clearly managed to prevent competing writers. Conflicts and failed publication shall be visible. A public menu may be stale during an outage; the system shall not promise immediate website availability updates without connectivity.</p>
+<p><strong>SYN-05</strong> Local emergency price overrides shall require administrator approval, reason and expiry or explicit removal. They shall be applied as clearly identified local overrides and shall not silently publish over Sanity master prices. Price differences shall be visible to staff when handling website requests.</p>
+<p><strong>SYN-06</strong> Archived source items shall be disabled for new orders but retained in historical snapshots. A malformed or incomplete sync response shall not empty the working catalogue. Multi-record imports shall validate before replacing the current valid revision.</p>
+<p><strong>SYN-07</strong> Sanity credentials with write access shall exist only on the local server in protected configuration. Public browsers shall not receive them. The local server shall use outbound polling in the baseline; Sanity shall not be expected to deliver webhooks directly to an unreachable private laptop.</p>
+<p><strong>SYN-08</strong> Website WhatsApp requests shall be reviewed against current local price and availability before staff accept them. Staff shall confirm changes with the customer through their normal process. The RMS shall not automatically trust a price embedded in customer-supplied message text.</p>
+<h3>12.2 Optional gateway requirements</h3>
+<p><strong>OPT-PAY-01</strong> If OPT-01 is selected, a separately hosted public HTTPS endpoint shall receive provider webhooks, verify signatures, deduplicate events and retain delivery state. A private localhost URL cannot directly receive these events. [R3]</p>
+<p><strong>OPT-PAY-02</strong> The client laptop shall securely retrieve or receive verified events without opening the POS publicly. Duplicate, delayed and out-of-order events shall not double-credit an invoice. Server-side verification shall determine payment status; a browser success screen alone shall not settle the bill.</p>
+<p><strong>OPT-PAY-03</strong> The selected gateway design shall cover pending payments, late success after manual settlement, failed refunds, duplicate collections, settlement reconciliation, credential rotation and cloud-service outages. Fees and settlement periods shall be verified at commercial agreement time rather than hardcoded into this SRS.</p>
+<h2>13 Data model and transaction rules</h2>
+<h3>13.1 Required logical records</h3>
+<table><thead><tr><th>Record group</th><th>Minimum information</th></tr></thead><tbody>
+<tr><td>Restaurant and configuration</td><td>Identity, location, timezone, effective settings and configuration versions</td></tr>
+<tr><td>Staff and sessions</td><td>User ID, role, credential hash, device context, status and session expiry</td></tr>
+<tr><td>Menu</td><td>Source IDs, variants, modifier groups, prices, availability and source revision</td></tr>
+<tr><td>Tables and sessions</td><td>Table IDs, capacity, party size, linked tables, start and release times</td></tr>
+<tr><td>Orders and lines</td><td>Source, business day, staff, immutable line snapshots and change version</td></tr>
+<tr><td>KOT and KOT lines</td><td>Unique IDs, display sequence, sent quantities, amendments and kitchen timestamps</td></tr>
+<tr><td>Invoices and lines</td><td>Series, financial year, snapshots, totals, tax components and source allocations</td></tr>
+<tr><td>Payments and allocations</td><td>Method, amount, status, reference, confirmations and invoice allocations</td></tr>
+<tr><td>Adjustments and refunds</td><td>Original references, approvals, amounts, reasons and execution status</td></tr>
+<tr><td>Business days and cash</td><td>Opening float, cash movements, close snapshot, counted cash and variance</td></tr>
+<tr><td>Operational records</td><td>Print jobs, sync queue, backup results, release version and schema migrations</td></tr>
+<tr><td>Audit events</td><td>Actor, approver if any, action, entity, timestamp, request ID and relevant before and after values</td></tr>
+</tbody></table>
+<p><strong>DAT-01</strong> Internal immutable IDs shall be distinct from human-readable invoice and KOT sequences. Referential integrity shall prevent orphan financial records. Required indexes shall support open orders, business dates, invoice numbers and related-record lookup.</p>
+<p><strong>DAT-02</strong> Order mutations, sent quantities, financial allocations and sequence assignment shall use database transactions. Concurrent writes shall have bounded retry behaviour and return a clear error if they cannot commit. No partial financial success shall be shown.</p>
+<p><strong>DAT-03</strong> Optimistic version checks or equivalent controls shall protect shared orders against stale updates. Idempotency keys shall be retained long enough to cover browser retries, reconnects and service restarts, with retention documented in the implementation.</p>
+<p><strong>DAT-04</strong> Audit events shall be append-only through the application. Normal users shall not edit or delete them. Administrator actions shall also be recorded. OS and file permissions shall limit direct access, but the system shall not claim immunity to a privileged machine administrator changing files.</p>
+<p><strong>DAT-05</strong> Customer details shall be collected only where needed for the transaction. The owner shall approve a retention schedule before go-live, distinguishing optional contact information from financial records that must be retained. Authorised anonymisation shall preserve required financial and audit relationships.</p>
+<p><strong>DAT-06</strong> Data export shall be available to the owner in documented formats. The application shall record schema and release version so that backups and updates can be checked for compatibility. A CSV export shall not be represented as a full restorable backup.</p>
+<p><strong>DAT-07</strong> Deletion or renaming of master records shall not change historical receipts. Posted financial records shall use reversal or adjustment records. Restore and migration shall never silently reset numbering or remove an issued document.</p>
+<h2>14 Quality and security requirements</h2>
+<h3>14.1 Performance and usability</h3>
+<p><strong>NFR-01</strong> The proposed acceptance workload is four simultaneous staff browser sessions, including one KDS, 50 open orders and a test dataset of 100000 order lines. These figures shall be confirmed against expected use in DEC-03 and tested on the client laptop or equivalent hardware.</p>
+<p><strong>NFR-02</strong> Under that workload on a healthy LAN, at least 95 percent of saved order changes shall acknowledge within one second, KDS changes shall display within one second of commit, and bill calculation or history opening shall complete within two seconds. Tests shall include at least 100 measured operations per relevant action.</p>
+<p><strong>NFR-03</strong> Dispatch of a committed KOT job to a healthy printer adapter shall start within two seconds for at least 95 percent of 100 trials without an existing queue backlog. Physical print time shall be measured separately for the chosen hardware and shall not be confused with application processing time.</p>
+<p><strong>NFR-04</strong> Daily reports shall load within five seconds and a one-year summary within 15 seconds at the agreed test volume. Large exports shall show progress and shall not prevent normal order entry.</p>
+<p><strong>NFR-05</strong> Core staff screens shall be in English in the proposed baseline, with readable labels, clear totals, keyboard focus, status text and controls suitable for touch or mouse. Primary touch targets shall be approximately 44 CSS pixels or larger. Essential actions shall not rely on hover, colour alone or sound alone.</p>
+<p><strong>NFR-06</strong> At the agreed counter resolution, creating an order, sending a KOT and collecting payment shall not require horizontal scrolling. A trained operator shall demonstrate the agreed sample order without assistance during UAT. Optional keyboard shortcuts shall avoid overriding essential browser or accessibility functions without a clear alternative.</p>
+<h3>14.2 Security and maintainability</h3>
+<p><strong>SEC-01</strong> All business rules and role checks shall run server-side. Inputs shall be validated, SQL shall use parameter binding, and rendered free text shall be escaped. Session cookies or equivalent tokens shall be protected against theft and cross-site misuse with an appropriate session design.</p>
+<p><strong>SEC-02</strong> Production secrets shall not appear in browser code, source control, diagnostic exports or ordinary logs. Configuration files and database directories shall have restricted OS permissions. Full-disk encryption availability and recovery-key custody shall be reviewed during installation.</p>
+<p><strong>SEC-03</strong> Diagnostic logs shall avoid unnecessary customer data and credentials. Logs shall rotate so they do not exhaust disk space. Exports and backups shall require owner privileges or an explicitly authorised operational role.</p>
+<p><strong>SEC-04</strong> The app shall expose a local health view showing service, database, storage, printer, backup and sync condition. The display shall clearly separate known healthy, unavailable and unknown states.</p>
+<p><strong>SEC-05</strong> Critical known dependency vulnerabilities applicable to the release shall be resolved or explicitly assessed before go-live. The release shall have a dependency lockfile, version identifier and reproducible build instructions.</p>
+<p><strong>SEC-06</strong> Application upgrades shall be deliberate maintenance operations. Unattended application or schema upgrades during trading are excluded. Backward-incompatible migrations shall include a verified restore plan and clear warning that old application binaries may not read the new schema.</p>
+<p><strong>SEC-07</strong> Automated tests shall cover money calculations, allocations, invoice sequence races, duplicate requests, permission enforcement and synchronisation conflicts. Hardware and recovery scenarios shall be tested separately on the client installation.</p>
+<h2>15 Backup recovery and continuity</h2>
+<p><strong>BKP-01</strong> Automated consistent database backups shall run at least every hour while the service is operating and at each business-day close, plus a manual owner action. A supported live-backup method shall include committed database state; simply copying an open database file shall not be treated as sufficient. [R4]</p>
+<p><strong>BKP-02</strong> Each backup shall include a manifest of creation time, schema and application version, checksum and required configuration assets. Secrets shall be separately encrypted or restored through a documented secure procedure. The backup shall be validated for readability and database integrity before being marked successful.</p>
+<p><strong>BKP-03</strong> Proposed retention is 24 hourly backups, 30 daily backups and 12 monthly backups, subject to storage capacity and DEC-08. At least one recent copy shall exist outside the client laptop. A same-disk backup alone does not protect against loss or failure of that laptop.</p>
+<p><strong>BKP-04</strong> If the approved external destination is connected, completed backups shall be copied there and verified. A disconnected drive shall raise an alert and retain a pending copy task. Dashboard recovery status shall show the age of the last usable local and external backup separately.</p>
+<p><strong>BKP-05</strong> The proposed RPO is one hour only while the hourly backup and separate-destination process are functioning. If they are not, the actual recovery point is the most recent validated surviving copy. The proposed RTO is two hours after compatible hardware, required credentials and a usable backup are available; hardware procurement time is outside this target.</p>
+<p><strong>BKP-06</strong> Restore shall require administrator authentication, selection and validation of a compatible backup, confirmation of its recovery timestamp, a pre-restore snapshot where possible, exclusive maintenance mode and a recorded restore event. Staff shall not create transactions while restore is in progress.</p>
+<p><strong>BKP-07</strong> After restore, the operator shall reconcile invoices, payments, refunds and kitchen actions that occurred after the recovery point using printed records and payment evidence. The system shall not resume final invoice issuance until the highest issued number and series have been verified to prevent reuse.</p>
+<p><strong>BKP-08</strong> Restore shall not blindly reprint uncertain historical jobs or resend already published changes. Pending queues shall be reconciled against external evidence and identifiers. Recovery documentation shall explain how to avoid duplicate food preparation and duplicate financial actions.</p>
+<p><strong>BKP-09</strong> Before go-live, the team shall restore a backup into an isolated test installation, compare order counts and financial totals, open historical bills, verify active work and print a clearly labelled test document. The client shall receive the recorded result and perform a guided restore demonstration.</p>
+<p><strong>BKP-10</strong> If the server cannot operate, staff shall use prearranged manual order and billing procedures approved by the owner and accountant. After recovery, authorised staff shall enter missing transactions with original references and timestamps, mark them as back-entered and reconcile them without sending duplicate kitchen tickets.</p>
+<h2>16 Development transfer and installation</h2>
+<h3>16.1 Development and release preparation</h3>
+<p><strong>DEP-01</strong> The developer shall implement against a separate development environment, with test printers or simulated adapters until actual hardware is available. Gateway features, if selected, shall use provider test credentials until production onboarding is approved.</p>
+<p><strong>DEP-02</strong> Before transfer, the developer shall produce a versioned production package, dependency manifest, database migration files, installation guide, configuration template, release notes, test results, backup and restore guide, and operating quick reference. The source-code delivery and licence arrangement shall be recorded in DEC-12.</p>
+<p><strong>DEP-03</strong> The package shall separate application binaries from writable production data, logs, backups and secrets. Installing an update shall not overwrite the client&#x27;s database or recreate test data. Installation shall not depend on absolute paths from the developer&#x27;s laptop.</p>
+<p><strong>DEP-04</strong> The installation package shall include the required supported runtime or document an approved, reproducible installation step. Ongoing startup shall not need internet package downloads, developer accounts or the developer&#x27;s machine.</p>
+<h3>16.2 Client laptop setup sequence</h3>
+<p>1. Record laptop model, OS version, storage health, free space, user permissions, browser, network and printer models; resolve compatibility failures before committing the installation.</p>
+<p>2. Back up any existing relevant client files before changing settings. Agree installation and data directories, support contact and maintenance window.</p>
+<p>3. Install the production release and runtime as a managed local service or equivalent OS-supported startup mechanism. Configure restricted data permissions and local health checks.</p>
+<p>4. Configure private LAN addressing, firewall scope, HTTPS device trust where required, power and sleep settings, and desktop shortcuts.</p>
+<p>5. Create the owner account and staff roles, replacing any setup credentials. Configure production secrets directly on the client laptop through the secure process.</p>
+<p>6. Import the approved menu; configure tables, printers, tax profiles, invoice series, business-day policy and backup destination. Validate catalogue errors and invoice formatting.</p>
+<p>7. Use a clearly separated training database to rehearse ordering, KOT amendments, bill issue, split payment, refund approval and close. Training prints shall identify themselves as test output.</p>
+<p>8. Run the acceptance tests in Section 18 using actual client hardware. Test internet loss, browser reconnect, printer failure, service restart and recovery from a backup.</p>
+<p>9. Create a clean production database or validated opening dataset. No demonstration sale shall enter live numbering, financial reports or opening balances.</p>
+<p>10. Obtain the client&#x27;s go-live approval, record the opening business day, float and invoice series, take a verified backup, and provide supervised first-service support under the agreed arrangement.</p>
+<h3>16.3 Cutover and operation</h3>
+<p><strong>DEP-05</strong> Migration of historical sales is excluded unless separately specified. Menu import and agreed opening settings are included. Any existing open transactions at cutover shall be explicitly completed in the old process or transferred through an approved reconciliation list.</p>
+<p><strong>DEP-06</strong> No production dependency shall remain on the developer laptop after handover. Test this by shutting down or disconnecting the developer laptop while the client installation completes an order-to-close workflow.</p>
+<p><strong>DEP-07</strong> The installed service shall recover automatically from a process crash and start after a normal restart within the agreed machine startup conditions. The proposed target is availability within two minutes after the OS and required services are ready. Cold boot behaviour and any required user sign-in shall be documented and demonstrated.</p>
+<p><strong>DEP-08</strong> Each update shall require a maintenance window, verified backup, version check, migration result and smoke test. If migration fails before new production writes, the prior application and matching backup may be restored. If live writes have occurred, rollback requires reconciliation; blindly reverting would lose transactions.</p>
+<p><strong>DEP-09</strong> The client shall receive training on routine sales, payment verification, cancellation and refund approval, failed-print recovery, business-day close, backup alerts and whom to contact. A second authorised person shall be trained where the client makes one available.</p>
+<p><strong>DEP-10</strong> Handover shall record account ownership, installation paths, service control instructions, backup destination, recovery-key custody where applicable, supported versions and unresolved non-blocking defects. Developer access after handover shall require the client&#x27;s agreed support procedure.</p>
+<h2>17 Delivery plan and responsibilities</h2>
+<h3>17.1 Milestone gates</h3>
+<table><thead><tr><th>Gate</th><th>Deliverable and exit condition</th></tr></thead><tbody>
+<tr><td>M0 Scope and feasibility</td><td>Decisions on OS, hardware, tax and payment scope; printer proof; approved SRS and separate commercial agreement</td></tr>
+<tr><td>M1 Operational foundation</td><td>Staff roles, local service, database, menu, tables, saved orders, basic KOT and consistent backup demonstrated</td></tr>
+<tr><td>M2 Financial workflow</td><td>Draft and final bills, configured tax rules, cash and UPI records, adjustments, splits, refunds and close tested</td></tr>
+<tr><td>M3 Complete baseline</td><td>KDS, printer recovery, reports, Sanity synchronisation and operational controls demonstrated</td></tr>
+<tr><td>M4 Release verification</td><td>Performance, security, concurrency and restore tests completed; production package and guides ready</td></tr>
+<tr><td>M5 Client installation</td><td>Actual laptop and peripherals pass UAT; training completed; client approves go-live</td></tr>
+<tr><td>M6 Handover</td><td>First-service issues triaged, recovery evidence delivered and support responsibilities acknowledged</td></tr>
+</tbody></table>
+<p>Milestones describe sequence, not a committed calendar. Effort and dates shall be agreed after M0. Hardware availability, client decisions, accountant review and optional integrations affect the schedule. A milestone demonstration is not permission to remove unresolved financial or recovery requirements from the final release.</p>
+<h3>17.2 Responsibilities</h3>
+<table><thead><tr><th>Party</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td>Client owner</td><td>Approve workflows and scope; provide laptop and agreed peripherals; provide menu and identity data; nominate staff; verify payments; retain backups and support contacts</td></tr>
+<tr><td>Client accountant</td><td>Confirm registration and invoice requirements, tax profiles, rounding, adjustment process, retention obligations and accounting export expectations</td></tr>
+<tr><td>Development team</td><td>Implement approved requirements; package and install; protect configuration; test; document; train; correct agreed defects under the support agreement</td></tr>
+<tr><td>Hardware supplier</td><td>Supply compatible equipment and drivers; fulfil agreed hardware warranty and repair obligations</td></tr>
+<tr><td>Staff</td><td>Use individual access; confirm digital receipts; follow close and recovery procedures; report failures and avoid uncontrolled data changes</td></tr>
+</tbody></table>
+<h3>17.3 Support and change control</h3>
+<p><strong>SUP-01</strong> The commercial agreement shall define warranty or defect-correction period, support hours, response targets, remote or on-site support, maintenance pricing, travel costs, hardware support boundaries and responsibility for operating-system maintenance. This SRS does not create an unlimited or continuous support commitment.</p>
+<p><strong>SUP-02</strong> A defect is a failure to meet an approved requirement under the supported conditions. New functionality, changed workflows, additional devices beyond the validated workload, new integrations and changed external requirements shall be evaluated through change control.</p>
+<p><strong>SUP-03</strong> Each change request shall identify affected requirement IDs, business reason, data or migration effects, security and recovery implications, acceptance tests, effort and schedule impact. Client and developer approval shall precede implementation of the changed scope.</p>
+<p><strong>SUP-04</strong> Client data and business records shall remain exportable. Ownership or licensing of source code, reusable developer components, third-party software and delivered documentation shall be explicitly recorded in the contract rather than inferred from local installation.</p>
+<h2>18 Acceptance and test specification</h2>
+<h3>18.1 Acceptance rules</h3>
+<p><strong>UAT-01</strong> Acceptance testing shall use the actual client laptop, agreed supported browser, selected printers and representative LAN devices. The test record shall state release version, dataset, configuration, tester, date, expected result, actual result and evidence.</p>
+<p><strong>UAT-02</strong> All baseline requirements shall be demonstrated through the tests below or an additional recorded test where needed. No unresolved defect involving lost or duplicated financial records, incorrect totals, unauthorised access, failed core order processing or unusable restore shall remain at go-live.</p>
+<p><strong>UAT-03</strong> Other defects may be accepted only with a written description, workaround, owner approval and agreed correction plan. An untested optional feature shall not be described as accepted. Client sign-off shall identify the accepted release and any accepted exceptions.</p>
+<h3>18.2 Workflow acceptance tests</h3>
+<p><strong>AT-01</strong> Installation independence. Install the release on the client laptop, disconnect the developer laptop, restart the client machine and complete a sale. Expected: the correct local service starts, existing data remains and the developer environment is not required.</p>
+<p><strong>AT-02</strong> Access controls. Attempt operator access to owner settings through both the interface and a direct API request; attempt kitchen access to billing; test disabled users and five failed logins. Expected: actions denied, lockout applied and credential values absent from logs.</p>
+<p><strong>AT-03</strong> Menu and variants. Import an item with two portions and paid extras, mark one unavailable, archive another and change a master price while an order is open. Expected: valid new pricing applies only where intended; historical and accepted line snapshots remain unchanged; invalid import does not destroy the last valid catalogue.</p>
+<p><strong>AT-04</strong> Table concurrency. Two operators open the same free table at once, then make competing edits to a shared order. Expected: one valid session; conflicting edits are detected; no silent overwrite. Transfer and merge preserve the correct item and financial links.</p>
+<p><strong>AT-05</strong> Incremental kitchen dispatch. Send two items, add another, and send again. Retry the original dispatch request and double-tap once. Expected: only the new quantity enters the second KOT; no duplicate ticket or duplicate preparation quantity is created.</p>
+<p><strong>AT-06</strong> Amendments and partial readiness. Cancel part of a sent quantity and mark one remaining item ready before the others. Expected: original KOT retained, amendment clearly visible, partial status correct and approval or reason recorded.</p>
+<p><strong>AT-07</strong> Reconnection. Disconnect the KDS browser, send and amend orders from the POS, then reconnect. Expected: the KDS displays the current authoritative queue and does not duplicate tickets or lose cancellations.</p>
+<p><strong>AT-08</strong> Invoice calculations. Execute accountant-approved exclusive and inclusive tax cases, fixed and percentage discounts, paid extras, charges and rounding. Expected: every line, tax component and total matches approved expected values to the paise; invoice series follows the configured format.</p>
+<p><strong>AT-09</strong> Splits and allocation. Split a draft by item quantities and settle another invoice using multiple payment methods. Expected: quantities and amounts are allocated exactly once; child invoice totals reconcile; underpayment cannot be shown as paid.</p>
+<p><strong>AT-10</strong> Payment verification and retries. Record cash with change, an unverified UPI entry and a verified reference; retry the same payment operation and attempt reference reuse. Expected: correct cash collection, pending UPI not counted as confirmed, no duplicated allocation and visible duplicate-reference review.</p>
+<p><strong>AT-11</strong> Prepayment and later additions. Issue and settle a takeaway bill before preparation completes, then add another item. Expected: kitchen work continues independently, original invoice stays unchanged, and the addition uses a separate financial record. A prepaid dine-in table remains occupied until release.</p>
+<p><strong>AT-12</strong> Corrections and refunds. Cancel a draft, correct an issued bill with the approved adjustment flow and process a partial refund including a failed execution attempt. Expected: distinct records, preserved invoice history, no over-refund and correct report effect only for the appropriate status.</p>
+<p><strong>AT-13</strong> Printer recovery. Test disconnected printer, simulated timeout after possible transmission, long English names and duplicate reprint. Expected: saved order retained, uncertain job not blindly retried, clear duplicate marking, readable English output and no extra sale or KOT.</p>
+<p><strong>AT-14</strong> Business-day close. Trade across midnight; record opening float, cash payment, cash refund and paid-out amount; enter a counted variance and leave an unresolved payment. Expected: correct business-date allocation, correct expected cash, close exception handling and preserved close snapshot.</p>
+<p><strong>AT-15</strong> Reports. Compare invoice, adjustment, payment and refund samples to daily reports, tax summary, CSV and PDF for the same filters. Expected: totals reconcile; sales and collections are distinguishable; unneeded contact data is absent.</p>
+<p><strong>AT-16</strong> Internet outage and sync. Remove internet while retaining the LAN, create and settle orders, change availability, then reconnect after a conflicting remote content edit. Expected: local operations continue, no lost local availability change, content ownership rules applied and sync state visible.</p>
+<p><strong>AT-17</strong> Crash and duplicate recovery. Stop the application service after a saved order and restart it; simulate an interrupted request around commit. Expected: acknowledged records remain; retry does not duplicate committed work; incomplete operations do not leave partial financial records.</p>
+<p><strong>AT-18</strong> Backup and restore. Create and validate a backup, restore into an isolated installation, compare records and totals, then rehearse recovery of post-backup paper records. Expected: compatible restoration, sequence reconciliation, queue review and no automatic duplicate printing.</p>
+<p><strong>AT-19</strong> Backup destination failure. Disconnect the external destination, run backups and reconnect it. Expected: local versus external recovery timestamps are accurate, a clear alert appears and pending external copies are verified when the destination returns.</p>
+<p><strong>AT-20</strong> Performance and usability. Execute the workload and operation counts in NFR-01 through NFR-04; have trained staff complete the sample service flow. Expected: agreed latency targets, responsive screens, usable English controls and correct financial results under concurrent activity.</p>
+<p><strong>AT-21</strong> Security and data handling. Test invalid payloads, unauthorised exports, spreadsheet-like formula input, session expiry and logging. Expected: rejected invalid operations, safe output, enforced permissions and no secret or unnecessary personal data exposure.</p>
+<p><strong>AT-22</strong> Release and handover. Rehearse upgrade with a pre-update backup and a controlled failure, inspect the release manifest, and walk the owner through service startup and recovery. Expected: documented compatible rollback or restore, no test data in production, complete guides and signed go-live record.</p>
+<h2>19 Client decisions before implementation</h2>
+<p>The following decisions turn the proposed baseline into an agreed specification. Blank answers are open decisions, not consent. Choices that change scope shall be reflected in the approved version before the affected work begins.</p>
+<table><thead><tr><th>ID</th><th>Decision and proposed starting point</th><th>Required by</th></tr></thead><tbody>
+<tr><td>DEC-01</td><td>Client laptop model, supported OS, specifications, permissions and storage condition; proposed Windows 11</td><td>M0</td></tr>
+<tr><td>DEC-02</td><td>Exact counter and kitchen printer models, interfaces, drawer need, KDS device and network layout</td><td>M0</td></tr>
+<tr><td>DEC-03</td><td>Table count, peak orders, concurrent devices and daily volume; proposed four sessions and 50 open orders</td><td>M0</td></tr>
+<tr><td>DEC-04</td><td>Registration details, tax profiles, inclusive or exclusive prices, invoice series and adjustment process, approved by accountant</td><td>Before financial implementation</td></tr>
+<tr><td>DEC-05</td><td>Discount limits, cancellation permissions, refund approval and availability permissions</td><td>Before workflow implementation</td></tr>
+<tr><td>DEC-06</td><td>Cash and direct UPI baseline; whether manual external card-terminal recording or gateway option is required</td><td>M0</td></tr>
+<tr><td>DEC-07</td><td>Business-day cutoff, carry-forward rules, opening float, cash variance tolerance and table-clearance policy</td><td>Before close implementation</td></tr>
+<tr><td>DEC-08</td><td>Separate backup destination, retention, recovery targets, encryption and responsible owner</td><td>Before backup implementation</td></tr>
+<tr><td>DEC-09</td><td>Optional modules selected from Section 2; unselected options remain excluded</td><td>M0</td></tr>
+<tr><td>DEC-10</td><td>Production menu, portions, modifiers, packaging charges and Sanity ownership restrictions</td><td>Before catalogue integration</td></tr>
+<tr><td>DEC-11</td><td>Customer data needs, retention schedule and authorised export access</td><td>Before go-live</td></tr>
+<tr><td>DEC-12</td><td>Budget, delivery milestones, source-code terms, support coverage and maintenance agreement</td><td>Before development starts</td></tr>
+<tr><td>DEC-13</td><td>English staff interface baseline and approved English receipt text, identifiers and customer-facing wording</td><td>Before UI and print approval</td></tr>
+</tbody></table>
+<p>Confirmed constraints already incorporated: the restaurant is a Muslim halal restaurant; all printing is English-only; development occurs on the developer laptop; the production system is transferred and installed locally on the client laptop.</p>
+<h2>20 Approval and go live records</h2>
+<h3>20.1 Requirements approval</h3>
+<p>By signing below, the parties approve the identified version, selected baseline scope, resolved decisions and recorded exceptions as the basis for implementation. Optional items remain excluded unless explicitly selected. Commercial and support commitments are governed by the separate agreement.</p>
+<table><thead><tr><th>Approval field</th><th>To be completed</th></tr></thead><tbody>
+<tr><td>Approved SRS version and date</td><td>________________________________________</td></tr>
+<tr><td>Selected optional items</td><td>________________________________________</td></tr>
+<tr><td>Open decisions and agreed exceptions</td><td>________________________________________</td></tr>
+<tr><td>Client representative name and role</td><td>________________________________________</td></tr>
+<tr><td>Client signature and date</td><td>________________________________________</td></tr>
+<tr><td>Development representative name</td><td>________________________________________</td></tr>
+<tr><td>Development signature and date</td><td>________________________________________</td></tr>
+</tbody></table>
+<h3>20.2 Go live approval</h3>
+<table><thead><tr><th>Approval field</th><th>To be completed after UAT</th></tr></thead><tbody>
+<tr><td>Installed release and schema version</td><td>________________________________________</td></tr>
+<tr><td>Client laptop and printer identifiers</td><td>________________________________________</td></tr>
+<tr><td>Acceptance test report reference</td><td>________________________________________</td></tr>
+<tr><td>Verified backup and restore test date</td><td>________________________________________</td></tr>
+<tr><td>Approved tax profile and invoice starting point</td><td>________________________________________</td></tr>
+<tr><td>Training completed and responsible operator</td><td>________________________________________</td></tr>
+<tr><td>Accepted non-blocking defects and plan</td><td>________________________________________</td></tr>
+<tr><td>Client go-live approval and date</td><td>________________________________________</td></tr>
+</tbody></table>
+<h2>Appendix A Requirement traceability</h2>
+<table><thead><tr><th>Requirement family</th><th>Primary verification</th></tr></thead><tbody>
+<tr><td>OBJ and SCP</td><td>Approved scope, decision register and AT-22</td></tr>
+<tr><td>ENV and DEP</td><td>AT-01, AT-13, AT-16, AT-20, AT-22</td></tr>
+<tr><td>ACC</td><td>AT-02, AT-21</td></tr>
+<tr><td>MEN</td><td>AT-03, AT-08, AT-16</td></tr>
+<tr><td>TBL</td><td>AT-04, AT-11, AT-14</td></tr>
+<tr><td>ORD</td><td>AT-04, AT-05, AT-06, AT-11, AT-17</td></tr>
+<tr><td>KIT</td><td>AT-05, AT-06, AT-07, AT-13</td></tr>
+<tr><td>BIL</td><td>AT-08, AT-09, AT-11, AT-12, AT-18</td></tr>
+<tr><td>PAY</td><td>AT-09, AT-10, AT-11, AT-12, AT-15</td></tr>
+<tr><td>DAY and REP</td><td>AT-14, AT-15, AT-20, AT-21</td></tr>
+<tr><td>PRN</td><td>AT-05, AT-13, AT-18</td></tr>
+<tr><td>SYN</td><td>AT-03, AT-16</td></tr>
+<tr><td>DAT</td><td>AT-04, AT-08, AT-09, AT-17, AT-18, AT-21</td></tr>
+<tr><td>NFR and SEC</td><td>AT-02, AT-20, AT-21, AT-22</td></tr>
+<tr><td>BKP</td><td>AT-18, AT-19, AT-22</td></tr>
+<tr><td>SUP and UAT</td><td>Signed commercial terms, completed test record and AT-22</td></tr>
+<tr><td>OPT and OPT-PAY</td><td>Separate approved option specification and option-specific tests</td></tr>
+</tbody></table>
+<p>The implementation test plan shall expand this family-level matrix to individual requirement IDs before acceptance execution. It shall include negative cases and exact expected monetary outputs, not only successful screen demonstrations.</p>
+<h2>Appendix B References and configuration authority</h2>
+<p>The local project sources reviewed for this specification were the April 2026 RMS requirements HTML and the existing Al Bayt website code, including menu schemas, WhatsApp order handoff and QR generation. This SRS defines the proposed new RMS; the earlier website-only constraints do not prohibit the separately approved operational backend.</p>
+<p>R1. CBIC Tax Information Portal, CGST Rule 46, tax invoice particulars and numbering. <a href="https://taxinformation.cbic.gov.in/content-page/explore-rules/1000136/1000001">https://taxinformation.cbic.gov.in/content-page/explore-rules/1000136/1000001</a></p>
+<p>R2. SQLite, Appropriate Uses for SQLite. <a href="https://www.sqlite.org/whentouse.html">https://www.sqlite.org/whentouse.html</a></p>
+<p>R3. Razorpay, Validate and Test Webhooks. <a href="https://razorpay.com/docs/webhooks/validate-test/">https://razorpay.com/docs/webhooks/validate-test/</a></p>
+<p>R4. SQLite, Online Backup API. <a href="https://www.sqlite.org/backup.html">https://www.sqlite.org/backup.html</a></p>
+<p>References checked on 16 September 2026. External rules, supported software versions and provider behaviour shall be rechecked where relevant at implementation and go-live. The accountant-approved tax configuration and verified client registration details govern the actual installation; illustrative calculations in this SRS are test examples rather than a determination of the restaurant&#x27;s tax position.</p>
+</main></html>

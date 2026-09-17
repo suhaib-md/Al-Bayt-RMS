@@ -1,0 +1,52 @@
+# Recorded project decisions
+
+Recorded 16 September 2026 from the user's numbered answers in this session. These are project directions and planning assumptions, not invented accountant approvals, hardware tests, commercial signatures or go-live acceptance. Do not ask these questions again unless circumstances change.
+
+## Confirmed directions
+
+| Topic | Answer | Implementation consequence |
+| --- | --- | --- |
+| Existing stack | Keep React/TypeScript, Node.js and SQLite | Improve the existing foundation; do not restart or change frameworks |
+| Visual design | Use the exact `design-system/` specifications | Correct the green scaffold through the planned design integration; preserve tokens, fonts, components and responsive rules |
+| Working process | Apply agreed fixes one subphase at a time; ask only when a new decision is needed | Existing authorisation persists; group genuinely new questions into one numbered list for a single chat answer |
+| Source control | Initialise local Git | Local repository on `main`; remote publishing was not requested |
+| Initial scope | SRS baseline only | Optional modules remain excluded; baseline Sanity sync, reports and recovery remain in scope |
+
+## SRS decision register
+
+**17 September update:** the restaurant has not opened. Under the user's explicit direction, unanswered business decisions below are deferred to final client configuration before go-live, not blockers to generic development. Original gate labels remain for traceability but are superseded for development by AGENTS.md Section 1.5. Implement with validated adjustable policies, synthetic fixtures and simulated adapters; do not convert assumptions into live defaults. See [questionnaire](client-questionnaire.md) and [workflow assumptions](preopening-workflows.md).
+
+| ID | Status | Recorded answer / remaining detail | Gate |
+| --- | --- | --- | --- |
+| DEC-01 | Target selected; hardware validation open | Windows 11. Assume general specifications for planning only; actual model, CPU/RAM/storage, browser and permissions need inspection | M0 feasibility; actual installation verification |
+| DEC-02 | Open | No printers selected or purchased. Interfaces, models, drawer, KDS hardware and network layout remain unknown; use labelled simulated output during development only | Hardware feasibility before commitment; actual-device acceptance later |
+| DEC-03 | Provisional assumption | Small restaurant: approximately 10–12 tables with 4 seats each. Table count/capacity/labels must be adjustable; no production defaults inferred. Device count, kitchen displays and workload remain unconfirmed | M0 workload agreement |
+| DEC-04 | Open | Tax not confirmed. No assumed GST registration, rates, price basis, series or correction policy; obtain accountant-approved configuration | Before affected financial implementation |
+| DEC-05 | Open | Discount, cancellation, refund and availability permissions not answered in this batch | Before affected policies/workflows |
+| DEC-06 | Confirmed initial methods | Cash and manually verified direct UPI only. No initial card-terminal recording or payment gateway | Apply to payment planning |
+| DEC-07 | Open | Business-day cutoff, float, variance, carry-forward and clearance policy still need decisions | Before affected opening/close flows |
+| DEC-08 | Open | Backup destination not confirmed; retention, encryption, ownership and recovery targets remain unapproved | Before affected backup implementation |
+| DEC-09 | Confirmed baseline selection | Baseline only; OPT-01–09 not selected | Optional expansion requires change control |
+| DEC-10 | Open | Production catalogue, modifiers, charges and Sanity ownership details not supplied | Before catalogue/integration work |
+| DEC-11 | Open | Customer-data needs, retention and export permissions not supplied | Before affected retention work and go-live |
+| DEC-12 | Open / separate agreement | Technical development directions do not establish budget, delivery dates, licence or support terms | Applicable commercial gate |
+| DEC-13 | Design direction confirmed; operational approval partial | Follow `design-system/` throughout. English remains the SRS baseline; restaurant identity/receipt text and actual printing approval remain outstanding | Relevant UI/print review |
+
+## Working assumptions and limits
+
+- Windows 11 is now the selected target, not merely an unanswered OS suggestion. Specific machine suitability is still unverified.
+- The table estimate is a configurable planning fixture, not final inventory, a load-test sign-off or an instruction to seed live tables now.
+- Unpurchased printers do not justify selecting a model or claiming compatibility. Hardware proof remains required before hardware-dependent commitment/acceptance.
+- Unknown tax and backup answers remain tracked production-configuration obligations; generic engines/adapters may be implemented and tested now. Do not repeatedly ask for answers before the client is ready.
+- Do not implement optional features, external integrations beyond baseline or client deployment merely because their future phases are documented.
+- Add further business questions to the deferred questionnaire and collect answers in a consolidated final client review before go-live. Ask during development only when work cannot safely proceed with a reversible assumption or an actual external authorisation is needed.
+
+## P01 review pack ? 17 September 2026
+
+P01 development planning is complete under the explicit pre-opening exception. Supporting records: [hardware feasibility](hardware-feasibility.md), [configuration contract](configuration-contract.md), [delivery responsibilities](delivery-responsibilities.md) and [readiness review](p01-readiness-review.md). These do not close unknown DEC answers or supply client signatures. All final answers remain in the deferred questionnaire process; generic development may continue to P02.1.
+
+## P02 design directions - 17 September 2026
+
+The [design pack](../architecture/README.md) proposes the retained stack, one database owner with a dedicated executor, durable transaction/outbox boundaries, independent lifecycles, versioned policies and authenticated HTTP/realtime contracts. These are reviewable development decisions, not implemented features or closed client DEC entries. Runtime capability and performance must be verified during implementation.
+
+DS-01: the RMS handoff and reusable CSS disagree on page-title weight and panel-title size. See the [exact discrepancy and proposed resolution](../design/rms-screen-spec.md). No design exception is approved; resolve before affected P03.6 visual implementation. Nonvisual foundation verification can proceed.

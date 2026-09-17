@@ -1,0 +1,106 @@
+[
+  {
+    "name": "Midnight on cream",
+    "fg": "#1A1A2E",
+    "bg": "#F5F0E8",
+    "ratio": 15.04,
+    "normalTextAA": true,
+    "largeTextAA": true
+  },
+  {
+    "name": "Midnight on gold",
+    "fg": "#1A1A2E",
+    "bg": "#C9A84C",
+    "ratio": 7.46,
+    "normalTextAA": true,
+    "largeTextAA": true
+  },
+  {
+    "name": "Gold on white",
+    "fg": "#C9A84C",
+    "bg": "#FFFFFF",
+    "ratio": 2.29,
+    "normalTextAA": false,
+    "largeTextAA": false
+  },
+  {
+    "name": "Gold on cream",
+    "fg": "#C9A84C",
+    "bg": "#F5F0E8",
+    "ratio": 2.01,
+    "normalTextAA": false,
+    "largeTextAA": false
+  },
+  {
+    "name": "Warm gray on white",
+    "fg": "#A39B8B",
+    "bg": "#FFFFFF",
+    "ratio": 2.76,
+    "normalTextAA": false,
+    "largeTextAA": false
+  },
+  {
+    "name": "Warm gray on cream",
+    "fg": "#A39B8B",
+    "bg": "#F5F0E8",
+    "ratio": 2.43,
+    "normalTextAA": false,
+    "largeTextAA": false
+  },
+  {
+    "name": "Warm gray on midnight",
+    "fg": "#A39B8B",
+    "bg": "#1A1A2E",
+    "ratio": 6.19,
+    "normalTextAA": true,
+    "largeTextAA": true
+  },
+  {
+    "name": "Terracotta on cream",
+    "fg": "#B85C38",
+    "bg": "#F5F0E8",
+    "ratio": 4,
+    "normalTextAA": false,
+    "largeTextAA": true
+  },
+  {
+    "name": "Sand border on white",
+    "fg": "#E8DCC8",
+    "bg": "#FFFFFF",
+    "ratio": 1.35,
+    "normalTextAA": false,
+    "largeTextAA": false
+  },
+  {
+    "name": "RMS muted on cream",
+    "fg": "#706758",
+    "bg": "#F5F0E8",
+    "ratio": 4.91,
+    "normalTextAA": true,
+    "largeTextAA": true
+  },
+  {
+    "name": "RMS accent on cream",
+    "fg": "#80621F",
+    "bg": "#F5F0E8",
+    "ratio": 5.02,
+    "normalTextAA": true,
+    "largeTextAA": true
+  },
+  {
+    "name": "RMS danger on cream",
+    "fg": "#9D4029",
+    "bg": "#F5F0E8",
+    "ratio": 5.79,
+    "normalTextAA": true,
+    "largeTextAA": true
+  },
+  {
+    "name": "RMS control border on cream",
+    "fg": "#938675",
+    "bg": "#F5F0E8",
+    "ratio": 3.13,
+    "normalTextAA": false,
+    "largeTextAA": true
+  }
+]
