@@ -27,6 +27,15 @@ test('health API reports unfinished adapters honestly and does not expose busine
     assert.equal(JSON.stringify(data).includes('credential_hash'), false);
     assert.equal(JSON.stringify(data).includes('databasePath'), false);
     assert.equal((await fetch(`${url}/api/orders`, { method: 'POST' })).status, 404);
+    const malformed = await fetch(`${url}/api/orders?password=SECRET_SENTINEL`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Request-ID': 'untrusted' }, body: '{"password":"SECRET_SENTINEL"' });
+    assert.equal(malformed.status, 400);
+    const error = await malformed.json() as { error: { code: string }; meta: { requestId: string } };
+    assert.equal(error.error.code, 'INVALID_JSON');
+    assert.equal(error.meta.requestId, malformed.headers.get('x-request-id'));
+    assert.notEqual(error.meta.requestId, 'untrusted');
+    assert.ok(!JSON.stringify(error).includes('SECRET_SENTINEL'));
+    const oversized = await fetch(`${url}/api/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value: 'x'.repeat(256 * 1024) }) });
+    assert.equal(oversized.status, 413);
     db.close();
     assert.equal((await fetch(`${url}/api/health`)).status, 503);
   } finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); }

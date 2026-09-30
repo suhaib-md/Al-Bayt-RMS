@@ -7,21 +7,23 @@ import { schemaVersion } from './db/database.js';
 
 export function getHealth(db: DatabaseSync, config: Config): SystemHealth {
   const checks: SystemHealth['checks'] = {
-    service: { state: 'healthy', detail: 'Local API is responding' },
+    service: { state: 'healthy', detail: 'Local service is responding' },
     database: { state: 'unavailable', detail: 'Database check failed' },
     storage: { state: 'unknown', detail: 'Free space could not be checked' },
-    printer: { state: 'not-configured', detail: 'Awaiting hardware selection and adapter' },
-    backup: { state: 'not-configured', detail: 'Scheduler and recovery workflow not implemented' },
-    sync: { state: 'not-configured', detail: 'Sanity mapping and credentials not configured' },
+    printer: { state: 'not-configured', detail: 'Printer setup is pending' },
+    backup: { state: 'not-configured', detail: 'Backup and recovery setup is pending' },
+    sync: { state: 'not-configured', detail: 'Menu sync setup is pending' },
   };
   try {
-    db.prepare('SELECT 1 FROM installation WHERE id = 1').get();
-    checks.database = { state: 'healthy', detail: 'SQLite connected · foreign keys enabled' };
+    const installation = db.prepare('SELECT environment FROM installation WHERE id = 1').get();
+    if (installation?.environment === config.environment && db.prepare('PRAGMA foreign_keys').get()?.foreign_keys === 1) {
+      checks.database = { state: 'healthy', detail: 'Local data is available' };
+    }
   } catch { /* Return explicit degraded health, without leaking paths. */ }
   try {
     const disk = statfsSync(dirname(config.databasePath));
-    const free = disk.bavail * disk.bsize;
-    checks.storage = { state: free >= 1024 ** 3 ? 'healthy' : 'unavailable', detail: `${(free / 1024 ** 3).toFixed(1)} GB available on data volume` };
+    const sufficient = disk.bavail * disk.bsize >= 1024 ** 3;
+    checks.storage = { state: sufficient ? 'healthy' : 'unavailable', detail: sufficient ? 'Storage check passed' : 'Storage needs attention' };
   } catch { /* Unknown is different from healthy. */ }
   return { version: APP_VERSION, environment: config.environment, timestamp: new Date().toISOString(), schemaVersion, readyForTrading: false, checks };
 }

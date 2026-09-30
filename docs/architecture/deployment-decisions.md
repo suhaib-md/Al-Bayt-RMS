@@ -64,3 +64,5 @@ Use validated, versioned domain settings, not arbitrary executable rules. Catalo
 ## Deployment acceptance still outstanding
 
 Actual service startup/restart, LAN certificate lifecycle, firewall/guest isolation, device printing, recovery and target performance are P19–P21 checks. Proposed host sizes are assumptions, not measured evidence. No OS/network setting changed in P02.
+
+P03 evidence update: the dedicated executor, 64-request admission bound, 250ms SQLite lock wait, three-attempt retry helper and stopped-service maintenance/ownership checks are implemented and tested on Node 24.18.0. See [foundation guide](../development-foundation.md) for the Windows forced-stop stale-lock limitation. This does not certify P19 workload targets or implement live backups.

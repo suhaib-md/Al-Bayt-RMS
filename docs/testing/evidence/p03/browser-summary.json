@@ -1,0 +1,19 @@
+{
+  "runDate": "2026-09-18",
+  "stats": {
+    "startTime": "2026-09-18T08:12:32.073Z",
+    "duration": 8915.586000000001,
+    "expected": 8,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "browser": "Microsoft Edge",
+  "viewports": [
+    1366,
+    1024,
+    768,
+    390
+  ],
+  "reflowEquivalent": 683
+}

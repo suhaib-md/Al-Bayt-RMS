@@ -1,56 +1,81 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import type { SystemHealth } from '../shared/contracts';
-import { decisions, modules } from '../shared/roadmap';
 
 const labels = { healthy: 'Healthy', unavailable: 'Unavailable', unknown: 'Unknown', 'not-configured': 'Not configured' };
+const setup = [
+  ['Equipment', 'Windows 11 selected. Laptop, printers and network still need verification.'],
+  ['Tables', 'Plan for about 10–12 tables, with adjustable labels and capacities.'],
+  ['Payments', 'Cash and manually verified UPI selected for the initial setup.'],
+  ['Tax and billing', 'Registration, tax profiles and invoice wording await client and accountant review.'],
+  ['Operating policies', 'Staff permissions, day closing and table clearance will be configurable.'],
+  ['Backup and recovery', 'Destination, retention and recovery responsibilities await confirmation.'],
+  ['Menu and privacy', 'Catalogue, customer-data needs and retention await client review.'],
+  ['Scope and support', 'Baseline scope selected. Optional modules excluded; commercial terms remain separate.'],
+];
+const planned = ['POS', 'Tables', 'Kitchen', 'Bills', 'Reports', 'Menu'];
 
 export function App() {
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [connected, setConnected] = useState(false);
-  const [page, setPage] = useState<'overview' | 'decisions'>('overview');
+  const [received, setReceived] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const [failed, setFailed] = useState(false);
+  const [page, setPage] = useState<'overview' | 'settings'>('overview');
+  const [menu, setMenu] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (menu) navigation.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus(); }, [menu]);
   useEffect(() => {
     const controller = new AbortController();
     const socket = io({ autoConnect: false });
+    const accept = (data: SystemHealth) => { setHealth(data); setReceived(Date.now()); setFailed(false); };
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
-    socket.on('connect_error', () => setConnected(false));
-    socket.on('system:health', (data: SystemHealth) => setHealth(data));
+    socket.on('connect_error', () => { setConnected(false); setFailed(true); });
+    socket.on('system:health', accept);
     socket.connect();
-    fetch('/api/health', { signal: controller.signal }).then(async response => {
-      if (!response.ok) throw new Error('Health unavailable');
-      setHealth(await response.json() as SystemHealth);
-    }).catch(() => { /* Connection banner remains authoritative. */ });
-    return () => { controller.abort(); socket.disconnect(); };
+    fetch('/api/health', { signal: controller.signal }).then(async r => {
+      if (!r.ok) throw Error('Health unavailable');
+      accept(await r.json() as SystemHealth);
+    }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => { controller.abort(); socket.disconnect(); clearInterval(timer); };
   }, []);
-
-  return <div className="app-shell">
-    <aside className="sidebar">
-      <a className="brand" href="#"><span className="brand-mark">AB</span><span>AL BAYT<small>RESTAURANT MANAGEMENT</small></span></a>
-      <div className="sidebar-section">WORKSPACE</div>
-      <nav aria-label="Main navigation">
-        <button aria-current={page === 'overview' ? 'page' : undefined} onClick={() => setPage('overview')}>Overview <span>01</span></button>
-        <button aria-current={page === 'decisions' ? 'page' : undefined} onClick={() => setPage('decisions')}>Setup decisions <span>13</span></button>
+  const fresh = connected && received > 0 && now - received < 35000;
+  function navigate(next: typeof page) { setPage(next); setMenu(false); requestAnimationFrame(() => heading.current?.focus()); }
+  return <div className="ab-rms app-shell" onKeyDown={e => { if (e.key === 'Escape' && menu) { setMenu(false); menuButton.current?.focus(); } }}>
+    <a className="skip-link" href="#workspace">Skip to workspace</a>
+    <aside className="sidebar" data-open={menu}>
+      <div className="brand">AL BAYT<small>RESTAURANT MANAGEMENT</small></div>
+      <p className="sidebar-label">WORKSPACE</p>
+      <nav ref={navigation} id="workspace-nav" aria-label="Main navigation">
+        <button type="button" aria-current={page === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}>Overview</button>
+        {planned.map(name => <button type="button" key={name} disabled>{name}<small>Not enabled</small></button>)}
+        <button type="button" aria-current={page === 'settings' ? 'page' : undefined} onClick={() => navigate('settings')}>Setup notes</button>
       </nav>
-      <div className="sidebar-note"><span className="dot" /> Local-first foundation<p>Vellore, Tamil Nadu<br />INR · Asia/Kolkata<br />English interface & printing</p></div>
+      <p className="sidebar-note">INR · Asia/Kolkata<br />English interface and printing</p>
     </aside>
-    <main>
-      <header className="topbar"><span>Al Bayt / {page === 'overview' ? 'Overview' : 'Setup decisions'}</span><span className={`connection ${connected ? 'online' : ''}`} role="status">{connected ? 'Local service connected' : 'Disconnected · waiting for local service'}</span></header>
+    <main id="workspace" tabIndex={-1}>
+      <header className="topbar">
+        <button type="button" ref={menuButton} className="ab-btn menu-toggle" aria-expanded={menu} aria-controls="workspace-nav" onClick={() => setMenu(!menu)}>Menu</button>
+        <span>Al Bayt / {page === 'overview' ? 'Overview' : 'Setup notes'}</span>
+        <span className="connection" data-online={fresh} role="status">{fresh ? 'Local service connected' : health ? 'Disconnected · status may be outdated' : failed ? 'Local service unavailable · retrying' : 'Connecting to local service…'}</span>
+      </header>
       <div className="content">
-        <div className="page-heading"><div><p className="eyebrow">YOUR RESTAURANT, ONE WORKSPACE</p><h1>{page === 'overview' ? 'A foundation for service.' : 'Before the first service.'}</h1><p className="subtitle">{page === 'overview' ? 'The local RMS workspace is ready for development.' : 'Client decisions from SRS section 19. All remain open until recorded and approved.'}</p></div><span className="version">v{health?.version ?? '0.1.0'} / {health?.environment ?? 'Connecting'}</span></div>
-        <div className="notice"><strong>Setup stage · not ready for trading</strong><span>Orders, payments and printing are not enabled. Hardware and operating policies still need approval.</span></div>
+        <div className="page-heading"><div><p className="eyebrow">RESTAURANT WORKSPACE</p><h1 ref={heading} tabIndex={-1} className="ab-page-title">{page === 'overview' ? 'Preparing for first service.' : 'Your opening checklist.'}</h1><p className="subtitle">{page === 'overview' ? 'A clear view of setup and service availability.' : 'Recorded planning choices. Final client configuration is still pending.'}</p></div><span className="ab-badge">{health?.environment === 'training' ? 'TEST / TRAINING' : health?.environment ?? 'Connecting'}</span></div>
+        <div className="ab-banner notice"><strong>Setup stage · not ready for trading</strong><span>Orders, payments and printing are not enabled. No business day is open.</span></div>
         {page === 'overview' ? <>
-          <section aria-labelledby="health-heading"><div className="section-heading"><h2 id="health-heading">System health</h2><span>{health ? `Last checked ${new Date(health.timestamp).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST${connected ? '' : ' · stale'}` : 'Awaiting local API'}</span></div>
+          <section aria-labelledby="health-heading"><div className="section-heading"><h2 className="ab-panel-title" id="health-heading">System health</h2><span>{health ? `Last checked ${new Date(health.timestamp).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST${fresh ? '' : ' · stale'}` : 'Awaiting first status'}</span></div>
             <div className="health-grid">{(['service', 'database', 'storage', 'printer', 'backup', 'sync'] as const).map(key => {
-              const check = health?.checks[key];
-              const state = connected ? check?.state ?? 'unknown' : 'unknown';
-              return <article className="health-card" key={key}><div className="card-top"><h3>{key === 'sync' ? 'Menu sync' : key}</h3><span className={`status ${state}`}>{labels[state]}</span></div><p>{connected ? check?.detail ?? 'Waiting for status' : 'Reconnect to verify current status'}</p></article>;
+              const check = health?.checks[key]; const state = fresh ? check?.state ?? 'unknown' : 'unknown';
+              return <article className="ab-panel health-card" key={key}><div className="card-top"><h3>{key === 'sync' ? 'Menu sync' : key}</h3><span className="ab-badge" data-tone={state === 'healthy' ? 'success' : state === 'unavailable' ? 'danger' : 'warning'}>{labels[state]}</span></div><p>{fresh ? check?.detail ?? 'Waiting for status' : failed || health ? 'Reconnect to verify current status.' : 'Waiting for the first service response.'}</p></article>;
             })}</div>
           </section>
-          <section aria-labelledby="modules-heading"><div className="section-heading"><h2 id="modules-heading">Implementation map</h2><span>SRS v2.0 · baseline scope</span></div><div className="module-grid">{modules.map((module, index) => <article className="module-card" key={module.name}><div className="module-number">0{index + 1}</div><div><div className="card-top"><h3>{module.name}</h3><span className="milestone">{module.gate}</span></div><p>{module.description}</p><div className="module-footer"><code>{module.ids}</code><span>Planned</span></div></div></article>)}</div></section>
-          <div className="next-step"><div><p className="eyebrow">NEXT STEP</p><h2>Resolve the operating details.</h2><p>Confirm the laptop, printers and client policies before the affected workflows are built.</p></div><button onClick={() => setPage('decisions')}>Review 13 decisions <span aria-hidden="true">→</span></button></div>
-        </> : <section className="decision-list" aria-label="Open client decisions">{decisions.map(([id, title, gate]) => <article className="decision" key={id}><code>{id}</code><div><h2>{title}</h2><p>Required: {gate}</p></div><span className="status not-configured">Open</span></article>)}</section>}
-        <footer>Al Bayt Restaurant <span>Local development · SRS AB-RMS-SRS-002 · No live restaurant data</span></footer>
+          <section className="ab-panel opening-note"><h2 className="ab-panel-title">No service activity yet</h2><p>Staff access and restaurant workflows are being prepared. Available setup information is shown here without sample sales or transactions.</p><button type="button" className="ab-btn ab-btn--primary" onClick={() => navigate('settings')}>Review setup notes</button></section>
+        </> : <section className="setup-grid" aria-label="Setup notes">{setup.map(([title, detail]) => <article className="ab-panel" key={title}><h2 className="ab-panel-title">{title}</h2><p>{detail}</p></article>)}</section>}
+        <footer>Al Bayt Restaurant <span>{health ? `v${health.version}` : 'Version pending'} · Setup only</span></footer>
       </div>
     </main>
   </div>;

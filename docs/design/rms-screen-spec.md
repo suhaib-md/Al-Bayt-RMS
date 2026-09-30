@@ -6,7 +6,7 @@ Reviewable textual wireframes and interaction specification, not implemented UI 
 
 Use `.ab-rms`, locally bundled Inter/Playfair, midnight/gold/cream, dark semantic text, sand decorative dividers and 0–4px routine corners. Import font/brand/theme/semantic recipes as documented without copying website framework/state logic. Keep native accessible elements and explicit states. Record font licence notices for release; do not request fonts from a CDN at runtime.
 
-**DS-01 — unresolved spec/CSS mismatch:** handoff says page heading weight 400 and panel heading 16px/24px, while `tokens/rms.css` currently uses `.ab-page-title` weight 500 and `.ab-panel-title` 18px. Both are design-system sources. Proposed resolution is handoff operational typography; this is not silently applied or approved. Resolve with user during P02 design review/P03.6 before the affected visual change. No token/reference file changed here. This narrow issue does not block architecture or P03.1 reproduction.
+**DS-01 resolved in P03:** the user explicitly selected the handoff typography: page heading weight 400 and panel heading 16px/24px. The RMS reusable CSS was aligned during P03.6. Extracted website snapshots remain unchanged. See [implementation evidence](../testing/p03-completion.md).
 
 ## Shell wireframe, 1366×768 target
 

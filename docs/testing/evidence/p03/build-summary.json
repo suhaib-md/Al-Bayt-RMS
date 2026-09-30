@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "schemaVersion": 2,
+  "node": "v24.18.0",
+  "platform": "win32",
+  "architecture": "x64",
+  "builtAt": "2026-09-18T08:12:31.129Z",
+  "lockfileSha256": "1dd7a0fe2f9f8cdac7c086f6e6a3d569f3589faabc270096b6a7663c3d792be8",
+  "manifestSha256": "81a03715e67a1294b5cddc91616ab5958a6e4817ff77d400a60a0b2b3ddd20ac",
+  "backendTests": 16,
+  "browserTests": 8
+}

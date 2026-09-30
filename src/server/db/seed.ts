@@ -3,7 +3,7 @@ import { transaction } from './database.js';
 
 export function seedDevelopment(db: DatabaseSync) {
   const installation = db.prepare('SELECT environment FROM installation WHERE id = 1').get();
-  if (installation?.environment !== 'development') throw new Error('Demo data is allowed only in a development database.');
+  if (!['development', 'training'].includes(String(installation?.environment))) throw new Error('Demo data is allowed only in a development or training database.');
   transaction(db, () => {
     db.prepare('INSERT OR IGNORE INTO menu_items (id, english_name, category) VALUES (?, ?, ?)')
       .run('demo-biryani', 'TEST Chicken Biryani', 'TEST Main courses');

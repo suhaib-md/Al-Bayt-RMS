@@ -49,4 +49,8 @@ P01 development planning is complete under the explicit pre-opening exception. S
 
 The [design pack](../architecture/README.md) proposes the retained stack, one database owner with a dedicated executor, durable transaction/outbox boundaries, independent lifecycles, versioned policies and authenticated HTTP/realtime contracts. These are reviewable development decisions, not implemented features or closed client DEC entries. Runtime capability and performance must be verified during implementation.
 
-DS-01: the RMS handoff and reusable CSS disagree on page-title weight and panel-title size. See the [exact discrepancy and proposed resolution](../design/rms-screen-spec.md). No design exception is approved; resolve before affected P03.6 visual implementation. Nonvisual foundation verification can proceed.
+DS-01: the RMS handoff and reusable CSS disagree on page-title weight and panel-title size. See the [exact discrepancy and proposed resolution](../design/rms-screen-spec.md). Historical P02 status: resolution was pending. The P03 record below now captures the user-approved handoff choice and implementation.
+
+## P03 design resolution and delivery - 18 September 2026
+
+The user explicitly answered DS-01: "Follow the handoff: 400 / 16px". Shared RMS CSS now uses page-title weight 400 and panel heading 16px, verified in browser. This closes the internal typography conflict without approving client workflows. P03 foundation implementation and verification are recorded in [completion evidence](../testing/p03-completion.md). Remaining business questions stay deferred; no new client/accountant approval inferred.

@@ -40,4 +40,22 @@ export const migrations = [{
     CREATE TRIGGER audit_no_update BEFORE UPDATE ON audit_events BEGIN SELECT RAISE(ABORT,'Audit events are append-only'); END;
     CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit_events BEGIN SELECT RAISE(ABORT,'Audit events are append-only'); END;
   `,
+}, {
+  version: 2,
+  name: 'training_identity_and_commands',
+  sql: `
+    ALTER TABLE installation RENAME TO installation_v1;
+    CREATE TABLE installation (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      environment TEXT NOT NULL CHECK (environment IN ('development','test','training','production')),
+      created_at TEXT NOT NULL
+    ) STRICT;
+    INSERT INTO installation SELECT * FROM installation_v1;
+    DROP TABLE installation_v1;
+    CREATE TABLE command_results (
+      actor_id TEXT NOT NULL, request_key TEXT NOT NULL, fingerprint TEXT NOT NULL,
+      result_json TEXT NOT NULL CHECK (json_valid(result_json)), created_at TEXT NOT NULL,
+      PRIMARY KEY(actor_id, request_key)
+    ) STRICT;
+  `,
 }] as const;

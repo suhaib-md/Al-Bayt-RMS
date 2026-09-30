@@ -6,6 +6,10 @@ coverage/
 .env.*
 !.env.example
 *.log
+*.log.*
+*.owner-lock
+test-results/
+playwright-report/
 *.db
 *.db-*
 *.sqlite

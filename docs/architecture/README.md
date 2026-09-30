@@ -11,8 +11,10 @@
 | P02.5 | [Screen and print specification](../design/rms-screen-spec.md) |
 | P02.6 | [Datasets and verification scenarios](../testing/design-test-plan.md) |
 
-Inputs: [scope baseline](../planning/scope-baseline.md), [configuration contract](../planning/configuration-contract.md), [questionnaire](../planning/client-questionnaire.md), [SRS](../requirements/source/Al%20Bayt%20RMS%20SRS.md), existing source and `design-system/`. These documents prescribe future work, not endpoints or tables already implemented. Initial schema version 1 remains unchanged. No original SRS, extracted design snapshots, production data or dependency versions were modified.
+Inputs: [scope baseline](../planning/scope-baseline.md), [configuration contract](../planning/configuration-contract.md), [questionnaire](../planning/client-questionnaire.md), [SRS](../requirements/source/Al%20Bayt%20RMS%20SRS.md), existing source and `design-system/`. At P02 review these documents prescribed future work rather than implemented endpoints or tables, and schema version 1 remained unchanged. The P03 implementation update below records the subsequent foundation work. No original SRS, extracted design snapshots or production data were modified.
 
-Review limits: real hardware/network, accountant profiles and client policies remain deferred. The design-system typography discrepancy identified in the screen specification is explicitly unresolved; it does not block nonvisual architecture work. Architecture review is not a promise of measured performance or actual-device support.
+Review limits: real hardware/network, accountant profiles and client policies remain deferred. The design-system typography discrepancy was open at P02 review and has since been resolved by user direction in P03. Architecture review is not a promise of measured performance or actual-device support.
 
-Next: P03.1 reproduce the existing setup, then implement reviewed foundations in bounded subphases. Do not scaffold every proposed table/endpoint at once.
+Historical P02 next step: reproduce the setup in P03.1, then implement reviewed foundations in bounded subphases. That work is now complete as recorded below; the same bounded-slice rule remains in force.
+
+P03 implementation update (18 September 2026): schema 2 and the worker/command/shell foundations are now implemented; [P03 evidence](../testing/p03-completion.md) distinguishes completed foundations from the future architecture above. DS-01 has been resolved by the user and applied. Next is P04.1.

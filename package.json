@@ -16,7 +16,9 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/database.ts migrate",
     "db:seed": "tsx --env-file-if-exists=.env scripts/database.ts seed",
     "test": "tsx --test tests/*.test.ts",
-    "check": "npm run test && npm run build"
+    "check": "npm run test && npm run build",
+    "test:browser": "playwright test",
+    "check:all": "npm run check && npm run test:browser"
   },
   "dependencies": {
     "express": "5.2.1",
@@ -28,6 +30,7 @@
     "zod": "4.6.5"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "4.3.3",
     "@types/express": "5.0.6",
     "@types/node": "24.13.5",

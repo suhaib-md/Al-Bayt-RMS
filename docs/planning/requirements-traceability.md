@@ -355,3 +355,11 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 ## P02 design evidence - 17 September 2026
 
 [Deployment](../architecture/deployment-decisions.md) supports ENV/SEC/DEP; [lifecycles](../architecture/lifecycles.md) supports TBL/ORD/KIT/BIL/PAY/DAY/PRN/SYN/BKP; [records and transactions](../architecture/data-transactions.md) supports DAT/ORD/BIL/PAY; [API contracts](../architecture/api-contracts.md) supports ACC/SEC/NFR and operational families; [screens/print](../design/rms-screen-spec.md) supports NFR/PRN and staff workflows. [Test design](../testing/design-test-plan.md) supplies F01-F14 and T01-T14, linked to AT-01 through AT-22. These supplement each primary owner's future evidence; no matrix row is promoted to implemented, verified or accepted by documentation alone.
+
+## P03.1 setup evidence - 17 September 2026
+
+[Setup verification](../testing/p03-1-setup-verification.md) supplies fresh partial foundation evidence for ENV-01 through ENV-06 and DEP-01 through DEP-04: locked install, test/build, local development/compiled startup and isolated shutdown/reopen checks. Full requirement acceptance stays pending; this does not certify production deployment, concurrency load or hardware.
+
+## P03 foundation evidence - 18 September 2026
+
+[P03 completion report](../testing/p03-completion.md) supplies implemented/verified foundation evidence for ENV-01 through ENV-06, DAT-01 through DAT-04/DAT-06/DAT-07, ORD-09/10 helper contracts, SEC foundation safeguards, DEP-01 through DEP-04 build/configuration portions and NFR shell usability. Primary feature owners retain full requirement acceptance responsibility. Authentication, actual financial/domain transitions, restore, production packaging and hardware evidence remain pending. The report maps each P03 subphase to exact changes, tests, design sources and limitations; no entire cross-cutting SRS row is marked accepted from helper tests.

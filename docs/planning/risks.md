@@ -45,5 +45,14 @@ Close a row only after evidence resolves it or an authorised, permissible except
 
 ## P02 design risks - 17 September 2026
 
-- DS-01 / open: handoff page-title weight 400 and panel heading 16px conflict with reusable CSS 500/18px. Owner: developer/user design direction. Gate: affected P03.6 visual implementation. Mitigation: preserve sources and obtain a recorded resolution; [screen specification](../design/rms-screen-spec.md). No visual acceptance claimed.
-- P02 runtime feasibility / unverified: the proposed database executor, bounded lock retries and live-backup API need verification on the pinned runtime and actual Windows hardware. Owner: developer; gates P03/P09/P19. Retain adapter boundaries and measure rather than certify performance from design.
+- DS-01 / resolved: user explicitly selected handoff 400/16px. Reusable RMS CSS and rendered shell checks now agree; see [P03 evidence](../testing/p03-completion.md).
+- P02 runtime feasibility / partially verified: executor ownership, bounded queue/retry and Node 24.18.0 compatibility passed in P03. Live backup API/actual hardware and workload remain P09/P19 gates.
+
+- P03 Windows shutdown / tracked: npm/concurrently/tsx Ctrl+C may leave a fail-closed owner lock. Developer verifies owner termination and follows the [stale-lock procedure](../development-foundation.md); P20 must verify the final service supervisor and recovery lifecycle.
+
+## P03 close-out review - 30 September 2026
+
+- R11 / mitigated for the implemented shell: the current shell uses the approved RMS tokens, typography, responsive navigation and state patterns with recorded browser evidence. The risk remains applicable to every future feature screen.
+- R12 / mitigated at P03.2: explicit training identity, separate database validation, seed guards and production exclusion tests passed. Later training/cutover phases must retain these controls.
+- R13 / foundation partially mitigated: durable command replay, version conflicts and audit helpers passed, but operational order and financial integrations remain P07–P14/P19 work.
+- R19 / foundation partially mitigated: migration checksums, future-schema rejection, version-1 preservation and Node 24.18.0 compatibility passed. Packaged-runtime upgrade/restore compatibility remains P20 work.

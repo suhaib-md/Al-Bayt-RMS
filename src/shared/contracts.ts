@@ -3,7 +3,7 @@ export type HealthState = 'healthy' | 'unavailable' | 'unknown' | 'not-configure
 export interface HealthCheck { state: HealthState; detail: string }
 export interface SystemHealth {
   version: string;
-  environment: 'development' | 'test' | 'production';
+  environment: 'development' | 'test' | 'training' | 'production';
   timestamp: string;
   schemaVersion: number;
   readyForTrading: false;

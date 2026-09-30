@@ -9,36 +9,40 @@ export const schemaVersion = migrations.at(-1)!.version;
 const checksum = (sql: string) => createHash('sha256').update(sql).digest('hex');
 
 export function transaction<T>(db: DatabaseSync, work: () => T): T {
+  if (work.constructor.name === 'AsyncFunction') throw new Error('Transaction callbacks must be synchronous.');
   db.exec('BEGIN IMMEDIATE');
-  try { const result = work(); db.exec('COMMIT'); return result; }
+  try { const result = work(); if (result && typeof (result as { then?: unknown }).then === 'function') throw new Error('Transaction callbacks must be synchronous.'); db.exec('COMMIT'); return result; }
   catch (error) { db.exec('ROLLBACK'); throw error; }
 }
 
 export function openDatabase(path: string) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
-  db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 5000;');
+  db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 250;');
   return db;
 }
 
-export function migrate(db: DatabaseSync, environment: Config['environment']) {
+export function migrate(db: DatabaseSync, environment: Config['environment'], plan: readonly { version: number; name: string; sql: string }[] = migrations) {
   transaction(db, () => {
     db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
       version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL,
       applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
     ) STRICT;`);
     const applied = db.prepare('SELECT version, checksum FROM schema_migrations ORDER BY version').all();
-    for (const row of applied) {
-      const known = migrations.find(m => m.version === row.version);
+    const existing = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='installation'").get();
+    if (existing) assertEnvironment(db, environment);
+    for (const [index, row] of applied.entries()) {
+      if (row.version !== index + 1) throw new Error('Unknown or modified migration sequence.');
+      const known = plan.find(m => m.version === row.version);
       if (!known || checksum(known.sql) !== row.checksum) throw new Error('Unknown or modified migration. Use a compatible application release.');
     }
-    for (const migration of migrations) {
+    for (const migration of plan) {
       if (applied.some(row => row.version === migration.version)) continue;
       db.exec(migration.sql);
       db.prepare('INSERT INTO schema_migrations (version, name, checksum) VALUES (?, ?, ?)')
         .run(migration.version, migration.name, checksum(migration.sql));
     }
-    db.prepare('INSERT OR IGNORE INTO installation (id, environment) VALUES (1, ?)').run(environment);
+    db.prepare("INSERT OR IGNORE INTO installation (id, environment, created_at) VALUES (1, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))").run(environment);
     assertEnvironment(db, environment);
   });
 }

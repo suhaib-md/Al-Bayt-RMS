@@ -1,13 +1,13 @@
 # Project progress
 
-Updated: 17 September 2026. **P02 development design is complete and ready for review under the pre-opening exception; next is P03.1.** Formal client M0 acceptance remains pending. Planning completion does not mean application fixes have been implemented.
+Updated: 30 September 2026. **P03 engineering foundation is complete and accepted for development progression; next is P04.1.** This is a project-phase review only. Formal client acceptance and M1 remain pending.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
 | P00.1 Inventory | Reviewed for project continuation | [Inventory](current-state.md); user subsequently answered retain/correct questions; no client acceptance implied |
 | P00.2 Baseline assessment | Complete under confirmed user direction | [Assessment](baseline-review.md), [decisions](decisions.md); stack retained, corrections assigned, no application fixes yet |
 | P00.3 Tracking records | Complete; ready for review | [Decisions](decisions.md), [risks](risks.md), this progress record and [208 individual SRS mappings](requirements-traceability.md) |
-| P00.4 Repository discipline | Complete; ready for review | [Repository conventions](repository-workflow.md); main/root/exclusions verified; no commits, staged files or remote; Git is not yet a source backup |
+| P00.4 Repository discipline | Complete | [Repository conventions](repository-workflow.md); `main`, exclusions and `origin` verified; the reviewed P03 close-out is the next local checkpoint and is not a database backup |
 | P01.1 Workflow discovery | Development model complete; ready for review | [Pre-opening workflows](preopening-workflows.md); [45 deferred questions](client-questionnaire.md); no observed operations or client acceptance claimed |
 | P01.2 Scope baseline | Complete; ready for review | [Included scope and exclusions](scope-baseline.md); all SCP/OPT entries checked; no client signature or implementation claim |
 | P01.3 Feasibility | Planning complete | [Hardware/network plan](hardware-feasibility.md); actual inspection/testing deferred |
@@ -18,9 +18,15 @@ Updated: 17 September 2026. **P02 development design is complete and ready for r
 | P02.2 Lifecycles | Ready for review | [Transitions and invariants](../architecture/lifecycles.md) |
 | P02.3 Data | Ready for review | [Records and transactions](../architecture/data-transactions.md) |
 | P02.4 Interfaces | Ready for review | [API/realtime contracts](../architecture/api-contracts.md) |
-| P02.5 Screens/print | Ready for review; DS-01 unresolved | [Wireframes/specification](../design/rms-screen-spec.md); no rendered implementation acceptance |
+| P02.5 Screens/print | Ready for review; DS-01 resolved in P03 | [Wireframes/specification](../design/rms-screen-spec.md); no rendered implementation acceptance |
 | P02.6 Verification design | Ready for review | [Fixtures/scenarios](../testing/design-test-plan.md); feature tests not yet run |
-| P03 onward | Not started under this plan | Next P03.1; existing scaffold requires verification |
+| P03.1 Setup reproduction | Complete; user reviewed | [Fresh install/build/startup evidence](../testing/p03-1-setup-verification.md); no code fix needed |
+| P03.2 Configuration | Complete; user reviewed | Four environments, training identity/seed isolation, safe configuration errors |
+| P03.3 Database boundaries | Complete; user reviewed | Migration 2, worker ownership, bounded locks, rollback/maintenance verification |
+| P03.4 API/audit primitives | Complete; user reviewed | Durable replay, optimistic version helper, safe HTTP errors, immutable audit and rotating logs |
+| P03.5 Quality | Complete; user reviewed | 16 backend tests, typecheck/build, 8 browser checks, licence/manifest inventory |
+| P03.6 Shell | Complete; user reviewed | Design tokens/fonts, resolved DS-01, responsive/accessibility/state evidence |
+| P04 onward | Not started | Next P04.1 owner setup; no trading or client acceptance |
 
 ## Working process
 
@@ -52,7 +58,7 @@ Apply agreed fixes one subphase at a time. Ask only for new decisions that mater
 
 ## Status of subsequent phases
 
-P03 through P23 remain pending execution under this staged plan. P03 has existing scaffold requiring review, not accepted implementation. O01–O09 remain excluded/not selected. M0 scope/commercial approval and M1–M6 client gates remain unaccepted; the pre-opening exception permits development without these unavailable client answers.
+P03 is implemented, verified and accepted for development progression. P04 through P23 remain pending; O01-O09 remain excluded. Client milestone acceptance is separate.
 
 ## P01.1 revised completion record — 17 September 2026
 
@@ -101,3 +107,60 @@ P03 through P23 remain pending execution under this staged plan. P03 has existin
 - Next eligible subphase: P03.1 reproduce and verify setup, after user review/continuation. Stop at P02 boundary.
 
 P02 validation result: Node documentation checks passed across 23 Markdown files and 177 local links; all 208 source IDs match 208 unique traceability rows; all 45 deferred question IDs retained. Integer arithmetic sanity checks for the F01-F14 examples passed. This checks documented expectations, not an implemented financial engine. Environment: developer Windows workspace, 17 September 2026. No application tests, browser rendering or hardware tests were run.
+
+## P03.1 completion record - 17 September 2026
+
+- Scope: user requested the next phase; started its first subphase under the one-subphase working agreement.
+- Status: complete; user phase review recorded 30 September 2026. P03.1 evidence remains bounded to setup reproduction.
+- Prerequisites: P02 design deliverables and retained-stack/pre-opening directions.
+- Requirements: ENV-01 through ENV-06, DEP-01 through DEP-04; only setup-related evidence provided.
+- Changes: [verification report](../testing/p03-1-setup-verification.md), progress/traceability and entry-point pointers. No application source/dependency/schema changes required.
+- Verification: clean offline install; six tests; type checks; client/server builds and manifest; development/compiled HTTP and sockets; restart with isolated DB; shutdown port checks; post-stop integrity check all passed. Initial sandbox subprocess restriction resolved through approved execution outside sandbox.
+- Design: design-system README evidence labels and AGENTS section 1.4; no user-facing design change or API label/state changes. No visual acceptance; existing drift and DS-01 remain assigned to P03.6.
+- Environment/data: Node 24.18.0/npm 10.9.0 on developer Windows; test DB path contains spaces. Existing development data untouched; ignored dist and isolated test DB generated.
+- Limits: Windows Ctrl+C wrapper exit 1 is documented, not described as a verified service graceful shutdown. Production packaging/hardware and later foundation corrections remain pending.
+- Next: P03.2 configuration and environment isolation. No further subphase started.
+
+## P03.2-P03.6 completion records - 18 September 2026
+
+Shared authorisation: user requested "complete P03" and then continuation. P02 development designs and the pre-opening exception supply prerequisites. Full evidence: [P03 report](../testing/p03-completion.md). Review outcome: on 30 September 2026 the user explicitly requested that P03 be completed, verified and committed; P03 is accepted for development progression. DS-01 typography was previously approved in chat. Next eligible subphase: P04.1, not started.
+
+### P03.2 - Configuration and environments
+
+- Status: complete; user reviewed. SRS: ENV-01/03/05, DAT-07, SEC-04, DEP-01/03.
+- Changes: config.ts, shared health environment type, migration 2 installation CHECK, fixture permissions and .env.example.
+- Verification: invalid-input sanitisation, all four environment identities, mismatch rejection, training fixtures and production fixture/path guards passed.
+- Design: README/handoff setup state guidance; environment labels affect shell, validated in P03.6. No independent visual change in this backend slice.
+- Schema: version 2; copied version-1 identity without changing its timestamp or domain records. Production settings remain unconfigured.
+
+### P03.3 - Database and recovery boundaries
+
+- Status: complete; user reviewed. SRS: DAT-01/02/03/06, ENV-04/06, DEP-02/03.
+- Changes: migration 2, database helpers, dedicated executor/worker, ownership lock and maintenance CLI.
+- Verification: version-1 preservation, repeat migration, checksum/future-schema rejection, failed migration rollback, real SQLite WAL/FK/FULL/250ms lock contention, worker close/reopen and production maintenance tests passed.
+- Design: no independent user-facing change; busy/unavailable contract uses English retryable errors.
+- Limits: Windows npm/watch Ctrl+C may leave a stale ownership file; guarded offline recovery documented. Automatic backup/restoration and service lifecycle remain P09/P18/P20.
+
+### P03.4 - Request, command and audit primitives
+
+- Status: complete; user reviewed. SRS: ORD-09/10, DAT-01/02/06, SEC-01/04/07 foundations only.
+- Changes: errors, request IDs/body bounds, diagnostic allowlist/rotation, command fingerprint/replay, version and append-only audit helpers.
+- Verification: controlled internal test operation rejects invalid/stale/changed retries, replays after reopen, rolls back failures, preserves audit immutability and reruns authorization before replay. HTTP malformed/oversized input and safe error response assertions passed.
+- Design: no visual surface; future error/status contracts remain separate from operational business UI. No anonymous mutation endpoint was introduced.
+- Limits: actual identity/capabilities/approval enforcement belongs to P04; these primitives do not claim staff authentication.
+
+### P03.5 - Repeatable quality
+
+- Status: complete; user reviewed. SRS: ENV-05, DEP-01/02/04, SEC-04.
+- Changes: pinned Playwright dependency/config/tests, check:all, release schema/version/lockfile digest, dependency/font licence metadata/notices, isolated browser startup and ignored artifacts.
+- Verification: npm run check:all passed 16 backend + 8 browser tests, both TypeScript checks and client/server build; no missing licence metadata in final inventory. CI remains absent because hosting is not selected.
+- Design: no user-facing change in build/test tools; bundled font notices retained. Exact client release and hardware tests remain later gates.
+
+### P03.6 - Shell and health
+
+- Status: complete; user reviewed. SRS: NFR-01/02, ENV-06, SEC-04; health is a coarse unauthenticated setup contract only.
+- Changes: .ab-rms shell, shared tokens/local fonts, 208px/64px/24px desktop layout, compact navigation, English setup notes, disabled future modules, TEST/TRAINING label, loading/stale/disconnected/reconnected feedback and reduced-motion/focus behavior.
+- Design sources: package README; handoff sections 1-5/7; visual-spec identity/typography/spacing/motion; components/state rules; audit-and-differences; brand/RMS/Tailwind/JSON tokens; visual reference and overview QA reference; asset provenance.
+- Approved change: user selected handoff 400/16px typography; RMS reusable CSS aligned, DS-01 resolved. No extracted website snapshot edited.
+- Verification: screenshots and browser assertions at 1366, 1024, 768 and 390px; focus/navigation/Escape/return, 44px targets, selected text contrast, reduced motion, loading/empty/disabled/unavailable/disconnected/reconnected states and 200%-equivalent CSS reflow. [Evidence](../testing/p03-completion.md).
+- Limits: no POS/KDS/financial state is implemented yet; no whole-product accessibility or client-hardware acceptance inferred.
