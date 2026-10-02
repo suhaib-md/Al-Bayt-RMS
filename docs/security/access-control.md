@@ -1,0 +1,57 @@
+# Access-control boundary
+
+Status: Phase 4 owner-independent development implementation ready for user review, 2 October 2026. This document describes the generic, local development boundary. It is not a production activation record, an approved permission matrix or client acceptance.
+
+## What is implemented
+
+- Additive migrations 3 and 4 add unique staff login IDs, credential type/version, durable account-failure state, revocable sessions, append-only authentication attempts, short-lived approval grants and grant immutability except the first consumption. They do not replace an applied migration or reset existing records.
+- The first owner is created through a one-time, loopback-only setup request. The server checks for an existing owner inside the database transaction, accepts a newly chosen strong password and rejects repeated setup. There is no default owner credential.
+- Passwords and PINs are stored as salted scrypt hashes (`N=32768`, `r=8`, `p=3`) and compared without storing or returning the entered credential. Session and approval tokens are random. The per-session CSRF value is derived from the random session token; only token hashes are persisted.
+- The owner can create named operator or kitchen accounts, enable or disable them, reset staff credentials, clear a staff lockout and revoke staff sessions. Disabling or resetting an account revokes its sessions while the staff row remains available for historical attribution. Owner reset/disable is intentionally excluded from these ordinary staff routes.
+- A successful sign-in creates an `HttpOnly`, `SameSite=Strict` cookie. It is marked `Secure` when served over HTTPS. State-changing requests require an allowed local origin and the session-bound CSRF token. Default policy values are an eight-hour absolute session, a ten-minute idle lock, and a 15-minute account lock after five failures; the time values are validated configuration, not final client policy.
+- Sign-out revokes the current session. Idle timeout locks rather than revokes the session and blocks protected work until the same identified user reauthenticates. Credential version changes, account disablement, absolute expiry and owner revocation invalidate prior access.
+- `/staff` Socket.IO connections require a valid, unlocked staff session and are revalidated every five seconds so revoked, expired, locked or disabled sessions disconnect. The client opens a fresh protected transport after authentication so a pre-login public connection cannot retain a cookie-less handshake. Socket checks do not extend browser idle activity or replace the session-bound CSRF value. The public socket carries only coarse system health and is not a business-data channel.
+- Capabilities are checked in the database worker for every implemented staff-management and approval operation. Current development roles are deliberately narrow: operators receive order/billing capability markers, kitchen users receive kitchen capability markers, and only an owner receives staff/session/approval/settings/report capability markers. Later business APIs must still enforce the relevant capability and minimise their response fields.
+- Fresh approval requires an active owner's credential and creates a two-minute, one-use grant bound to requester, action, entity ID, entity version, optional amount in paise and reason. A changed binding, expiry or replay is rejected. Audit records identify requester/approver and the typed bound action/version/amount/approval ID but never contain the entered password or PIN.
+- Failed login, session-unlock and approval reauthentication all contribute to the identified account's durable lockout. The HTTP boundary applies the source limit to those same three credential checks. Responses use generic authentication errors and record a source hash rather than the raw credential.
+
+The runnable development fixtures are synthetic. Unit/integration tests use `TEST` identities in isolated in-memory or temporary databases. Browser checks generate a random TEST owner password at runtime and write it only to the ignored `data/browser-checks/credentials.json` file with restricted local permissions. No real owner or staff account is present in source control.
+
+## Owner-dependent work is suspended
+
+The owner is currently unavailable. The following items remain explicitly unconfigured and must not be inferred from the development defaults:
+
+- the real owner identity, login ID, password and recovery contact;
+- the final DEC-05 permission, discount, cancellation, refund, availability and approval limits;
+- final idle/KDS policy and responsibility for staff/session revocation;
+- a verified owner-recovery identity and approved evidence/check process;
+- production owner bootstrap, real staff creation, LAN enablement and production activation.
+
+There is no anonymous owner-reset endpoint, master password or developer backdoor. An ordinary owner session cannot reset an owner through the staff-reset route. If the owner credential is lost before the recovery process is approved, privileged access remains unavailable rather than falling back to a hidden credential or direct database edit.
+
+Before production activation, the owner and developer must complete this controlled recovery setup:
+
+1. record who is authorised to request and approve owner recovery, the verification evidence/channel and who may operate the maintenance procedure;
+2. implement or enable a maintenance-only reset operation that requires the local service to be stopped, revokes all owner sessions, rotates the credential version and writes a durable recovery audit event without recording the new credential;
+3. rehearse the procedure against an isolated backup, confirm that no anonymous/network request can invoke it and retain the non-secret evidence;
+4. create the real owner only on the client installation, then create named staff accounts and validate the approved permission/session matrix.
+
+Until those steps are approved and demonstrated, owner recovery and production activation are **suspended**, not accepted.
+
+## Current transport boundary and release limits
+
+The service still binds to `127.0.0.1`. Localhost HTTP is a development exception; the cookie becomes `Secure` only under HTTPS. Authentication does not authorise LAN exposure. P20/P21 must still establish trusted HTTPS, firewall/private-network scope, guest isolation, restricted OS permissions and actual-device verification before any staff LAN access.
+
+The approval-grant primitive is ready for later restricted business operations, but Phase 4 contains no discount/refund/cancellation business endpoint that consumes it. The final action-to-role/limit mapping remains DEC-05 work and must be applied server-side when those endpoints are implemented.
+
+## Development verification
+
+The final development run passed 24 domain/HTTP tests and 13 Microsoft Edge browser scenarios. It covers one-time owner bootstrap, hashed credentials, CSRF/origin rejection, direct API role denial, lock/unlock, five-failure lockout, staff disable/reset/session revocation, protected-socket origin and live-revocation behavior, preserved attribution, exact approval binding and replay denial, safe audit data, malformed hash rejection, responsive access screens, keyboard/touch behavior and honest disconnected/loading states. Full AT-02 and AT-21 still require later P19 security and client/UAT evidence; this development evidence does not close those acceptance tests.
+
+The complete command results, design checks, limitations and retained screenshots are in the [P04 development evidence](../testing/p04-development-evidence.md).
+
+Relevant implementation and tests:
+
+- `src/server/auth.ts`, `src/server/app.ts`, `src/server/index.ts`
+- `src/server/db/migrations.ts`, `src/server/db/executor.ts`, `src/server/db/worker.ts`
+- `tests/auth.test.ts`, `tests/auth-api.test.ts`, `tests/browser/shell.spec.ts`

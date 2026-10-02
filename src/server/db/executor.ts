@@ -2,9 +2,33 @@ import { Worker } from 'node:worker_threads';
 import { existsSync } from 'node:fs';
 import type { Config } from '../config.js';
 import type { SystemHealth } from '../../shared/contracts.js';
+import type { AuthResult, SessionView, SetupStatus, StaffSummary } from '../../shared/auth-contracts.js';
 import { AppError } from '../errors.js';
+import type { AuthContext } from '../auth.js';
 
-export function createExecutor(config: Config) {
+type Request = { type: string; [key: string]: unknown };
+interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number }
+
+export interface DatabaseExecutor {
+  health(): Promise<SystemHealth>;
+  setupStatus(): Promise<SetupStatus>;
+  bootstrapOwner(input: unknown, context: AuthContext): Promise<AuthResult>;
+  login(input: unknown, context: AuthContext): Promise<AuthResult>;
+  session(sessionToken: string, context: AuthContext, allowLocked?: boolean, rotateCsrf?: boolean, touch?: boolean): Promise<SessionView>;
+  logout(sessionToken: string, csrfToken: string, context: AuthContext): Promise<void>;
+  lock(sessionToken: string, csrfToken: string, context: AuthContext): Promise<void>;
+  unlock(sessionToken: string, csrfToken: string, credential: unknown, context: AuthContext): Promise<SessionView>;
+  listStaff(sessionToken: string, context: AuthContext): Promise<StaffSummary[]>;
+  createStaff(sessionToken: string, csrfToken: string, input: unknown, context: AuthContext): Promise<StaffSummary>;
+  setStaffActive(sessionToken: string, csrfToken: string, staffId: string, active: boolean, reason: unknown, context: AuthContext): Promise<void>;
+  resetStaffCredential(sessionToken: string, csrfToken: string, staffId: string, credential: unknown, context: AuthContext): Promise<void>;
+  unlockStaff(sessionToken: string, csrfToken: string, staffId: string, reason: unknown, context: AuthContext): Promise<void>;
+  revokeStaffSessions(sessionToken: string, csrfToken: string, staffId: string, reason: unknown, context: AuthContext): Promise<void>;
+  grantApproval(sessionToken: string, csrfToken: string, approverLoginId: unknown, approverCredential: unknown, binding: unknown, context: AuthContext): Promise<unknown>;
+  close(): Promise<void>;
+}
+
+export function createExecutor(config: Config): DatabaseExecutor {
   const compiled = new URL('./worker.js', import.meta.url);
   const source = new URL('./worker.ts', import.meta.url);
   const worker = existsSync(compiled) ? new Worker(compiled, { workerData: config }) : new Worker(`import('tsx/esm/api').then(async ({ register }) => { register(); await import(${JSON.stringify(source.href)}); });`, { eval: true, workerData: config });
@@ -19,19 +43,33 @@ export function createExecutor(config: Config) {
   }
   worker.on('error', fail);
   worker.on('exit', fail);
-  worker.on('message', ({ id, result, error }) => {
+  worker.on('message', ({ id, result, error }: { id: number; result?: unknown; error?: SerializedError }) => {
     const p = pending.get(id); pending.delete(id);
-    if (error) p?.reject(new AppError('DATABASE_UNAVAILABLE', 503, 'The local database is unavailable.', true));
+    if (error) p?.reject(new AppError(error.code, error.status, error.message, Boolean(error.retryable), error.retryAfterSeconds));
     else p?.resolve(result);
   });
-  function request(type: 'health' | 'close') {
-    if (stopped || (closing && type !== 'close')) return Promise.reject(new AppError('DATABASE_UNAVAILABLE', 503, 'The local database is unavailable.', true));
-    if (pending.size >= 64 && type !== 'close') return Promise.reject(new AppError('DATABASE_BUSY', 503, 'The service is busy. Retry shortly.', true));
+  function request<T>(message: Request): Promise<T> {
+    if (stopped || (closing && message.type !== 'close')) return Promise.reject(new AppError('DATABASE_UNAVAILABLE', 503, 'The local database is unavailable.', true));
+    if (pending.size >= 64 && message.type !== 'close') return Promise.reject(new AppError('DATABASE_BUSY', 503, 'The service is busy. Retry shortly.', true));
     const id = ++sequence;
-    return new Promise<unknown>((resolve, reject) => { pending.set(id, { resolve, reject }); worker.postMessage({ id, type }); });
+    return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
-    health: () => request('health') as Promise<SystemHealth>,
-    close: async () => { if (closing || stopped) return; closing = true; await request('close'); },
+    health: () => request<SystemHealth>({ type: 'health' }),
+    setupStatus: () => request<SetupStatus>({ type: 'setupStatus' }),
+    bootstrapOwner: (input, context) => request({ type: 'bootstrapOwner', input, context }),
+    login: (input, context) => request({ type: 'login', input, context }),
+    session: (sessionToken, context, allowLocked = true, rotateCsrf = true, touch = true) => request({ type: 'session', sessionToken, context, allowLocked, rotateCsrf, touch }),
+    logout: (sessionToken, csrfToken, context) => request({ type: 'logout', sessionToken, csrfToken, context }),
+    lock: (sessionToken, csrfToken, context) => request({ type: 'lock', sessionToken, csrfToken, context }),
+    unlock: (sessionToken, csrfToken, credential, context) => request({ type: 'unlock', sessionToken, csrfToken, credential, context }),
+    listStaff: (sessionToken, context) => request({ type: 'listStaff', sessionToken, context }),
+    createStaff: (sessionToken, csrfToken, input, context) => request({ type: 'createStaff', sessionToken, csrfToken, input, context }),
+    setStaffActive: (sessionToken, csrfToken, staffId, active, reason, context) => request({ type: 'setStaffActive', sessionToken, csrfToken, staffId, active, reason, context }),
+    resetStaffCredential: (sessionToken, csrfToken, staffId, credential, context) => request({ type: 'resetStaffCredential', sessionToken, csrfToken, staffId, credential, context }),
+    unlockStaff: (sessionToken, csrfToken, staffId, reason, context) => request({ type: 'unlockStaff', sessionToken, csrfToken, staffId, reason, context }),
+    revokeStaffSessions: (sessionToken, csrfToken, staffId, reason, context) => request({ type: 'revokeStaffSessions', sessionToken, csrfToken, staffId, reason, context }),
+    grantApproval: (sessionToken, csrfToken, approverLoginId, approverCredential, binding, context) => request({ type: 'grantApproval', sessionToken, csrfToken, approverLoginId, approverCredential, binding, context }),
+    close: async () => { if (closing || stopped) return; closing = true; await request({ type: 'close' }); },
   };
 }

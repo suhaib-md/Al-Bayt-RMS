@@ -17,4 +17,6 @@ Review limits: real hardware/network, accountant profiles and client policies re
 
 Historical P02 next step: reproduce the setup in P03.1, then implement reviewed foundations in bounded subphases. That work is now complete as recorded below; the same bounded-slice rule remains in force.
 
-P03 implementation update (18 September 2026): schema 2 and the worker/command/shell foundations are now implemented; [P03 evidence](../testing/p03-completion.md) distinguishes completed foundations from the future architecture above. DS-01 has been resolved by the user and applied. Next is P04.1.
+P03 implementation update (18 September 2026): schema 2 and the worker/command/shell foundations are implemented; [P03 evidence](../testing/p03-completion.md) distinguishes completed foundations from the future architecture above. DS-01 was resolved by the user and applied.
+
+P04 development update (2 October 2026): schema 4 and the generic staff identity/session/authorisation boundary, access UI and failure states are implemented with synthetic accounts and ready for review; see the [P04 evidence](../testing/p04-development-evidence.md), [access-control boundary](../security/access-control.md) and [current progress](../planning/progress.md). Owner recovery identity, final DEC-05 policy, production bootstrap, LAN activation and client acceptance remain open.

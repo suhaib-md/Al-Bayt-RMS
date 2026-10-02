@@ -37,6 +37,8 @@ Each question starts **Deferred / unanswered** unless its wording records an exi
 
 ## C. Menu, permissions and operating policy
 
+**1 October 2026 status:** the owner is unavailable, so Q25-Q27 and Q35 remain intentionally unanswered. Phase 4 uses synthetic identities and conservative configurable development policies only. Real account creation, the final permission/approval matrix, owner recovery identity and production activation are suspended until these answers can be validated.
+
 | ID | Client question | Related decision |
 | --- | --- | --- |
 | Q22 | What is the final English catalogue, portions, prices, required/optional modifiers, notes and availability policy? | DEC-10/13 |

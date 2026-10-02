@@ -1,0 +1,367 @@
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import type { SessionView, StaffRole, StaffSummary } from '../shared/auth-contracts';
+import type { SystemHealth } from '../shared/contracts';
+import { api, ApiError } from './api';
+import { ConnectionSummary } from './auth-screens';
+import type { SystemHealthState } from './use-system-health';
+
+export type WorkspacePage = 'overview' | 'staff' | 'settings';
+
+const healthLabels = { healthy: 'Healthy', unavailable: 'Unavailable', unknown: 'Unknown', 'not-configured': 'Not configured' };
+const setupNotes = [
+  ['Equipment', 'Windows 11 is selected for development. The laptop, printers and private network still need owner and supplier verification.'],
+  ['Tables', 'The table plan will use adjustable labels and capacities; final restaurant values remain unconfigured.'],
+  ['Payments', 'Cash and manually verified UPI are selected for the baseline. Operational details remain a handover item.'],
+  ['Tax and billing', 'Registration, tax profiles, invoice series and wording await owner and accountant review.'],
+  ['Operating policies', 'Staff approval limits, day closing and table clearance remain configurable and unapproved.'],
+  ['Backup and recovery', 'Destination, retention, owner recovery identity and drill responsibilities await confirmation.'],
+  ['Menu and privacy', 'Catalogue, customer-data needs and retention await client review.'],
+  ['Scope and support', 'Baseline scope is selected. Optional modules are excluded; commercial terms remain separate.'],
+];
+const plannedSections = ['POS', 'Tables', 'Kitchen', 'Bills', 'Reports', 'Menu'];
+
+function displayError(error: unknown) {
+  return error instanceof ApiError ? error.message : 'The local service could not complete this action.';
+}
+
+function roleLabel(role: StaffRole) {
+  if (role === 'owner') return 'Owner';
+  if (role === 'kitchen') return 'Kitchen';
+  return 'Operator';
+}
+
+interface WorkspaceProps {
+  session: SessionView;
+  system: SystemHealthState;
+  page: WorkspacePage;
+  setPage: (page: WorkspacePage) => void;
+  onLocked: () => void;
+  onSignedOut: () => void;
+  onSessionChanged: () => void;
+}
+
+export function Workspace({ session, system, page, setPage, onLocked, onSignedOut, onSessionChanged }: WorkspaceProps) {
+  const [menu, setMenu] = useState(false);
+  const [pending, setPending] = useState<'lock' | 'logout' | null>(null);
+  const [actionError, setActionError] = useState('');
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const canManageStaff = session.capabilities.includes('staff.manage');
+
+  useEffect(() => {
+    if (menu) navigation.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+  }, [menu]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    window.requestAnimationFrame(() => heading.current?.focus());
+  }, []);
+  useEffect(() => {
+    if (!canManageStaff && page === 'staff') setPage('overview');
+  }, [canManageStaff, page, setPage]);
+
+  function navigate(next: WorkspacePage) {
+    setPage(next);
+    setMenu(false);
+    window.requestAnimationFrame(() => heading.current?.focus());
+  }
+
+  async function lock() {
+    setPending('lock');
+    setActionError('');
+    try {
+      await api.lock(session.csrfToken);
+      onLocked();
+    } catch (caught) {
+      if (caught instanceof ApiError && [401, 423].includes(caught.status)) onSessionChanged();
+      else if (caught instanceof ApiError && caught.code === 'CSRF_REJECTED') {
+        onSessionChanged();
+        setActionError('The session security check was refreshed. Retry the lock action.');
+      }
+      else setActionError(displayError(caught));
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function signOut() {
+    setPending('logout');
+    setActionError('');
+    try {
+      await api.logout(session.csrfToken);
+      onSignedOut();
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) onSignedOut();
+      else if (caught instanceof ApiError && caught.code === 'CSRF_REJECTED') {
+        onSessionChanged();
+        setActionError('The session security check was refreshed. Retry switching staff.');
+      }
+      else setActionError(displayError(caught));
+    } finally {
+      setPending(null);
+    }
+  }
+
+  const pageTitle = page === 'overview' ? 'Preparing for first service.' : page === 'staff' ? 'Staff access.' : 'Your opening checklist.';
+  const breadcrumb = page === 'overview' ? 'Overview' : page === 'staff' ? 'Staff access' : 'Setup notes';
+  return <div className="ab-rms app-shell" onKeyDown={event => {
+    if (event.key === 'Escape' && menu) {
+      setMenu(false);
+      menuButton.current?.focus();
+    }
+  }}>
+    <a className="skip-link" href="#workspace">Skip to workspace</a>
+    <aside className="sidebar" data-open={menu}>
+      <div className="brand">AL BAYT<small>RESTAURANT MANAGEMENT</small></div>
+      <p className="sidebar-label">WORKSPACE</p>
+      <nav ref={navigation} id="workspace-nav" aria-label="Main navigation">
+        <button type="button" aria-current={page === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}>Overview</button>
+        {plannedSections.map(name => <button type="button" key={name} disabled>{name}<small>Not enabled</small></button>)}
+        {canManageStaff && <button type="button" aria-current={page === 'staff' ? 'page' : undefined} onClick={() => navigate('staff')}>Staff access</button>}
+        <button type="button" aria-current={page === 'settings' ? 'page' : undefined} onClick={() => navigate('settings')}>Setup notes</button>
+      </nav>
+      <p className="sidebar-note">INR · Asia/Kolkata<br />English interface and printing</p>
+    </aside>
+    <main id="workspace" tabIndex={-1}>
+      <header className="topbar">
+        <div className="topbar-leading">
+          <button type="button" ref={menuButton} className="ab-btn menu-toggle" aria-expanded={menu} aria-controls="workspace-nav" onClick={() => setMenu(!menu)}>Menu</button>
+          <span>Al Bayt / {breadcrumb}</span>
+        </div>
+        <ConnectionSummary system={system} />
+        <div className="staff-session" aria-label="Current staff session">
+          <span><strong>{session.staff.displayName}</strong><small>{roleLabel(session.staff.role)} · {session.staff.loginId}</small></span>
+          <button className="ab-btn" type="button" onClick={() => void lock()} disabled={pending !== null}>{pending === 'lock' ? 'Locking…' : 'Lock'}</button>
+          <button className="ab-btn" type="button" onClick={() => void signOut()} disabled={pending !== null}>{pending === 'logout' ? 'Switching…' : 'Switch staff'}</button>
+        </div>
+      </header>
+      {actionError && <div className="workspace-alert ab-banner" role="alert">{actionError}</div>}
+      <div className="content">
+        <div className="page-heading">
+          <div>
+            <p className="eyebrow">RESTAURANT WORKSPACE</p>
+            <h1 ref={heading} tabIndex={-1} className="ab-page-title">{pageTitle}</h1>
+            <p className="subtitle">{page === 'overview' ? 'A clear view of setup and local service availability.' : page === 'staff' ? 'Individual accounts, explicit status and controlled session actions.' : 'Recorded planning choices. Final client configuration is still pending.'}</p>
+          </div>
+          <span className="ab-badge">{system.health?.environment === 'training' ? 'TEST / TRAINING' : system.health?.environment ?? 'Connecting'}</span>
+        </div>
+        <div className="ab-banner notice notice-banner">
+          <strong>Pre-opening setup · not ready for trading</strong>
+          <span>Orders, payments and printing are not enabled. Owner-specific permissions and production activation remain pending.</span>
+        </div>
+        {page === 'overview' && <Overview health={system.health} fresh={system.fresh} failed={system.failed} onSetup={() => navigate('settings')} />}
+        {page === 'staff' && canManageStaff && <StaffAccess session={session} onSessionChanged={onSessionChanged} />}
+        {page === 'settings' && <section className="setup-grid" aria-label="Setup notes">{setupNotes.map(([title, detail]) => <article className="ab-panel" key={title}><h2 className="ab-panel-title">{title}</h2><p>{detail}</p></article>)}</section>}
+        <footer>Al Bayt Restaurant <span>{system.health ? `v${system.health.version}` : 'Version pending'} · Pre-opening only</span></footer>
+      </div>
+    </main>
+  </div>;
+}
+
+function Overview({ health, fresh, failed, onSetup }: { health: SystemHealth | null; fresh: boolean; failed: boolean; onSetup: () => void }) {
+  return <>
+    <section aria-labelledby="health-heading">
+      <div className="section-heading">
+        <h2 className="ab-panel-title" id="health-heading">System health</h2>
+        <span>{health ? `Last checked ${new Date(health.timestamp).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })} IST${fresh ? '' : ' · stale'}` : 'Awaiting first status'}</span>
+      </div>
+      <div className="health-grid">{(['service', 'database', 'storage', 'printer', 'backup', 'sync'] as const).map(key => {
+        const check = health?.checks[key];
+        const state = fresh ? check?.state ?? 'unknown' : 'unknown';
+        return <article className="ab-panel health-card" key={key}>
+          <div className="card-top"><h3>{key === 'sync' ? 'Menu sync' : key}</h3><span className="ab-badge" data-tone={state === 'healthy' ? 'success' : state === 'unavailable' ? 'danger' : 'warning'}>{healthLabels[state]}</span></div>
+          <p>{fresh ? check?.detail ?? 'Waiting for status' : failed || health ? 'Reconnect to verify current status.' : 'Waiting for the first service response.'}</p>
+        </article>;
+      })}</div>
+    </section>
+    <section className="ab-panel opening-note">
+      <h2 className="ab-panel-title">No service activity yet</h2>
+      <p>Staff access is available, while restaurant workflows remain deliberately disabled. No sample sale or transaction has been placed into this environment.</p>
+      <button type="button" className="ab-btn ab-btn--primary" onClick={onSetup}>Review setup notes</button>
+    </section>
+  </>;
+}
+
+type StaffAction = 'status' | 'unlock' | 'reset' | 'revoke';
+
+function StaffAccess({ session, onSessionChanged }: { session: SessionView; onSessionChanged: () => void }) {
+  const [staff, setStaff] = useState<StaffSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [selected, setSelected] = useState<{ staff: StaffSummary; action: StaffAction } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [loginId, setLoginId] = useState('');
+  const [role, setRole] = useState<Exclude<StaffRole, 'owner'>>('operator');
+  const [pin, setPin] = useState('');
+  const [pinConfirmation, setPinConfirmation] = useState('');
+  const [reason, setReason] = useState('');
+  const [actionPin, setActionPin] = useState('');
+  const [actionPinConfirmation, setActionPinConfirmation] = useState('');
+  const noticeRef = useRef<HTMLDivElement>(null);
+
+  async function load() {
+    setLoadError('');
+    try {
+      setStaff(await api.listStaff());
+    } catch (caught) {
+      if (caught instanceof ApiError && [401, 423].includes(caught.status)) onSessionChanged();
+      else if (caught instanceof ApiError && caught.code === 'CSRF_REJECTED') {
+        onSessionChanged();
+        setLoadError('The session security check was refreshed. Retry creating the account.');
+      }
+      else setLoadError(displayError(caught));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    if (!notice) return;
+    const frame = window.requestAnimationFrame(() => noticeRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [notice]);
+
+  function checkPin(value: string, confirmation: string) {
+    if (value !== confirmation) return 'The PINs do not match.';
+    if (!/^\d{6,12}$/.test(value) || /^(\d)\1+$/.test(value)) return 'Use a 6–12 digit PIN that is not one repeated digit.';
+    return '';
+  }
+
+  async function create(event: FormEvent) {
+    event.preventDefault();
+    if (displayName.trim().length < 2) {
+      setLoadError('Enter a display name of at least 2 characters.');
+      return;
+    }
+    if (!/^[a-z0-9][a-z0-9._-]{2,31}$/i.test(loginId.trim())) {
+      setLoadError('Enter a valid staff ID using 3–32 supported characters.');
+      return;
+    }
+    const validation = checkPin(pin, pinConfirmation);
+    if (validation) {
+      setLoadError(validation);
+      return;
+    }
+    setBusy(true);
+    setLoadError('');
+    setNotice('');
+    try {
+      const created = await api.createStaff({ displayName, loginId, role, credentialKind: 'pin', credential: pin }, session.csrfToken);
+      setDisplayName(''); setLoginId(''); setPin(''); setPinConfirmation(''); setCreateOpen(false);
+      setNotice(`${created.displayName} now has an identified ${roleLabel(created.role).toLowerCase()} account.`);
+      await load();
+    } catch (caught) {
+      if (caught instanceof ApiError && [401, 423].includes(caught.status)) onSessionChanged();
+      else if (caught instanceof ApiError && caught.code === 'CSRF_REJECTED') {
+        onSessionChanged();
+        setLoadError('The session security check was refreshed. Retry the account action.');
+      }
+      else setLoadError(displayError(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function openAction(target: StaffSummary, action: StaffAction) {
+    setSelected({ staff: target, action });
+    setReason('');
+    setActionPin('');
+    setActionPinConfirmation('');
+    setLoadError('');
+    setNotice('');
+  }
+
+  async function applyAction(event: FormEvent) {
+    event.preventDefault();
+    if (!selected) return;
+    if (selected.action === 'reset') {
+      const validation = checkPin(actionPin, actionPinConfirmation);
+      if (validation) {
+        setLoadError(validation);
+        return;
+      }
+    } else if (reason.trim().length < 3) {
+      setLoadError('Enter a reason of at least 3 characters for the audit record.');
+      return;
+    }
+    setBusy(true);
+    setLoadError('');
+    setNotice('');
+    const target = selected.staff;
+    try {
+      if (selected.action === 'status') await api.setStaffActive(target.id, !target.active, reason, session.csrfToken);
+      if (selected.action === 'unlock') await api.unlockStaff(target.id, reason, session.csrfToken);
+      if (selected.action === 'reset') await api.resetStaffCredential(target.id, actionPin, session.csrfToken);
+      if (selected.action === 'revoke') await api.revokeStaffSessions(target.id, reason, session.csrfToken);
+      const result = selected.action === 'status' ? `${target.displayName} was ${target.active ? 'disabled' : 'enabled'}.`
+        : selected.action === 'unlock' ? `${target.displayName}'s failed-attempt lock was cleared.`
+          : selected.action === 'reset' ? `${target.displayName}'s PIN was reset and existing sessions were revoked.`
+            : `${target.displayName}'s other active sessions were revoked.`;
+      setSelected(null);
+      setNotice(result);
+      await load();
+    } catch (caught) {
+      if (caught instanceof ApiError && [401, 423].includes(caught.status)) onSessionChanged();
+      else setLoadError(displayError(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const selectedNeedsReason = selected && selected.action !== 'reset';
+  return <section aria-labelledby="staff-heading">
+    <div className="section-heading staff-heading">
+      <div><h2 className="ab-panel-title" id="staff-heading">Individual staff accounts</h2><p className="ab-muted">Accounts are role-limited. Final permission and approval limits remain pending owner review.</p></div>
+      <button className="ab-btn ab-btn--primary" type="button" aria-expanded={createOpen} onClick={() => { setCreateOpen(!createOpen); setSelected(null); setLoadError(''); }}>Add staff account</button>
+    </div>
+    <div className="ab-banner policy-banner"><strong>Current development policy</strong><span>Operators use order and billing access; kitchen staff use kitchen access. These conservative mappings are configurable defaults, not final owner approval.</span></div>
+    <div className="sr-live" aria-live="polite">{notice}</div>
+    {notice && <div ref={noticeRef} className="result-banner" role="status" tabIndex={-1}>{notice}</div>}
+    {loadError && <div className="ab-banner staff-error" role="alert">{loadError}</div>}
+    {createOpen && <form className="ab-panel staff-form" onSubmit={create} noValidate>
+      <div className="section-heading"><div><h3>Create staff account</h3><p className="ab-muted">Use a unique identity. Enter a private PIN with the staff member present before operational use.</p></div><span className="ab-badge" data-tone="warning">PRE-OPENING</span></div>
+      <div className="form-grid">
+        <div className="ab-field"><label className="ab-label" htmlFor="new-name">Display name</label><input className="ab-input" id="new-name" value={displayName} onChange={event => setDisplayName(event.target.value)} minLength={2} maxLength={80} required disabled={busy} /></div>
+        <div className="ab-field"><label className="ab-label" htmlFor="new-login">Staff ID</label><input className="ab-input" id="new-login" value={loginId} onChange={event => setLoginId(event.target.value)} pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}" minLength={3} maxLength={32} autoCapitalize="none" required disabled={busy} /><span className="ab-hint">3–32 letters, numbers, full stops, dashes or underscores.</span></div>
+        <div className="ab-field"><label className="ab-label" htmlFor="new-role">Role</label><select className="ab-input" id="new-role" value={role} onChange={event => setRole(event.target.value as typeof role)} disabled={busy}><option value="operator">Operator</option><option value="kitchen">Kitchen</option></select></div>
+        <div className="ab-field"><label className="ab-label" htmlFor="new-pin">Initial staff PIN</label><input className="ab-input credential-input" id="new-pin" type="password" inputMode="numeric" pattern="[0-9]*" value={pin} onChange={event => setPin(event.target.value)} minLength={6} maxLength={12} autoComplete="new-password" required disabled={busy} /><span className="ab-hint">6–12 digits; not one repeated digit.</span></div>
+        <div className="ab-field"><label className="ab-label" htmlFor="new-pin-confirmation">Confirm initial PIN</label><input className="ab-input credential-input" id="new-pin-confirmation" type="password" inputMode="numeric" pattern="[0-9]*" value={pinConfirmation} onChange={event => setPinConfirmation(event.target.value)} minLength={6} maxLength={12} autoComplete="new-password" required disabled={busy} /></div>
+      </div>
+      <div className="form-actions"><button className="ab-btn ab-btn--primary" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button><button className="ab-btn" type="button" onClick={() => setCreateOpen(false)} disabled={busy}>Cancel</button></div>
+    </form>}
+    {selected && <form className="ab-panel staff-form action-form" onSubmit={applyAction} noValidate>
+      <div><p className="eyebrow">ACCOUNT ACTION</p><h3>{selected.action === 'status' ? `${selected.staff.active ? 'Disable' : 'Enable'} ${selected.staff.displayName}` : selected.action === 'unlock' ? `Unlock ${selected.staff.displayName}` : selected.action === 'reset' ? `Reset PIN for ${selected.staff.displayName}` : `Revoke sessions for ${selected.staff.displayName}`}</h3></div>
+      {selected.action === 'reset' ? <div className="form-grid compact-grid">
+        <div className="ab-field"><label className="ab-label" htmlFor="action-pin">New PIN</label><input className="ab-input credential-input" id="action-pin" type="password" inputMode="numeric" value={actionPin} onChange={event => setActionPin(event.target.value)} minLength={6} maxLength={12} autoComplete="new-password" required disabled={busy} /></div>
+        <div className="ab-field"><label className="ab-label" htmlFor="action-pin-confirmation">Confirm new PIN</label><input className="ab-input credential-input" id="action-pin-confirmation" type="password" inputMode="numeric" value={actionPinConfirmation} onChange={event => setActionPinConfirmation(event.target.value)} minLength={6} maxLength={12} autoComplete="new-password" required disabled={busy} /></div>
+      </div> : <div className="ab-field"><label className="ab-label" htmlFor="action-reason">Reason for audit record</label><textarea className="ab-input reason-input" id="action-reason" value={reason} onChange={event => setReason(event.target.value)} minLength={3} maxLength={500} aria-describedby="action-reason-hint" required disabled={busy} /><span className="ab-hint" id="action-reason-hint">Enter at least 3 characters. This reason is retained in the audit record.</span></div>}
+      <p className="ab-muted action-consequence">{selected.action === 'status' && selected.staff.active ? 'Disabling this account also revokes all of its active sessions.' : selected.action === 'reset' ? 'Resetting the PIN revokes all existing sessions for this account.' : selected.action === 'revoke' ? selected.staff.id === session.staff.id ? 'Your current session remains active; other sessions for this owner are revoked.' : 'All other active sessions for this account will be ended.' : 'This clears the temporary failed-attempt lock and records the reason.'}</p>
+      <div className="form-actions"><button className={`ab-btn ${selected.action === 'status' && selected.staff.active ? 'ab-btn--danger' : 'ab-btn--primary'}`} type="submit" disabled={busy || (Boolean(selectedNeedsReason) && reason.trim().length < 3)}>{busy ? 'Applying…' : 'Confirm action'}</button><button className="ab-btn" type="button" onClick={() => setSelected(null)} disabled={busy}>Cancel</button></div>
+    </form>}
+    {loading ? <div className="ab-panel loading-panel" role="status">Loading staff accounts…</div> : staff.length === 0 ? <div className="ab-panel empty-panel"><h3>No staff accounts found</h3><p>Reconnect and retry. Initial owner setup must exist before staff can be managed.</p><button className="ab-btn" type="button" onClick={() => { setLoading(true); void load(); }}>Retry</button></div> : <div className="staff-list">{staff.map(person => {
+      const locked = Boolean(person.lockedUntil && person.lockedUntil > new Date().toISOString());
+      return <article className="ab-panel staff-card" key={person.id}>
+        <div className="staff-card-main">
+          <div className="staff-avatar" aria-hidden="true">{person.displayName.slice(0, 1).toUpperCase()}</div>
+          <div><h3>{person.displayName}</h3><p>{person.loginId} · {roleLabel(person.role)}</p></div>
+        </div>
+        <div className="staff-statuses">
+          <span className="ab-badge" data-tone={person.active ? 'success' : 'danger'}>{person.active ? 'Active' : 'Disabled'}</span>
+          {locked && <span className="ab-badge" data-tone="warning">Locked until {new Date(person.lockedUntil!).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</span>}
+          <span className="session-count">{person.activeSessions} active {person.activeSessions === 1 ? 'session' : 'sessions'}</span>
+        </div>
+        <div className="staff-actions" aria-label={`Actions for ${person.displayName}`}>
+          {person.role !== 'owner' && <button className="ab-btn" type="button" onClick={() => openAction(person, 'status')}>{person.active ? 'Disable' : 'Enable'}</button>}
+          {person.role !== 'owner' && <button className="ab-btn" type="button" onClick={() => openAction(person, 'reset')}>Reset PIN</button>}
+          {person.role !== 'owner' && locked && <button className="ab-btn" type="button" onClick={() => openAction(person, 'unlock')}>Unlock account</button>}
+          {(person.activeSessions > 0 || person.role === 'owner') && <button className="ab-btn" type="button" onClick={() => openAction(person, 'revoke')}>Revoke sessions</button>}
+          {person.role === 'owner' && <span className="owner-protection">Owner status and recovery are protected by the handover procedure.</span>}
+        </div>
+      </article>;
+    })}</div>}
+  </section>;
+}

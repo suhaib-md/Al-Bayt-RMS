@@ -7,6 +7,7 @@ Recorded 16 September 2026 under the user's request to complete P00. These conve
 - Local Git repository exists at the RMS workspace root, on `main`.
 - At the original P00 review on 16 September 2026, no remote or source commit existed. That statement is historical, not the current repository state.
 - Current update, 30 September 2026: `origin` is configured, `main` is based on the initial 17 September checkpoint, and the reviewed P03 close-out is being recorded as the next local checkpoint. No push or publication is implied.
+- Current update, 2 October 2026: P03 is committed as `ab77ca6`. The user requested a local checkpoint of all completed P04 development work and an assessment of the next client-independent slice. P04 client acceptance and owner-dependent configuration remain pending; no push or publication was requested.
 - Git checkpoints protect reviewed source history only. They are **not** backups of the live SQLite database, generated builds or ignored local operational data.
 
 ## Branches and checkpoints

@@ -61,13 +61,13 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| ACC-01 | P04.2 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
-| ACC-02 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
-| ACC-03 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
-| ACC-04 | P04.5 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
-| ACC-05 | P04.3 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
-| ACC-06 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
-| ACC-07 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Pending verification | Not yet recorded |
+| ACC-01 | P04.2 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | P04 development subset verified; client validation pending | [P04 evidence](../testing/p04-development-evidence.md); [access boundary](../security/access-control.md) |
+| ACC-02 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | P04 development subset verified with synthetic credentials; production identity pending | [P04 evidence](../testing/p04-development-evidence.md); [domain tests](../../tests/auth.test.ts) |
+| ACC-03 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Implemented for current staff/approval APIs; later business endpoints and P19 remain pending | [HTTP boundary test](../../tests/auth-api.test.ts); [access boundary](../security/access-control.md) |
+| ACC-04 | P04.5 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Development lockout and failure UI/browser states verified; client validation pending | [P04 evidence](../testing/p04-development-evidence.md); [domain tests](../../tests/auth.test.ts) |
+| ACC-05 | P04.3 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | P04 development subset verified; final KDS/client policy pending | [Access boundary](../security/access-control.md); [HTTP boundary test](../../tests/auth-api.test.ts) |
+| ACC-06 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Approval primitive verified; final DEC-05 action/limit mapping pending | [Domain tests](../../tests/auth.test.ts); [access boundary](../security/access-control.md) |
+| ACC-07 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Bootstrap/no-backdoor boundary verified; owner recovery identity and rehearsal deferred | [Access boundary](../security/access-control.md); [domain tests](../../tests/auth.test.ts) |
 
 ## MEN
 
@@ -230,13 +230,13 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| SEC-01 | P04.4 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
-| SEC-02 | P19.3 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
-| SEC-03 | P18.1 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-01 | P04.4 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | P04 staff/session boundary verified; full release security pending | [HTTP boundary test](../../tests/auth-api.test.ts); [access boundary](../security/access-control.md) |
+| SEC-02 | P19.3 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | P04 credential/token subset verified; installation controls pending | [Access boundary](../security/access-control.md); [domain tests](../../tests/auth.test.ts) |
+| SEC-03 | P18.1 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | P04 credential/audit logging subset verified; export/retention controls pending | [Access boundary](../security/access-control.md); [domain tests](../../tests/auth.test.ts) |
 | SEC-04 | P03.6 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
 | SEC-05 | P19.3 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
 | SEC-06 | P20.4 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
-| SEC-07 | P19.1 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | Pending verification | Not yet recorded |
+| SEC-07 | P19.1 | P03.5, P18.5, P20.4 | AT-02, AT-20, AT-21, AT-22 | Threat/permission/input/session/log/dependency checks | P04 permission/session tests added; integrated P19 suite pending | [Domain tests](../../tests/auth.test.ts); [HTTP boundary test](../../tests/auth-api.test.ts) |
 
 ## BKP
 
@@ -308,7 +308,7 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | AT-01 | P21.2 | undefined | AT-01 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
-| AT-02 | P04.5 | undefined | AT-02 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-02 | P04.5 | undefined | AT-02 | Execute exact SRS scenario; record expected/actual result and client evidence | Development backend and browser subset passed; later P19/client evidence pending | [P04 evidence](../testing/p04-development-evidence.md); [HTTP boundary test](../../tests/auth-api.test.ts) |
 | AT-03 | P05.5 | undefined | AT-03 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-04 | P07.4 | undefined | AT-04 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-05 | P08.1 | undefined | AT-05 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
@@ -327,7 +327,7 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 | AT-18 | P18.6 | undefined | AT-18 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-19 | P09.3 | undefined | AT-19 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-20 | P19.4 | undefined | AT-20 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
-| AT-21 | P19.3 | undefined | AT-21 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-21 | P19.3 | undefined | AT-21 | Execute exact SRS scenario; record expected/actual result and client evidence | P04 authentication/session API and browser subset passed; full P19/client evidence pending | [P04 evidence](../testing/p04-development-evidence.md); [access boundary](../security/access-control.md) |
 | AT-22 | P22.5 | undefined | AT-22 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 
 ## OPT

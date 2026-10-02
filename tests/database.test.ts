@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { openDatabase, migrate, assertSchema, transaction } from '../src/server/db/database.js';
 import { seedDevelopment } from '../src/server/db/seed.js';
 import { readConfig } from '../src/server/config.js';
+import { migrations } from '../src/server/db/migrations.js';
 
 test('migrations and demo seed are repeatable; records survive reopening', () => {
   const directory = mkdtempSync(join(tmpdir(), 'rms-test-'));
@@ -20,6 +21,23 @@ test('migrations and demo seed are repeatable; records survive reopening', () =>
   const reopened = openDatabase(path);
   try { assert.equal(reopened.prepare('SELECT price_paise FROM menu_variants').get()?.price_paise, 18000); }
   finally { reopened.close(); rmSync(directory, { recursive: true }); }
+});
+
+test('version-3 access records upgrade to immutable approval grants', () => {
+  const db = openDatabase(':memory:');
+  try {
+    migrate(db, 'test', migrations.slice(0, 3));
+    db.prepare('INSERT INTO staff(id,display_name,role,credential_hash) VALUES (?,?,?,?)').run('owner', 'TEST Owner', 'owner', 'TEST-HASH');
+    db.prepare('INSERT INTO staff(id,display_name,role,credential_hash) VALUES (?,?,?,?)').run('requester', 'TEST Requester', 'operator', 'TEST-HASH');
+    db.prepare(`INSERT INTO approval_grants
+      (id,token_hash,requester_id,approver_id,action,entity_id,entity_version,amount_paise,reason,created_at,expires_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run('approval', 'TEST-TOKEN-HASH', 'requester', 'owner', 'orders.cancel', 'order', 1, 500, 'TEST reason', '2026-09-30T10:00:00.000Z', '2026-09-30T10:02:00.000Z');
+    migrate(db, 'test');
+    assert.equal(db.prepare('SELECT reason FROM approval_grants WHERE id=?').get('approval')?.reason, 'TEST reason');
+    db.prepare('UPDATE approval_grants SET consumed_at=? WHERE id=?').run('2026-09-30T10:01:00.000Z', 'approval');
+    assert.throws(() => db.prepare('UPDATE approval_grants SET consumed_at=? WHERE id=?').run('2026-09-30T10:01:01.000Z', 'approval'), /immutable/);
+    assert.throws(() => db.prepare('DELETE FROM approval_grants WHERE id=?').run('approval'), /append-only/);
+  } finally { db.close(); }
 });
 
 test('foreign keys, integer money and append-only audit are enforced', () => {

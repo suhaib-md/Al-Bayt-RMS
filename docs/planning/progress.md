@@ -1,13 +1,13 @@
 # Project progress
 
-Updated: 30 September 2026. **P03 engineering foundation is complete and accepted for development progression; next is P04.1.** This is a project-phase review only. Formal client acceptance and M1 remain pending.
+Updated: 2 October 2026. **The owner-independent P04 staff identity and access-control development slice is implemented, verified and ready for user review.** Owner-dependent production activation, verified owner recovery and the final DEC-05 permission/approval matrix are suspended while the owner is unavailable. Formal client acceptance and M1 remain pending.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
 | P00.1 Inventory | Reviewed for project continuation | [Inventory](current-state.md); user subsequently answered retain/correct questions; no client acceptance implied |
 | P00.2 Baseline assessment | Complete under confirmed user direction | [Assessment](baseline-review.md), [decisions](decisions.md); stack retained, corrections assigned, no application fixes yet |
 | P00.3 Tracking records | Complete; ready for review | [Decisions](decisions.md), [risks](risks.md), this progress record and [208 individual SRS mappings](requirements-traceability.md) |
-| P00.4 Repository discipline | Complete | [Repository conventions](repository-workflow.md); `main`, exclusions and `origin` verified; the reviewed P03 close-out is the next local checkpoint and is not a database backup |
+| P00.4 Repository discipline | Complete | [Repository conventions](repository-workflow.md); `main`, exclusions and `origin` verified; P03 is committed and the user requested the P04 source checkpoint on 2 October; Git is not a database backup |
 | P01.1 Workflow discovery | Development model complete; ready for review | [Pre-opening workflows](preopening-workflows.md); [45 deferred questions](client-questionnaire.md); no observed operations or client acceptance claimed |
 | P01.2 Scope baseline | Complete; ready for review | [Included scope and exclusions](scope-baseline.md); all SCP/OPT entries checked; no client signature or implementation claim |
 | P01.3 Feasibility | Planning complete | [Hardware/network plan](hardware-feasibility.md); actual inspection/testing deferred |
@@ -26,7 +26,12 @@ Updated: 30 September 2026. **P03 engineering foundation is complete and accepte
 | P03.4 API/audit primitives | Complete; user reviewed | Durable replay, optimistic version helper, safe HTTP errors, immutable audit and rotating logs |
 | P03.5 Quality | Complete; user reviewed | 16 backend tests, typecheck/build, 8 browser checks, licence/manifest inventory |
 | P03.6 Shell | Complete; user reviewed | Design tokens/fonts, resolved DS-01, responsive/accessibility/state evidence |
-| P04 onward | Not started | Next P04.1 owner setup; no trading or client acceptance |
+| P04.1 Owner setup | Ready for review as a development implementation; production setup deferred | One-time loopback bootstrap, salted adaptive hash and no anonymous reset/backdoor; real owner identity and verified recovery procedure remain suspended |
+| P04.2 Staff lifecycle | Ready for review as a development implementation | Named synthetic operator/kitchen accounts, disable/reset/unlock/revoke and historical attribution covered; no real staff accounts created |
+| P04.3 Sessions | Ready for review as a development implementation | Protected cookie/session, CSRF/origin, expiry/idle lock/logout/revocation and authenticated staff socket boundary covered; LAN HTTPS remains later work |
+| P04.4 Roles/approvals | Ready for review as generic infrastructure | Server capabilities and exact short-lived one-use approval grants covered; final DEC-05 business action/limit matrix and later endpoint integration remain open |
+| P04.5 Failure handling/UI | Ready for review as a development implementation | Durable five-failure account lockout, per-source HTTP limit and rendered login/lock/staff/recovery states verified with synthetic accounts |
+| P05 onward | Not started | Do not begin P05 until the authorised P04 boundary is reviewed; no trading or client acceptance |
 
 ## Working process
 
@@ -58,7 +63,7 @@ Apply agreed fixes one subphase at a time. Ask only for new decisions that mater
 
 ## Status of subsequent phases
 
-P03 is implemented, verified and accepted for development progression. P04 through P23 remain pending; O01-O09 remain excluded. Client milestone acceptance is separate.
+P03 is implemented, verified and accepted for development progression. The owner-independent P04 development slice is implemented and ready for user review; owner-dependent configuration remains suspended. P05 through P23 remain pending; O01-O09 remain excluded. Client milestone acceptance is separate.
 
 ## P01.1 revised completion record — 17 September 2026
 
@@ -164,3 +169,35 @@ Shared authorisation: user requested "complete P03" and then continuation. P02 d
 - Approved change: user selected handoff 400/16px typography; RMS reusable CSS aligned, DS-01 resolved. No extracted website snapshot edited.
 - Verification: screenshots and browser assertions at 1366, 1024, 768 and 390px; focus/navigation/Escape/return, 44px targets, selected text contrast, reduced motion, loading/empty/disabled/unavailable/disconnected/reconnected states and 200%-equivalent CSS reflow. [Evidence](../testing/p03-completion.md).
 - Limits: no POS/KDS/financial state is implemented yet; no whole-product accessibility or client-hardware acceptance inferred.
+
+## P04.1-P04.5 development record - 2 October 2026
+
+- User-authorised scope: complete every Phase 4 item that does not depend on unavailable owner information; suspend owner-dependent work rather than inventing it.
+- Status: owner-independent P04.1-P04.5 development work is implemented, verified and ready for user review. Owner-owned configuration remains suspended. This is not M1, client, production or go-live acceptance.
+- Requirements: ACC-01 through ACC-07, with Phase 4 contributions to SEC-01 through SEC-03 and SEC-07; development subsets of AT-02 and AT-21. Later P19/P21 security and client evidence remain required.
+- Changes: additive schema migrations 3-4; authentication/session/approval domain; database-worker commands; protected HTTP and `/staff` socket boundaries; typed client API; owner-pending setup, sign-in, lock/unlock and staff-lifecycle interfaces; isolated synthetic browser fixture setup. See the [access-control boundary](../security/access-control.md) and [P04 evidence](../testing/p04-development-evidence.md).
+- Account boundary: one-time loopback owner bootstrap; salted scrypt credentials; named operator/kitchen accounts; disable, reset, audited unlock and session revocation; no ordinary owner-reset route, default admin or developer backdoor.
+- Session boundary: random hashed session tokens, a session-derived CSRF value whose hash is persisted, an `HttpOnly`/`SameSite=Strict` cookie, allowed-origin and CSRF checks, absolute expiry, idle lock, explicit logout/switch-by-sign-out, credential-version invalidation and frequent staff-socket revalidation. The authenticated namespace uses a fresh transport after sign-in so it receives the new cookie. Staff-socket checks neither extend idle activity nor replace the browser's session-bound CSRF value. The service remains localhost-only; HTTPS/LAN trust is not claimed.
+- Authorisation boundary: server-side capability checks protect every implemented staff/approval operation. A fresh owner credential can mint a two-minute one-use grant bound to requester, action, entity, version, optional paise amount and reason. Final DEC-05 role/action/limit values and consumption by future discount/refund/cancellation endpoints remain deferred.
+- Failure handling: failed login, unlock and approval reauthentication share the durable five-attempt timed account lock and per-source request limit. Authentication attempts are append-only, responses avoid account/credential disclosure and entered credentials are absent from audit data.
+- Schema/configuration: current schema version 4. `RMS_AUTH_IDLE_MINUTES`, `RMS_AUTH_LOCKOUT_MINUTES` and `RMS_AUTH_SESSION_HOURS` are validated, adjustable development defaults; five account failures is the present SRS rule. No existing database is reset and no production values are selected.
+- Verification: `npm test` passes 24/24 backend tests; `npm run build` passes both TypeScript checks, the client build and server compilation; `npm run test:browser` passes 13/13 Microsoft Edge scenarios. Coverage includes direct role bypass, CSRF/origin rejection, shared login/unlock/approval lockout, disable/reset/revoke, absolute expiry/idle lock, approval mismatch/replay/expiry/immutability, migration 3-to-4 compatibility, credential-log safety, protected-socket origin/live revocation, responsive layouts, focus/keyboard/touch/reduced-motion behavior and loading/unavailable/disconnected states. Retained artifacts are listed in the [P04 evidence](../testing/p04-development-evidence.md).
+- Design sources: design-system README; RMS handoff authentication/setup, shell/state, responsive and accessibility guidance; visual specification; components/interactions; audit/differences; brand/RMS/Tailwind/JSON tokens. Affected states are setup pending, identified login, password/PIN entry, invalid/locked/pending, idle lock/unlock, connectivity, staff list/create/lifecycle actions and permission denial. No design exception is approved.
+- Deferred owner items: real owner/staff accounts, recovery identity and approved verification evidence, executable owner-recovery rehearsal, final DEC-05 permission/approval limits, production bootstrap and activation. These remain in the [decision register](decisions.md) and [client questionnaire](client-questionnaire.md).
+- User review outcome: pending. Next eligible action is user review of this owner-independent P04 slice. Do not begin P05 or claim client acceptance from synthetic evidence.
+
+## Source checkpoint and next-work assessment - 2 October 2026
+
+- User-authorised scope: commit all work completed so far and assess what can proceed while awaiting client answers. This is a source checkpoint and planning task; no P05 application implementation is authorised or started by this assessment.
+- Checkpoint scope: owner-independent P04 implementation, tests, retained synthetic visual evidence, security/planning documentation and the unanswered temporary owner questionnaire. Keep ignored databases, credentials, logs, dependencies and builds outside Git. No push, deployment or client acceptance is implied.
+- Fresh verification before checkpoint: `npm run check:all` passed 24/24 backend tests, both TypeScript checks, client/server builds and 13/13 Microsoft Edge browser scenarios (35.7 seconds for the browser suite). The initial sandbox run could not spawn test processes (`EPERM`); the approved retry outside the sandbox passed. Environment: developer Windows workspace, isolated TEST/TRAINING data, 2 October 2026; detailed fresh browser output is in ignored `test-results/browser-results.json`. Previously retained P04 screenshots remain the slice's visual evidence.
+- Next implementation candidate: **P05.1 effective-dated restaurant configuration**, after review of the P04 development slice. The pre-opening exception allows its generic development without waiting for final client values.
+- Requirements: MEN-07/08 and DAT-07, using ACC-03/06 and ORD-09/10 access, audit, idempotency and conflict foundations. Prerequisites are the P02 configuration/snapshot design, P03 transaction infrastructure and P04 protected settings capability.
+- Proposed deliverable: typed, validated settings with explicit unconfigured/test/configured states; owner-only audited writes; versioned, effective-dated financial settings; retained historical revisions; and a settings surface that clearly reports pending, saved, invalid and disconnected states.
+- Expected files: a shared settings contract, server settings domain, additive migration and database-worker/API wiring, a client settings screen, focused settings/API/browser tests, and progress/traceability/evidence updates. Reuse the existing stack and design tokens.
+- Verification approach: reject unauthorised direct API writes and invalid/contradictory settings; test durable retry and stale-version rejection; exercise alternate synthetic policies, effective dates, restart/migration preservation and historical revision reads. For the settings screen, compare the relevant design references at desktop/tablet/mobile sizes, including 1366x768, and check keyboard focus, touch targets, overflow and failure/connectivity states.
+- Deferred inputs: DEC-04 registration/tax approval, DEC-05 permission/approval limits, DEC-07 day/clearance policy, DEC-02 print routing/equipment and DEC-10/13 menu/identity text. Link them to the existing questionnaire and keep affected production activation pending. P05.1 stores validated configuration boundaries; operational day, table, printing and financial execution remain in their later subphases.
+- Later P05 candidates in order: P05.2 stable categories/items/portions using synthetic catalogue data; P05.3 modifiers and explicit charges; P05.4 atomic validated import/override infrastructure; P05.5 availability and maintenance/browsing UI. These are future candidates, not work started in this checkpoint.
+- P04 owner recovery, real accounts and production activation remain suspended as recorded. Client answers are not needed to prototype the next settings slice, but are required before live configuration and acceptance.
+- Design impact of this assessment: no user-facing design change. Design-system README scope/evidence labels and AGENTS.md Section 1.4 apply; future settings implementation must read the handoff, visual, component, audit and relevant token/reference specifications before UI changes.
+- Review outcome: the commit request authorises preserving the current work; it does not establish client approval or close open DEC entries. P04 development review remains pending in the existing record.

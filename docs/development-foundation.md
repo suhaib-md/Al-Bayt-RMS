@@ -1,6 +1,6 @@
 # Engineering foundation after P03
 
-18 September 2026. Development foundation only; no production activation, authentication or trading workflow is implemented.
+18 September 2026 P03 foundation snapshot. At that checkpoint no production activation, authentication or trading workflow was implemented. The later P04 owner-independent access boundary is now described in [access-control documentation](security/access-control.md) and its [development evidence](testing/p04-development-evidence.md); production activation and trading workflows remain unavailable.
 
 ## Configuration and data identity
 
@@ -28,9 +28,9 @@ Stop all RMS service/watch/maintenance processes targeting this database. Verify
 
 `executeCommand` accepts a strict validated payload and a server-derived actor/authorization callback. Authorization runs before both initial execution and replay. Keys are UUIDs scoped to actor and this installation database; canonical action+payload fingerprints reject changed-payload reuse. Successful result, domain mutation and business audit commit in one transaction. Failed validation, stale versions and exceptions leave no result or partial mutation. Keys are retained; there is no automatic pruning. Results survive reopen. The only use so far is an isolated controlled test operation, not an anonymous write endpoint.
 
-`requireVersion` rejects stale versions; callers must read/check/update inside the command transaction and use parameter binding. `appendAudit` stores actor, optional approver, action, entity, request ID, reason and timestamp. Caller-supplied clock/ID hooks enable deterministic tests. Do not put credentials or customer data in reasons. Existing triggers prohibit ordinary audit updates/deletes. OS administrators remain outside that guarantee. Future P04 supplies actual authenticated actors and approval capabilities.
+`requireVersion` rejects stale versions; callers must read/check/update inside the command transaction and use parameter binding. `appendAudit` stores actor, optional approver, action, entity, request ID, reason and timestamp. Caller-supplied clock/ID hooks enable deterministic tests. Do not put credentials or customer data in reasons. Existing triggers prohibit ordinary audit updates/deletes. OS administrators remain outside that guarantee. P04 now supplies authenticated actors and the exact-action approval primitive for implemented access operations; later business commands must use those boundaries.
 
-HTTP errors use `{error:{code,message,retryable},meta:{requestId}}` and a generated X-Request-ID. Untrusted incoming request IDs are not adopted. JSON bodies are bounded to 256KiB, malformed input is rejected, and API responses are no-store. Unexpected errors return generic text. Health retains its existing body contract and exposes coarse checks, without storage figures, database paths or private configuration. Restricted diagnostics/configuration endpoints do not exist yet; future ones must pass P04 authorization.
+HTTP errors use `{error:{code,message,retryable},meta:{requestId}}` and a generated X-Request-ID. Untrusted incoming request IDs are not adopted. JSON bodies are bounded to 256KiB, malformed input is rejected, and API responses are no-store. Unexpected errors return generic text. Health retains its existing body contract and exposes coarse checks, without storage figures, database paths or private configuration. Restricted diagnostics/configuration endpoints do not exist yet; any future endpoint must use the P04 authentication and server-capability boundary.
 
 Diagnostic logs are separate from business audit. They allow only timestamp, generated request ID, method, status and safe error code. Request URLs, query strings, headers, payloads and raw exceptions are omitted. Logs rotate at 1MiB with two retained files; logs remain ignored. Log-storage failure emits a generic error and does not mutate business audit.
 

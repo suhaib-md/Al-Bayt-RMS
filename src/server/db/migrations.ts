@@ -58,4 +58,83 @@ export const migrations = [{
       PRIMARY KEY(actor_id, request_key)
     ) STRICT;
   `,
+}, {
+  version: 3,
+  name: 'staff_access_sessions_and_approvals',
+  sql: `
+    ALTER TABLE staff ADD COLUMN login_id TEXT;
+    ALTER TABLE staff ADD COLUMN credential_kind TEXT NOT NULL DEFAULT 'password' CHECK (credential_kind IN ('password','pin'));
+    ALTER TABLE staff ADD COLUMN credential_version INTEGER NOT NULL DEFAULT 1 CHECK (credential_version > 0);
+    ALTER TABLE staff ADD COLUMN failed_attempts INTEGER NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0);
+    ALTER TABLE staff ADD COLUMN locked_until TEXT;
+    ALTER TABLE staff ADD COLUMN disabled_reason TEXT;
+    ALTER TABLE staff ADD COLUMN updated_at TEXT;
+    CREATE UNIQUE INDEX idx_staff_login_id ON staff(lower(login_id)) WHERE login_id IS NOT NULL;
+
+    CREATE TABLE auth_sessions (
+      id TEXT PRIMARY KEY,
+      token_hash TEXT NOT NULL UNIQUE,
+      csrf_hash TEXT NOT NULL,
+      staff_id TEXT NOT NULL REFERENCES staff(id),
+      credential_version INTEGER NOT NULL,
+      device_label TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      locked_at TEXT,
+      revoked_at TEXT,
+      revoked_by TEXT REFERENCES staff(id)
+    ) STRICT;
+    CREATE INDEX idx_auth_sessions_staff ON auth_sessions(staff_id, revoked_at, expires_at);
+
+    CREATE TABLE auth_attempts (
+      id TEXT PRIMARY KEY,
+      staff_id TEXT REFERENCES staff(id),
+      login_key TEXT NOT NULL,
+      source_hash TEXT NOT NULL,
+      succeeded INTEGER NOT NULL CHECK (succeeded IN (0,1)),
+      result_code TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    ) STRICT;
+    CREATE INDEX idx_auth_attempts_account_time ON auth_attempts(login_key, created_at);
+    CREATE TRIGGER auth_attempts_no_update BEFORE UPDATE ON auth_attempts BEGIN SELECT RAISE(ABORT,'Authentication attempts are append-only'); END;
+    CREATE TRIGGER auth_attempts_no_delete BEFORE DELETE ON auth_attempts BEGIN SELECT RAISE(ABORT,'Authentication attempts are append-only'); END;
+
+    CREATE TABLE approval_grants (
+      id TEXT PRIMARY KEY,
+      token_hash TEXT NOT NULL UNIQUE,
+      requester_id TEXT NOT NULL REFERENCES staff(id),
+      approver_id TEXT NOT NULL REFERENCES staff(id),
+      action TEXT NOT NULL,
+      entity_id TEXT NOT NULL,
+      entity_version INTEGER NOT NULL CHECK (entity_version > 0),
+      amount_paise INTEGER CHECK (amount_paise IS NULL OR amount_paise >= 0),
+      reason TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      consumed_at TEXT
+    ) STRICT;
+    CREATE INDEX idx_approval_requester ON approval_grants(requester_id, expires_at, consumed_at);
+  `,
+}, {
+  version: 4,
+  name: 'approval_grant_immutability',
+  sql: `
+    CREATE TRIGGER approval_grants_consume_only BEFORE UPDATE ON approval_grants
+    WHEN NEW.id IS NOT OLD.id
+      OR NEW.token_hash IS NOT OLD.token_hash
+      OR NEW.requester_id IS NOT OLD.requester_id
+      OR NEW.approver_id IS NOT OLD.approver_id
+      OR NEW.action IS NOT OLD.action
+      OR NEW.entity_id IS NOT OLD.entity_id
+      OR NEW.entity_version IS NOT OLD.entity_version
+      OR NEW.amount_paise IS NOT OLD.amount_paise
+      OR NEW.reason IS NOT OLD.reason
+      OR NEW.created_at IS NOT OLD.created_at
+      OR NEW.expires_at IS NOT OLD.expires_at
+      OR OLD.consumed_at IS NOT NULL
+      OR NEW.consumed_at IS NULL
+    BEGIN SELECT RAISE(ABORT,'Approval grants are immutable except first consumption'); END;
+    CREATE TRIGGER approval_grants_no_delete BEFORE DELETE ON approval_grants BEGIN SELECT RAISE(ABORT,'Approval grants are append-only'); END;
+  `,
 }] as const;

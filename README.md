@@ -4,11 +4,11 @@ Local-first RMS development foundation based on **AB-RMS-SRS-002 v2.0**. This re
 
 ## Development plan
 
-Follow [AGENTS.md](AGENTS.md) for the complete phased plan, dependencies, subphase tasks, review gates and SRS acceptance mapping. P00 preparation is complete, including risks, individual requirements and repository conventions; see [progress](docs/planning/progress.md). P03 engineering foundation is complete and accepted for development progression; next is P04.1 owner setup. See the [P03 completion evidence](docs/testing/p03-completion.md) and [foundation guide](docs/development-foundation.md). Client milestones remain unaccepted.
+Follow [AGENTS.md](AGENTS.md) for the complete phased plan, dependencies, subphase tasks, review gates and SRS acceptance mapping. P00 preparation is complete, including risks, individual requirements and repository conventions; see [progress](docs/planning/progress.md). P03 engineering foundation is complete and accepted for development progression. The owner-independent P04 staff identity/access-control slice is implemented and ready for user review; owner-dependent production configuration remains suspended. See the [P04 development evidence](docs/testing/p04-development-evidence.md), [access-control boundary](docs/security/access-control.md), [P03 completion evidence](docs/testing/p03-completion.md) and [foundation guide](docs/development-foundation.md). Client milestones remain unaccepted.
 
 ## Quick start
 
-The restaurant is pre-opening. Development can proceed with configurable assumptions under AGENTS.md Section 1.5; unresolved business questions are collected in the [client questionnaire](docs/planning/client-questionnaire.md) for final configuration before go-live. See [pre-opening workflows](docs/planning/preopening-workflows.md). Next planned subphase is P04.1; client approvals remain pending.
+The restaurant is pre-opening. Development can proceed with configurable assumptions under AGENTS.md Section 1.5; unresolved business questions are collected in the [client questionnaire](docs/planning/client-questionnaire.md) for final configuration before go-live. See [pre-opening workflows](docs/planning/preopening-workflows.md). The owner is currently unavailable, so real owner/staff accounts, verified owner recovery, the final DEC-05 permission/approval matrix and production activation are suspended. P04 uses isolated synthetic identities only; client approvals remain pending.
 
 Requires Node.js **24.18.0 or later in the 24.x line** and npm. Dependencies are pinned in `package-lock.json`.
 
@@ -21,7 +21,7 @@ npm run dev
 
 Open **http://127.0.0.1:5173**. API health: **http://127.0.0.1:4310/api/health**. Stop with Ctrl+C; Windows watch termination can leave an ownership lock, so follow the [guarded recovery procedure](docs/development-foundation.md) if restart reports ownership unavailable. Seed is optional and repeatable: it creates a TEST-labelled menu item and table, with no users, passwords or sales. The setup screen shows health and scope, not a catalogue editor.
 
-Defaults work without `.env`. Copy `.env.example` to `.env` to customise configuration. All services bind to localhost until authentication and LAN HTTPS are implemented.
+Defaults work without `.env`. Copy `.env.example` to `.env` to customise configuration. All services remain bound to localhost until LAN HTTPS, installation controls and actual-device validation are completed.
 
 ## Verify and build
 
@@ -39,11 +39,12 @@ Production-mode validation requires `RMS_ENV=production`, an explicit separate `
 - React, TypeScript, Vite and Tailwind responsive English interface.
 - Express API and Socket.IO health updates/reconnect handling.
 - SQLite with WAL, full synchronous writes, foreign keys, strict tables and transactional migrations with checksums.
-- Installation, staff, menu, variant, table and append-only audit schema primitives; prices stored in integer paise.
+- Installation, staff, session, authentication-attempt, approval, menu, variant, table and append-only audit records; prices stored in integer paise.
+- One-time local owner bootstrap, named staff lifecycle, salted adaptive credential hashes, revocable/idle-lockable sessions, CSRF/origin protection, server-side capabilities, five-failure lockout and exact short-lived approval grants.
 - Development/training labelled fixtures, environment validation, tests and reproducible build commands.
 - Explicit unconfigured status for printers, backups and Sanity.
 
-**This is project setup, not completed M1 or a system ready for trading.** Staff authentication, operational APIs, orders, KOT/KDS, billing/payments, print adapters, reports, backups/restore and Sanity sync remain unimplemented. Tax and client-policy decisions remain open.
+**This is not completed M1 or a system ready for trading.** The P04 access boundary is a development implementation, not a real-account or LAN activation. Operational order, KOT/KDS, billing/payment, print, report, backup/restore and Sanity workflows remain unimplemented. Owner recovery, tax and client-policy decisions remain open.
 
 See [development/deployment notes](docs/development.md) and [implementation plan and decision register](docs/implementation-plan.md).
 
@@ -80,4 +81,4 @@ The [offline visual reference](design-system/visual-reference.html) contains the
 
 Resolve SRS Section 19 decisions before production configuration; generic development follows the pre-opening exception. Windows 11 is the selected target; actual client hardware remains unverified. Use test data locally and keep production credentials and customer records out of source control.
 
-This folder is a separate Git repository on `main` with an `origin` remote. P03 is recorded as a reviewed local checkpoint; no push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).
+This folder is a separate Git repository on `main` with an `origin` remote. P03 is recorded as a reviewed local checkpoint; the owner-independent P04 development slice is ready for review and remains uncommitted. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).

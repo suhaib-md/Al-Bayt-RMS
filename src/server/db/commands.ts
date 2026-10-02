@@ -37,11 +37,28 @@ export function requireVersion(actual: number, expected: number) {
   if (!Number.isSafeInteger(expected) || expected < 1) throw new AppError('INVALID_REQUEST', 422, 'A valid record version is required.');
   if (actual !== expected) throw new AppError('VERSION_CONFLICT', 409, 'This record changed. Reload it before retrying.');
 }
-export function appendAudit(db: DatabaseSync, context: CommandContext, entry: { action: string; entityId: string; approverId?: string; reason: string }) {
+interface ApprovalAuditBinding {
+  approvalId: string;
+  action: string;
+  entityVersion: number;
+  amountPaise: number | null;
+}
+export function appendAudit(db: DatabaseSync, context: CommandContext, entry: { action: string; entityId: string; approverId?: string; reason: string; approval?: ApprovalAuditBinding }) {
   // No arbitrary payload, credential or customer object is accepted into business audit.
-  const checked = z.object({ action: z.string().regex(/^[a-z][a-z0-9_.-]{1,63}$/), entityId: z.string().min(1).max(128), approverId: z.string().min(1).optional(), reason: z.string().min(1).max(500) }).strict().parse(entry);
+  const checked = z.object({
+    action: z.string().regex(/^[a-z][a-z0-9_.-]{1,63}$/),
+    entityId: z.string().min(1).max(128),
+    approverId: z.string().min(1).optional(),
+    reason: z.string().min(1).max(500),
+    approval: z.object({
+      approvalId: z.string().min(1).max(128),
+      action: z.string().regex(/^[a-z][a-z0-9_.-]{1,63}$/),
+      entityVersion: z.number().int().positive(),
+      amountPaise: z.number().int().nonnegative().safe().nullable(),
+    }).strict().optional(),
+  }).strict().parse(entry);
   db.prepare('INSERT INTO audit_events (id, actor_id, approver_id, action, entity_id, request_id, details_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run((context.id ?? randomUUID)(), context.actorId, checked.approverId ?? null, checked.action, checked.entityId, context.requestId, JSON.stringify({ reason: checked.reason }), (context.now ?? (() => new Date().toISOString()))());
+    .run((context.id ?? randomUUID)(), context.actorId, checked.approverId ?? null, checked.action, checked.entityId, context.requestId, JSON.stringify({ reason: checked.reason, ...(checked.approval ? { approval: checked.approval } : {}) }), (context.now ?? (() => new Date().toISOString()))());
 }
 
 export async function retryBusy<T>(work: () => T, now = Date.now): Promise<T> {

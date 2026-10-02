@@ -32,6 +32,12 @@ Recorded 16 September 2026 from the user's numbered answers in this session. The
 | DEC-12 | Open / separate agreement | Technical development directions do not establish budget, delivery dates, licence or support terms | Applicable commercial gate |
 | DEC-13 | Design direction confirmed; operational approval partial | Follow `design-system/` throughout. English remains the SRS baseline; restaurant identity/receipt text and actual printing approval remain outstanding | Relevant UI/print review |
 
+## P04 owner-unavailable direction - 1 October 2026
+
+The user directed the developer to complete every Phase 4 item that can be built safely without owner information and to suspend anything owner-dependent because the owner is currently unavailable. This authorises generic access-control implementation with synthetic TEST identities and adjustable labelled policy defaults. It does **not** answer DEC-05, authorise a real owner/staff account, approve a recovery identity or activate production.
+
+Development may therefore retain the conservative role/capability fixture, proposed ten-minute idle lock and 15-minute five-failure lockout for testing. Final discount, cancellation, refund, availability and approval limits; KDS persistence; session-revocation responsibility; real staff roster; and owner recovery evidence remain deferred to the final client configuration process. See the [access-control boundary](../security/access-control.md).
+
 ## Working assumptions and limits
 
 - Windows 11 is now the selected target, not merely an unanswered OS suggestion. Specific machine suitability is still unverified.

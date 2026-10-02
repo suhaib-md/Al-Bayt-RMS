@@ -7,28 +7,35 @@ Use Node 24.18.0 (tested) or a compatible later Node 24 release and the committe
 | `RMS_ENV` | `development` | development, test, training or production; persisted installation marker |
 | `RMS_PORT` | `4310` | Local API and compiled UI port, 1024–65535 |
 | `RMS_DATABASE_PATH` | `./data/<environment>.sqlite` | Explicit separate path required for production |
+| `RMS_AUTH_IDLE_MINUTES` | `10` | Validated development idle-lock policy, 1-240 minutes; final client value pending |
+| `RMS_AUTH_LOCKOUT_MINUTES` | `15` | Validated development account-lock duration, 1-1440 minutes; final client value pending |
+| `RMS_AUTH_SESSION_HOURS` | `8` | Absolute session lifetime, 1-24 hours; final client value pending |
 
 Run commands from the repository root. `.env` is read by server/database commands and Vite. Never put secrets in browser-visible `VITE_` variables. No secrets are needed for this scaffold. Quote Windows paths containing spaces in `.env`.
 
 `npm run dev` starts API watch mode and Vite. Vite proxies API and Socket.IO to the configured local port. `npm run build` checks TypeScript, bundles client assets, compiles the server and records exact dependencies. `npm start` serves compiled assets without hot reload; it still defaults to development mode. No external service is required after installation.
 
-The build writes `dist/release-manifest.json`. Keep package.json and APP_VERSION aligned when releasing. Current schema version is 2; migration 1 is preserved. Append new migrations; never modify applied SQL. Unknown/modified schemas are rejected. Production startup never automatically migrates.
+The build writes `dist/release-manifest.json`. Keep package.json and APP_VERSION aligned when releasing. Current schema version is 4; migrations 1 through 4 are append-only, and the P04 correction was added as migration 4 rather than rewriting migration 3. Append new migrations; never modify applied SQL. Unknown/modified schemas are rejected. Production startup never automatically migrates.
 
 ## Database boundaries
 
 Only backend code opens SQLite. WAL, synchronous FULL writes, foreign keys and strict tables are enabled. A 250ms busy timeout bounds each lock attempt; the service uses a dedicated database worker and bounded admission. Transaction helpers roll back failed synchronous mutations. Future operational routes must translate contention into retryable errors and implement optimistic versioning and durable idempotency.
 
-Initial tables cover foundation records only. Tax profiles, operational catalogue rules and financial schemas remain unimplemented. Prices use integer paise. Development/training seed data is TEST-labelled; environment markers prevent seeding a production installation. Audit triggers prohibit normal updates/deletes, but cannot protect against a privileged OS administrator. The staff table is not an authentication implementation.
+The schema now includes the P04 development access boundary: unique staff login metadata, credential versions/failure state, revocable sessions, append-only authentication attempts and one-use approval grants. Tax profiles, operational catalogue rules and financial schemas remain unimplemented. Prices use integer paise. Development/training seed data is TEST-labelled; environment markers prevent seeding a production installation. Audit/auth-attempt triggers prohibit normal updates/deletes, but cannot protect against a privileged OS administrator.
 
 ## Security boundary
 
-Only non-sensitive health data is exposed. No business routes, default users or credential bypasses exist. The server binds to 127.0.0.1. Socket.IO permits local application origins and emits only health; Helmet sets response headers and API health is not cached.
+Only non-sensitive health data is public. No default users, shared credential or credential bypass exists. The server binds to `127.0.0.1`. One-time owner setup is loopback-only; current protected HTTP operations require revocable staff sessions, allowed local origins and CSRF tokens. Staff sockets use the authenticated `/staff` namespace and are periodically revalidated; the public namespace remains coarse health only. Helmet sets response headers and API responses are not cached.
 
-Before operational endpoints: implement owner bootstrap, adaptive credential hashing, account/source lockouts, session expiry/revocation, CSRF protection, validation and API role checks. Before LAN access: implement HTTPS/device trust, authenticated sockets, firewall scope and guest-network isolation. Do not expose the foundation publicly.
+Credentials use salted scrypt hashes. Session and approval tokens are random; the CSRF value is derived from its random session token, and only their hashes are persisted. The cookie is `HttpOnly` and `SameSite=Strict`, with `Secure` added under HTTPS. Failed login, unlock and approval reauthentication share the durable five-attempt account lockout and per-source request limit. Staff disable/reset/revocation invalidates access. See the [access-control boundary](security/access-control.md) for capabilities, exact-action approvals and owner-dependent limitations.
+
+The owner is unavailable, so production owner bootstrap, final role/limit approval, recovery identity and an executable verified owner-recovery procedure are suspended. There is no anonymous owner reset or developer backdoor. Before LAN access: implement HTTPS/device trust, firewall scope, guest-network isolation and installation permission checks, then test on actual devices. Do not expose the development service publicly.
 
 ## Verification and release limits
 
 `npm test` uses temporary/in-memory databases and ephemeral HTTP ports. Tests cover rollback, constraints, audit immutability, persistence, repeated migrations/seed, environment isolation, drift detection and health failure responses. SRS AT-01–22 remains pending; these tests do not certify financial correctness, workload performance, printer compatibility or recovery.
+
+The P04 test slice additionally covers one-time bootstrap, adaptive hashes, account lockout, direct API role denial, CSRF/origin controls, session lock/revocation, staff disable/reset, protected socket revalidation, approval mismatch/replay, credential-safe audit data and responsive browser states. The recorded run passed 24 backend tests and 13 Microsoft Edge scenarios; see the [P04 development evidence](testing/p04-development-evidence.md). This is synthetic development evidence; final permission policy, owner recovery, full AT-02/AT-21 and client validation remain open.
 
 This is not a Windows installer. `dist/` alone lacks Node/runtime dependencies. Client release needs a tested service package, restricted writable directories, restart recovery, shortcut, guides and actual-device UAT. Separate binaries from data. Production-mode validation requires RMS_ENV=production and an explicit separate RMS_DATABASE_PATH; run db:migrate with RMS_MAINTENANCE=true while the service is stopped, then clear maintenance mode before startup.
 
@@ -36,4 +43,4 @@ Backups are not implemented: do not enter live records. Implement consistent liv
 
 References: [Vite prerequisites](https://vite.dev/guide/) and [Node 24 SQLite API](https://nodejs.org/download/release/latest-v24.x/docs/api/sqlite.html).
 
-See [P03 foundation guide](development-foundation.md) for worker ownership, stale-lock recovery, idempotency/audit contracts, log rotation, training isolation, browser checks and release notices. [P03 verification](testing/p03-completion.md) records the current results.
+See [P03 foundation guide](development-foundation.md) for worker ownership, stale-lock recovery, idempotency/audit contracts, log rotation, training isolation, browser checks and release notices. [P03 verification](testing/p03-completion.md) records the foundation result; [P04 development evidence](testing/p04-development-evidence.md) records the owner-independent access-control slice.

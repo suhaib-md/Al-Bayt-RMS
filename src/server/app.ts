@@ -1,17 +1,69 @@
 import express from 'express';
 import helmet from 'helmet';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
+import { ZodError } from 'zod';
 import type { Config } from './config.js';
 import { getHealth } from './health.js';
-import { randomUUID } from 'node:crypto';
 import { AppError, safeError } from './errors.js';
 import type { SystemHealth } from '../shared/contracts.js';
+import type { AuthResult, SessionView } from '../shared/auth-contracts.js';
 import type { Diagnostic } from './diagnostics.js';
+import type { AuthContext } from './auth.js';
+import type { DatabaseExecutor } from './db/executor.js';
 
-export function createApp(db: DatabaseSync | (() => Promise<SystemHealth>), config: Config, log: (entry: Diagnostic) => void = () => {}) {
+const sessionCookieName = 'rms_session';
+
+function isExecutor(value: DatabaseSync | DatabaseExecutor): value is DatabaseExecutor {
+  return 'setupStatus' in value;
+}
+
+function parseCookies(header: string | undefined) {
+  return Object.fromEntries((header ?? '').split(';').flatMap(part => {
+    const index = part.indexOf('=');
+    if (index < 0) return [];
+    try { return [[part.slice(0, index).trim(), decodeURIComponent(part.slice(index + 1).trim())]]; }
+    catch { return []; }
+  }));
+}
+
+function sessionToken(req: express.Request) { return parseCookies(req.headers.cookie)[sessionCookieName] ?? ''; }
+function csrfToken(req: express.Request) { return String(req.headers['x-csrf-token'] ?? ''); }
+function source(req: express.Request) { return req.socket.remoteAddress ?? 'local-unknown'; }
+function sourceHash(req: express.Request) { return createHash('sha256').update(`rms-auth-source:${source(req)}`).digest('hex'); }
+function authContext(req: express.Request): AuthContext { return { requestId: String(req.res?.locals.requestId ?? randomUUID()), sourceHash: sourceHash(req) }; }
+function loopback(req: express.Request) { return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(source(req)); }
+function allowedOrigins(config: Config) {
+  const origins = new Set([`http://127.0.0.1:${config.port}`, `http://localhost:${config.port}`]);
+  if (config.environment === 'development') origins.add('http://127.0.0.1:5173').add('http://localhost:5173');
+  return origins;
+}
+function requireAllowedOrigin(req: express.Request, config: Config) {
+  const origin = req.headers.origin;
+  if (!origin || !allowedOrigins(config).has(origin)) throw new AppError('ORIGIN_REJECTED', 403, 'Open the RMS from its configured local address.');
+}
+function requireTrustedRead(req: express.Request) {
+  const fetchSite = req.headers['sec-fetch-site'];
+  if (fetchSite && !['same-origin', 'none'].includes(String(fetchSite))) {
+    throw new AppError('ORIGIN_REJECTED', 403, 'Open the RMS from its configured local address.');
+  }
+}
+function cookie(value: string, req: express.Request, maxAgeSeconds: number) {
+  return `${sessionCookieName}=${encodeURIComponent(value)}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAgeSeconds}${req.secure ? '; Secure' : ''}`;
+}
+function clearCookie(req: express.Request) { return cookie('', req, 0); }
+function publicSession(result: AuthResult | SessionView): SessionView {
+  const { sessionToken: _secret, ...view } = result as AuthResult;
+  return view;
+}
+
+interface SourceLimit { failures: number; inFlight: number; windowStarted: number; blockedUntil: number }
+
+export function createApp(db: DatabaseSync | DatabaseExecutor | (() => Promise<SystemHealth>), config: Config, log: (entry: Diagnostic) => void = () => {}) {
   const app = express();
+  const sourceLimits = new Map<string, SourceLimit>();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.locals.requestId = randomUUID();
@@ -22,10 +74,131 @@ export function createApp(db: DatabaseSync | (() => Promise<SystemHealth>), conf
   app.use(helmet({ strictTransportSecurity: false, contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
   app.use('/api', (_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
   app.use(express.json({ limit: '256kb' }));
+
   app.get('/api/health', async (_req, res) => {
-    const health = typeof db === 'function' ? await db() : getHealth(db, config);
+    const health = typeof db === 'function' ? await db() : isExecutor(db) ? await db.health() : getHealth(db, config);
     res.status(health.checks.database.state === 'healthy' ? 200 : 503).json(health);
   });
+
+  if (typeof db !== 'function' && isExecutor(db)) {
+    const success = (res: express.Response, data: unknown, status = 200) => res.status(status).json({ data, meta: { requestId: res.locals.requestId, serverTime: new Date().toISOString() } });
+    const sourceKey = (req: express.Request) => sourceHash(req);
+    const reserveSourceAttempt = (req: express.Request) => {
+      const key = sourceKey(req); const timestamp = Date.now(); const current = sourceLimits.get(key);
+      const entry = !current || (timestamp - current.windowStarted > 5 * 60_000 && current.inFlight === 0)
+        ? { failures: 0, inFlight: 0, windowStarted: timestamp, blockedUntil: 0 }
+        : current;
+      if (entry && entry.blockedUntil > Date.now()) throw new AppError('RATE_LIMITED', 429, 'Too many credential attempts from this device. Wait before retrying.', false, Math.ceil((entry.blockedUntil - Date.now()) / 1000));
+      if (entry.inFlight >= 2) throw new AppError('RATE_LIMITED', 429, 'Another credential check is already in progress. Retry shortly.', true, 1);
+      entry.inFlight += 1;
+      sourceLimits.set(key, entry);
+    };
+    const finishSourceAttempt = (req: express.Request, failed: boolean) => {
+      const key = sourceKey(req); const timestamp = Date.now(); const entry = sourceLimits.get(key);
+      if (!entry) return;
+      entry.inFlight = Math.max(0, entry.inFlight - 1);
+      if (failed) {
+        entry.failures += 1;
+        if (entry.failures >= 20) entry.blockedUntil = timestamp + 5 * 60_000;
+      }
+      sourceLimits.set(key, entry);
+    };
+
+    app.get('/api/v1/setup/status', async (_req, res) => success(res, await db.setupStatus()));
+    app.post('/api/v1/setup/owner', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      if (!loopback(req)) throw new AppError('SETUP_LOCAL_ONLY', 403, 'Initial owner setup is available only on the RMS computer.');
+      const result = await db.bootstrapOwner(req.body, authContext(req));
+      res.setHeader('Set-Cookie', cookie(result.sessionToken, req, config.auth.sessionHours * 3600));
+      return success(res, publicSession(result), 201);
+    });
+    app.post('/api/v1/auth/login', async (req, res) => {
+      requireAllowedOrigin(req, config); reserveSourceAttempt(req);
+      let failed = false;
+      try {
+        const result = await db.login(req.body, authContext(req));
+        res.setHeader('Set-Cookie', cookie(result.sessionToken, req, config.auth.sessionHours * 3600));
+        return success(res, publicSession(result));
+      } catch (error) {
+        failed = error instanceof AppError && ['AUTH_FAILED','ACCOUNT_LOCKED'].includes(error.code);
+        throw error;
+      } finally {
+        finishSourceAttempt(req, failed);
+      }
+    });
+    app.get('/api/v1/auth/me', async (req, res) => {
+      requireTrustedRead(req);
+      const token = sessionToken(req);
+      if (!token) throw new AppError('AUTH_REQUIRED', 401, 'Sign in to continue.');
+      return success(res, await db.session(token, authContext(req), true));
+    });
+    app.post('/api/v1/auth/logout', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      await db.logout(sessionToken(req), csrfToken(req), authContext(req));
+      res.setHeader('Set-Cookie', clearCookie(req));
+      return success(res, { signedOut: true });
+    });
+    app.post('/api/v1/auth/lock', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      await db.lock(sessionToken(req), csrfToken(req), authContext(req));
+      return success(res, { locked: true });
+    });
+    app.post('/api/v1/auth/unlock', async (req, res) => {
+      requireAllowedOrigin(req, config); reserveSourceAttempt(req);
+      let failed = false;
+      try {
+        return success(res, await db.unlock(sessionToken(req), csrfToken(req), req.body?.credential, authContext(req)));
+      } catch (error) {
+        failed = error instanceof AppError && ['AUTH_FAILED','ACCOUNT_LOCKED'].includes(error.code);
+        throw error;
+      } finally {
+        finishSourceAttempt(req, failed);
+      }
+    });
+
+    app.get('/api/v1/staff', async (req, res) => {
+      requireTrustedRead(req);
+      return success(res, await db.listStaff(sessionToken(req), authContext(req)));
+    });
+    app.post('/api/v1/staff', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      return success(res, await db.createStaff(sessionToken(req), csrfToken(req), req.body, authContext(req)), 201);
+    });
+    app.post('/api/v1/staff/:id/status', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      if (typeof req.body?.active !== 'boolean') throw new AppError('INVALID_PAYLOAD', 422, 'Check the submitted fields.');
+      await db.setStaffActive(sessionToken(req), csrfToken(req), req.params.id, req.body.active, req.body?.reason, authContext(req));
+      return success(res, { updated: true });
+    });
+    app.post('/api/v1/staff/:id/reset-credential', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      await db.resetStaffCredential(sessionToken(req), csrfToken(req), req.params.id, req.body?.credential, authContext(req));
+      return success(res, { reset: true });
+    });
+    app.post('/api/v1/staff/:id/unlock', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      await db.unlockStaff(sessionToken(req), csrfToken(req), req.params.id, req.body?.reason, authContext(req));
+      return success(res, { unlocked: true });
+    });
+    app.post('/api/v1/staff/:id/revoke-sessions', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      await db.revokeStaffSessions(sessionToken(req), csrfToken(req), req.params.id, req.body?.reason, authContext(req));
+      return success(res, { revoked: true });
+    });
+    app.post('/api/v1/approvals', async (req, res) => {
+      requireAllowedOrigin(req, config); reserveSourceAttempt(req);
+      let failed = false;
+      try {
+        return success(res, await db.grantApproval(sessionToken(req), csrfToken(req), req.body?.approverLoginId, req.body?.approverCredential, req.body?.binding, authContext(req)), 201);
+      } catch (error) {
+        failed = error instanceof AppError && ['APPROVAL_AUTH_FAILED','ACCOUNT_LOCKED'].includes(error.code);
+        throw error;
+      } finally {
+        finishSourceAttempt(req, failed);
+      }
+    });
+  }
+
   app.use('/api', () => { throw new AppError('NOT_FOUND', 404, 'API route not implemented'); });
   const client = resolve('dist/client');
   if (existsSync(resolve(client, 'index.html'))) {
@@ -34,8 +207,11 @@ export function createApp(db: DatabaseSync | (() => Promise<SystemHealth>), conf
   }
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     const input = error as { type?: string };
-    const safe = input?.type === 'entity.parse.failed' ? new AppError('INVALID_JSON', 400, 'Submit valid JSON.') : input?.type === 'entity.too.large' ? new AppError('PAYLOAD_TOO_LARGE', 413, 'The request is too large.') : safeError(error);
+    const safe = input?.type === 'entity.parse.failed' ? new AppError('INVALID_JSON', 400, 'Submit valid JSON.')
+      : input?.type === 'entity.too.large' ? new AppError('PAYLOAD_TOO_LARGE', 413, 'The request is too large.')
+      : error instanceof ZodError ? new AppError('INVALID_PAYLOAD', 422, 'Check the submitted fields.') : safeError(error);
     res.locals.errorCode = safe.code;
+    if (safe.retryAfterSeconds) res.setHeader('Retry-After', String(safe.retryAfterSeconds));
     res.status(safe.status).json({ error: { code: safe.code, message: safe.message, retryable: safe.retryable }, meta: { requestId: res.locals.requestId } });
   });
   return app;

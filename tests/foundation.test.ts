@@ -38,7 +38,7 @@ test('version-1 migration preserves records; failed later migration rolls back a
     migrate(db, 'development'); assertSchema(db, 'development');
     assert.deepEqual(db.prepare('SELECT * FROM installation').get(), before);
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM menu_items').get()?.n, 1);
-    assert.throws(() => migrate(db, 'development', [...migrations, { version: 3, name: 'failing_test', sql: 'CREATE TABLE rollback_probe (id INTEGER); INSERT INTO nonexistent VALUES (1);' }]));
+    assert.throws(() => migrate(db, 'development', [...migrations, { version: migrations.length + 1, name: 'failing_test', sql: 'CREATE TABLE rollback_probe (id INTEGER); INSERT INTO nonexistent VALUES (1);' }]));
     assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name='rollback_probe'").get(), undefined);
     assertSchema(db, 'development');
     db.prepare('INSERT INTO schema_migrations (version,name,checksum) VALUES (99,?,?)').run('future', 'unknown');

@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-02",
+  "environment": "isolated TEST / TRAINING browser database",
+  "browser": "Microsoft Edge via Playwright",
+  "command": "npm run test:browser",
+  "expected": 13,
+  "passed": 13,
+  "failed": 0,
+  "durationSeconds": 30.1,
+  "viewportsCssPixels": [1366, 1024, 768, 390],
+  "reflowEquivalentWidthCssPixels": 683,
+  "productionOrClientAcceptance": false
+}
