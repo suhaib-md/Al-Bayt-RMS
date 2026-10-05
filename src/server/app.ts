@@ -197,6 +197,36 @@ export function createApp(db: DatabaseSync | DatabaseExecutor | (() => Promise<S
         finishSourceAttempt(req, failed);
       }
     });
+    app.get('/api/v1/settings', async (req, res) => {
+      requireTrustedRead(req);
+      return success(res, await db.settings(sessionToken(req), authContext(req)));
+    });
+    app.get('/api/v1/catalogue', async (req, res) => {
+      requireTrustedRead(req); return success(res, await db.catalogue(sessionToken(req), authContext(req)));
+    });
+    app.get('/api/v1/catalogue/history', async (req, res) => {
+      requireTrustedRead(req); const before = req.query.beforeVersion;
+      if (before !== undefined && (typeof before !== 'string' || !/^[1-9]\d*$/.test(before) || !Number.isSafeInteger(Number(before)))) throw new AppError('INVALID_REQUEST', 422, 'Use a valid history cursor.');
+      return success(res, await db.catalogueHistory(sessionToken(req), before === undefined ? undefined : Number(before), authContext(req)));
+    });
+    for (const operation of ['validate', 'import', 'availability', 'override', 'preview']) app.post(`/api/v1/catalogue/${operation}`, async (req, res) => {
+      requireAllowedOrigin(req, config);
+      return success(res, await db.catalogueOperation(sessionToken(req), csrfToken(req), String(req.headers['idempotency-key'] ?? ''), operation, req.body, authContext(req)), ['validate', 'preview'].includes(operation) ? 200 : 201);
+    });
+    app.get('/api/v1/settings/history', async (req, res) => {
+      requireTrustedRead(req);
+      const before = req.query.beforeVersion;
+      if (before !== undefined && (typeof before !== 'string' || !/^[1-9]\d*$/.test(before) || !Number.isSafeInteger(Number(before)))) throw new AppError('INVALID_REQUEST', 422, 'Use a valid history cursor.');
+      return success(res, await db.settingsHistory(sessionToken(req), before === undefined ? undefined : Number(before), authContext(req)));
+    });
+    app.get('/api/v1/settings/revisions/:id', async (req, res) => {
+      requireTrustedRead(req);
+      return success(res, await db.settingsRevision(sessionToken(req), req.params.id, authContext(req)));
+    });
+    app.post('/api/v1/settings', async (req, res) => {
+      requireAllowedOrigin(req, config);
+      return success(res, await db.saveSettings(sessionToken(req), csrfToken(req), String(req.headers['idempotency-key'] ?? ''), req.body, authContext(req)), 201);
+    });
   }
 
   app.use('/api', () => { throw new AppError('NOT_FOUND', 404, 'API route not implemented'); });
@@ -212,7 +242,7 @@ export function createApp(db: DatabaseSync | DatabaseExecutor | (() => Promise<S
       : error instanceof ZodError ? new AppError('INVALID_PAYLOAD', 422, 'Check the submitted fields.') : safeError(error);
     res.locals.errorCode = safe.code;
     if (safe.retryAfterSeconds) res.setHeader('Retry-After', String(safe.retryAfterSeconds));
-    res.status(safe.status).json({ error: { code: safe.code, message: safe.message, retryable: safe.retryable }, meta: { requestId: res.locals.requestId } });
+    res.status(safe.status).json({ error: { code: safe.code, message: safe.message, retryable: safe.retryable, ...(safe.fieldErrors ? { fieldErrors: safe.fieldErrors } : {}) }, meta: { requestId: res.locals.requestId } });
   });
   return app;
 }

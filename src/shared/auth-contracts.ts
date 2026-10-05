@@ -5,6 +5,7 @@ export type Capability =
   | 'sessions.revoke'
   | 'approvals.grant'
   | 'settings.view'
+  | 'settings.manage'
   | 'orders.manage'
   | 'kitchen.manage'
   | 'billing.manage'

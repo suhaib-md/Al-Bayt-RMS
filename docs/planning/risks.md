@@ -29,6 +29,8 @@ Established in P00.3, 16 September 2026. All rows are open unless explicitly upd
 
 ## Update template
 
+P05.1 update, 2 October 2026: R03/R04/R05/R06 now have typed configuration boundaries, immutable historical revisions, explicit pending/test values and owner-confirmed audited writes. Test settings are rejected in production and live invoicing stays disabled. This reduces hardcoding risk without closing DEC-02/03/04/05/07/10/13. Accountant evidence is recorded as a reference for later verification, not authenticated by this development slice. Table/day/print/policy execution, actual equipment, owner recovery and production readiness remain with their later gates. Evidence: [P05.1](../testing/p05-1-configuration-evidence.md).
+
 ```text
 Risk ID / status:
 Observed trigger or supporting evidence:
@@ -63,3 +65,10 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - R17 / partially mitigated at the application boundary: staff HTTP operations use revocable sessions, allowed-origin and CSRF checks; the authenticated staff socket namespace uses a fresh post-login transport, rejects another origin and disconnects a live workspace after session revocation in browser tests. The service remains bound to localhost. HTTPS/device trust, network isolation, restricted installation permissions and LAN testing are still P20/P21 gates.
 - Owner recovery / open production blocker: there is no anonymous owner reset, permanent master password or developer bypass. Because the owner and recovery identity are unavailable, the verified maintenance recovery procedure and production owner bootstrap are deliberately suspended. See the [access-control boundary](../security/access-control.md).
 - Synthetic-fixture handling / mitigated for this slice: tests use isolated TEST accounts and the browser fixture creates a random password outside source control. This does not provide or imply live credentials.
+
+## P05 development update — 3 October 2026
+
+- Catalogue loss/history / partially mitigated: complete validation, stable-ID/archive retention, immutable revisions, migration/reopen and atomic-failure tests preserve the last valid catalogue and detached snapshots. Actual order integration remains P07 and full recovery remains P09/P18.
+- Source/local competing writers / locally mitigated: imports retain local availability and overrides; approved overrides preserve master price and expire by server time with audit. Live Sanity adaptation, outgoing queue, publication conflicts and website staleness remain P16; no successful publication is claimed.
+- Unconfirmed writes / mitigated for P05: UUID replay, optimistic versions and atomic grant/revision/audit/result are verified; browser freezes and retries the identical submitted save after a lost response.
+- Unapproved menu/tax/permissions / open final-configuration obligation: TEST/pending values stay explicit, invalid tax references block selection review and production rejects test configurations. Final Q22–Q26/Q29/Q31, DEC-04/05/10/13 and accountant/client acceptance remain required before activation.

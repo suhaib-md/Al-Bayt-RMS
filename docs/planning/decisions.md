@@ -38,6 +38,18 @@ The user directed the developer to complete every Phase 4 item that can be built
 
 Development may therefore retain the conservative role/capability fixture, proposed ten-minute idle lock and 15-minute five-failure lockout for testing. Final discount, cancellation, refund, availability and approval limits; KDS persistence; session-revocation responsibility; real staff roster; and owner recovery evidence remain deferred to the final client configuration process. See the [access-control boundary](../security/access-control.md).
 
+## P05.1 development direction - 2 October 2026
+
+After the P04 source checkpoint (`068db3f`) and the next-work assessment, the user directed "proceed with it". This authorises P05.1 effective-dated restaurant configuration and records review of the owner-independent P04 slice for development progression. It does not accept M1, answer outstanding client/accountant questions, enable real accounts or authorise production activation. P05.2 onward remains outside this implementation slice.
+
+P05.1 stores typed, immutable configuration revisions with a fresh owner confirmation. Synthetic values are labelled Test; unanswered fields remain pending. Single opening intervals/closed days, narrow policy options, monetary bounds and simulated print references are development assumptions linked in the [settings contract](../architecture/restaurant-settings.md), not final client decisions. Accountant evidence, final permission limits and hardware validation remain open. No additional design exception is requested; existing token/component conventions apply.
+
+## P05 phase scope — 3 October 2026
+
+The user directed "complete phase 5" after P05.1 delivery. This explicitly authorises the remaining P05.2–P05.5 and permits development progression from P05.1 within that phase. It does not approve actual client/accountant values, M1 or P06 implementation. P05 is ready for phase review; see [completion evidence](../testing/p05-completion.md).
+
+The [local catalogue contract](../architecture/local-catalogue.md) records reversible development choices: complete JSON interchange with retained stable IDs/archives; printable English notes up to 200 characters; quantity 1–99; configurable modifiers/charges; conservative owner availability unless the effective policy permits operators; and fresh owner approval with expiry for local price overrides. Source-owned content and local operational controls remain separate. Missing tax mappings stay pending and prevent selection acceptance. Questions remain linked to Q22–Q26/Q29/Q31 and DEC-04/05/10/13. Actual Sanity schema/publication is P16. No material design exception is introduced.
+
 ## Working assumptions and limits
 
 - Windows 11 is now the selected target, not merely an unanswered OS suggestion. Specific machine suitability is still unverified.
@@ -60,3 +72,7 @@ DS-01: the RMS handoff and reusable CSS disagree on page-title weight and panel-
 ## P03 design resolution and delivery - 18 September 2026
 
 The user explicitly answered DS-01: "Follow the handoff: 400 / 16px". Shared RMS CSS now uses page-title weight 400 and panel heading 16px, verified in browser. This closes the internal typography conflict without approving client workflows. P03 foundation implementation and verification are recorded in [completion evidence](../testing/p03-completion.md). Remaining business questions stay deferred; no new client/accountant approval inferred.
+
+## 5 October 2026 � P05 review and continuation
+
+The user requested review and a local commit of P05, then the next eligible slice. P05 review fixes and fresh verification are recorded in [P05 review](../testing/p05-review.md). Proceed with P06.1 only under the existing pre-opening exception; P06.2�P06.5 remain outside this request. No client sign-off, production activation or remote push is implied.

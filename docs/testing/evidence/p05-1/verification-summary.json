@@ -1,0 +1,26 @@
+{
+    "date":  "2026-10-02",
+    "environment":  "Developer Windows; isolated TEST/TRAINING data",
+    "node":  "v24.18.0",
+    "browser":  "Microsoft Edge via Playwright",
+    "schemaVersion":  5,
+    "fullCommand":  "npm run check:all",
+    "backendPassed":  32,
+    "fullBrowserPassed":  21,
+    "fullBrowserFailed":  0,
+    "fullBrowserDurationSeconds":  76.8,
+    "finalBuild":  "npm run build: passed",
+    "finalBrowserCommand":  "npm run test:browser -- tests/browser/settings.spec.ts",
+    "finalSettingsBrowserPassed":  8,
+    "finalSettingsBrowserFailed":  0,
+    "finalSettingsBrowserDurationSeconds":  29.3,
+    "retainedScreenshots":  16,
+    "viewportsCssPixels":  [
+                               1366,
+                               1024,
+                               768,
+                               390
+                           ],
+    "reflowEquivalentWidthCssPixels":  683,
+    "productionOrClientAcceptance":  false
+}

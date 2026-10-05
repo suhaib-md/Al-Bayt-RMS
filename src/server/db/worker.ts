@@ -5,6 +5,8 @@ import { acquireOwnership } from './ownership.js';
 import type { Config } from '../config.js';
 import { retryBusy } from './commands.js';
 import { AppError, safeError } from '../errors.js';
+import { readSettings, readSettingsRevision, saveSettings, settingsHistory } from '../settings.js';
+import { readCatalogue, validateCatalogue, importCatalogue, setAvailability, setOverride, previewSelection, catalogueHistory } from '../catalogue.js';
 import {
   bootstrapOwner, createStaff, grantApproval, listStaff, lockSession, login, logout, readSession,
   resetStaffCredential, revokeStaffSessions, setStaffActive, setupStatus, unlockSession, unlockStaff, validateCsrf,
@@ -32,6 +34,17 @@ function protectedSession(message: Message) {
 async function execute(message: Message) {
   switch (message.type) {
     case 'health': return retryBusy(() => getHealth(db, config));
+    case 'catalogue': return retryBusy(() => readCatalogue(db, config, token(message), context(message)));
+    case 'catalogueHistory': return catalogueHistory(db, config, token(message), message.beforeVersion as number | undefined, context(message));
+    case 'catalogueOperation': {
+      const args = [db, config, token(message), csrf(message)] as const;
+      const ctx = context(message);
+      if (message.operation === 'validate') return validateCatalogue(...args, message.input, ctx);
+      if (message.operation === 'preview') return retryBusy(() => previewSelection(...args, message.input, ctx));
+      const fn = message.operation === 'import' ? importCatalogue : message.operation === 'availability' ? setAvailability : message.operation === 'override' ? setOverride : null;
+      if (!fn) throw new AppError('NOT_FOUND', 404, 'Catalogue operation not found.');
+      return retryBusy(() => fn(...args, String(message.requestKey ?? ''), message.input, ctx));
+    }
     case 'setupStatus': return setupStatus(db, config);
     case 'bootstrapOwner': return bootstrapOwner(db, config, message.input, context(message));
     case 'login': return login(db, config, message.input, context(message));
@@ -54,6 +67,10 @@ async function execute(message: Message) {
     case 'unlockStaff': return unlockStaff(db, protectedSession(message), String(message.staffId), message.reason, context(message));
     case 'revokeStaffSessions': return revokeStaffSessions(db, protectedSession(message), String(message.staffId), message.reason, context(message));
     case 'grantApproval': return grantApproval(db, config, protectedSession(message), message.approverLoginId, message.approverCredential, message.binding, context(message));
+    case 'settings': return readSettings(db, config, token(message), context(message));
+    case 'settingsHistory': return settingsHistory(db, config, token(message), message.beforeVersion, context(message));
+    case 'settingsRevision': return readSettingsRevision(db, config, token(message), String(message.revisionId), context(message));
+    case 'saveSettings': return retryBusy(() => saveSettings(db, config, token(message), csrf(message), String(message.requestKey ?? ''), message.input, context(message)));
     case 'close': db.close(); release(); return null;
     default: throw new AppError('NOT_FOUND', 404, 'Operation not implemented.');
   }
@@ -66,6 +83,6 @@ parentPort!.on('message', (message: Message) => { queue = queue.then(async () =>
   }
   catch (error) {
     const safe = safeError(error);
-    parentPort!.postMessage({ id: message.id, error: { code: safe.code, status: safe.status, message: safe.message, retryable: safe.retryable, retryAfterSeconds: safe.retryAfterSeconds } });
+    parentPort!.postMessage({ id: message.id, error: { code: safe.code, status: safe.status, message: safe.message, retryable: safe.retryable, retryAfterSeconds: safe.retryAfterSeconds, fieldErrors: safe.fieldErrors } });
   }
 }); });

@@ -137,4 +137,39 @@ export const migrations = [{
     BEGIN SELECT RAISE(ABORT,'Approval grants are immutable except first consumption'); END;
     CREATE TRIGGER approval_grants_no_delete BEFORE DELETE ON approval_grants BEGIN SELECT RAISE(ABORT,'Approval grants are append-only'); END;
   `,
+}, {
+  version: 5,
+  name: 'immutable_restaurant_settings_revisions',
+  sql: `
+    CREATE TABLE settings_revisions (
+      id TEXT PRIMARY KEY,
+      version INTEGER NOT NULL UNIQUE CHECK (version > 0),
+      effective_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      actor_id TEXT NOT NULL REFERENCES staff(id),
+      approver_id TEXT NOT NULL REFERENCES staff(id),
+      reason TEXT NOT NULL,
+      payload_json TEXT NOT NULL CHECK (json_valid(payload_json)),
+      payload_version INTEGER NOT NULL CHECK (payload_version = 1)
+    ) STRICT;
+    CREATE INDEX idx_settings_effective ON settings_revisions(effective_at,version);
+    CREATE TRIGGER settings_no_update BEFORE UPDATE ON settings_revisions BEGIN SELECT RAISE(ABORT,'Settings revisions are immutable'); END;
+    CREATE TRIGGER settings_no_delete BEFORE DELETE ON settings_revisions BEGIN SELECT RAISE(ABORT,'Settings revisions are append-only'); END;
+  `,
+}, {
+  version: 6,
+  name: 'immutable_local_catalogue',
+  sql: `
+    CREATE TABLE catalogue_revisions (
+      id TEXT PRIMARY KEY, version INTEGER NOT NULL UNIQUE CHECK(version>0),
+      created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id),
+      action TEXT NOT NULL, reason TEXT NOT NULL,
+      payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), payload_version INTEGER NOT NULL CHECK(payload_version=1)
+    ) STRICT;
+    CREATE TRIGGER catalogue_no_update BEFORE UPDATE ON catalogue_revisions BEGIN SELECT RAISE(ABORT,'Catalogue revisions are immutable'); END;
+    CREATE TRIGGER catalogue_no_delete BEFORE DELETE ON catalogue_revisions BEGIN SELECT RAISE(ABORT,'Catalogue revisions are append-only'); END;
+    CREATE TABLE catalogue_override_expirations (override_id TEXT PRIMARY KEY, expired_at TEXT NOT NULL) STRICT;
+    CREATE TRIGGER catalogue_expiry_no_update BEFORE UPDATE ON catalogue_override_expirations BEGIN SELECT RAISE(ABORT,'Expiry records are immutable'); END;
+    CREATE TRIGGER catalogue_expiry_no_delete BEFORE DELETE ON catalogue_override_expirations BEGIN SELECT RAISE(ABORT,'Expiry records are append-only'); END;
+  `,
 }] as const;

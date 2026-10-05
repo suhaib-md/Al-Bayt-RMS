@@ -1,27 +1,42 @@
 import type { SessionView, SetupStatus, StaffSummary, StaffRole } from '../shared/auth-contracts';
+import type { SaveSettingsInput, SettingsView, SettingsRevision, SettingsHistory } from '../shared/settings-contracts';
+import type { ApprovalBinding } from '../shared/auth-contracts';
+import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../shared/catalogue-contracts';
 
 interface Envelope<T> { data: T }
-interface ErrorEnvelope { error?: { code?: string; message?: string } }
+interface ErrorEnvelope { error?: { code?: string; message?: string; fieldErrors?: Record<string, string> } }
 
 export class ApiError extends Error {
-  constructor(public code: string, public status: number, message: string) { super(message); }
+  constructor(public code: string, public status: number, message: string, public fieldErrors: Record<string, string> = {}) { super(message); }
 }
 
-async function request<T>(path: string, options: { method?: string; body?: unknown; csrf?: string } = {}) {
+async function request<T>(path: string, options: { method?: string; body?: unknown; csrf?: string; requestKey?: string } = {}) {
   const response = await fetch(path, {
     method: options.method ?? 'GET',
     headers: {
       ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
       ...(options.csrf ? { 'X-CSRF-Token': options.csrf } : {}),
+      ...(options.requestKey ? { 'Idempotency-Key': options.requestKey } : {}),
     },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
   const payload = await response.json().catch(() => ({})) as Envelope<T> & ErrorEnvelope;
-  if (!response.ok) throw new ApiError(payload.error?.code ?? 'REQUEST_FAILED', response.status, payload.error?.message ?? 'The request could not be completed.');
+  if (!response.ok) throw new ApiError(payload.error?.code ?? 'REQUEST_FAILED', response.status, payload.error?.message ?? 'The request could not be completed.', payload.error?.fieldErrors);
   return payload.data;
 }
 
 export const api = {
+  catalogue: () => request<CatalogueView>('/api/v1/catalogue'),
+  catalogueValidate: (body: unknown, csrf: string) => request<CatalogueValidation>('/api/v1/catalogue/validate', { method: 'POST', body, csrf }),
+  catalogueWrite: (operation: string, body: unknown, csrf: string, requestKey: string) => request<{ version: number }>(`/api/v1/catalogue/${operation}`, { method: 'POST', body, csrf, requestKey }),
+  cataloguePreview: (body: unknown, csrf: string) => request<LineSnapshot>('/api/v1/catalogue/preview', { method: 'POST', body, csrf }),
+  catalogueHistory: (beforeVersion?: number) => request<{ revisions: { version: number; createdAt: string; action: string; reason: string }[]; beforeVersion: number | null }>(`/api/v1/catalogue/history${beforeVersion ? `?beforeVersion=${beforeVersion}` : ''}`),
+  approveCatalogue: (loginId: string, credential: string, binding: ApprovalBinding, csrf: string) => request<{ approvalToken: string }>('/api/v1/approvals', { method: 'POST', csrf, body: { approverLoginId: loginId, approverCredential: credential, binding } }),
+  settings: () => request<SettingsView>('/api/v1/settings'),
+  settingsHistory: (beforeVersion?: number) => request<SettingsHistory>(`/api/v1/settings/history${beforeVersion ? `?beforeVersion=${beforeVersion}` : ''}`),
+  settingsRevision: (id: string) => request<SettingsRevision>(`/api/v1/settings/revisions/${encodeURIComponent(id)}`),
+  saveSettings: (body: SaveSettingsInput & { approvalToken: string }, csrf: string, requestKey: string) => request<SettingsRevision>('/api/v1/settings', { method: 'POST', body, csrf, requestKey }),
+  approveSettings: (loginId: string, credential: string, version: number, reason: string, csrf: string) => request<{ approvalToken: string }>('/api/v1/approvals', { method: 'POST', csrf, body: { approverLoginId: loginId, approverCredential: credential, binding: { action: 'settings.update', entityId: 'restaurant-settings', entityVersion: version + 1, reason } } }),
   setupStatus: () => request<SetupStatus>('/api/v1/setup/status'),
   bootstrapOwner: (body: { loginId: string; displayName: string; credential: string; deviceLabel: string }) => request<SessionView>('/api/v1/setup/owner', { method: 'POST', body }),
   login: (body: { loginId: string; credential: string; deviceLabel: string }) => request<SessionView>('/api/v1/auth/login', { method: 'POST', body }),

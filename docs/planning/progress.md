@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 2 October 2026. **The owner-independent P04 staff identity and access-control development slice is implemented, verified and ready for user review.** Owner-dependent production activation, verified owner recovery and the final DEC-05 permission/approval matrix are suspended while the owner is unavailable. Formal client acceptance and M1 remain pending.
+Updated: 5 October 2026. **P05.1–P05.5 are implemented, verified and reviewed for development progression.** See [P05 review](../testing/p05-review.md). The user explicitly authorised completing phase 5 after P05.1. Owner-dependent activation, verified owner recovery, final catalogue/tax values and DEC-05 policy remain pending. Formal client acceptance and M1 remain pending. P06 has not started.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -26,12 +26,17 @@ Updated: 2 October 2026. **The owner-independent P04 staff identity and access-c
 | P03.4 API/audit primitives | Complete; user reviewed | Durable replay, optimistic version helper, safe HTTP errors, immutable audit and rotating logs |
 | P03.5 Quality | Complete; user reviewed | 16 backend tests, typecheck/build, 8 browser checks, licence/manifest inventory |
 | P03.6 Shell | Complete; user reviewed | Design tokens/fonts, resolved DS-01, responsive/accessibility/state evidence |
-| P04.1 Owner setup | Ready for review as a development implementation; production setup deferred | One-time loopback bootstrap, salted adaptive hash and no anonymous reset/backdoor; real owner identity and verified recovery procedure remain suspended |
-| P04.2 Staff lifecycle | Ready for review as a development implementation | Named synthetic operator/kitchen accounts, disable/reset/unlock/revoke and historical attribution covered; no real staff accounts created |
-| P04.3 Sessions | Ready for review as a development implementation | Protected cookie/session, CSRF/origin, expiry/idle lock/logout/revocation and authenticated staff socket boundary covered; LAN HTTPS remains later work |
-| P04.4 Roles/approvals | Ready for review as generic infrastructure | Server capabilities and exact short-lived one-use approval grants covered; final DEC-05 business action/limit matrix and later endpoint integration remain open |
-| P04.5 Failure handling/UI | Ready for review as a development implementation | Durable five-failure account lockout, per-source HTTP limit and rendered login/lock/staff/recovery states verified with synthetic accounts |
-| P05 onward | Not started | Do not begin P05 until the authorised P04 boundary is reviewed; no trading or client acceptance |
+| P04.1 Owner setup | Reviewed for development progression; production setup deferred | One-time loopback bootstrap, salted adaptive hash and no anonymous reset/backdoor; real owner identity and verified recovery procedure remain suspended |
+| P04.2 Staff lifecycle | Reviewed for development progression | Named synthetic operator/kitchen accounts, disable/reset/unlock/revoke and historical attribution covered; no real staff accounts created |
+| P04.3 Sessions | Reviewed for development progression | Protected cookie/session, CSRF/origin, expiry/idle lock/logout/revocation and authenticated staff socket boundary covered; LAN HTTPS remains later work |
+| P04.4 Roles/approvals | Reviewed for development progression | Exact approval infrastructure; P05.1 now consumes grants atomically for settings. Final DEC-05 operational matrix remains open |
+| P04.5 Failure handling/UI | Reviewed for development progression | Durable five-failure lockout, source limit and access/recovery states verified with synthetic accounts |
+| P05.1 Configuration | Reviewed for development progression | [Settings contract](../architecture/restaurant-settings.md), [evidence](../testing/p05-1-configuration-evidence.md); immutable revisions, pending/test profiles, owner-confirmed writes and settings/history UI |
+| P05.2 Items/portions | Reviewed for development progression | Stable source/category/item/portion IDs, exact prices, English fields and archive retention; [P05 evidence](../testing/p05-completion.md) |
+| P05.3 Modifiers/charges | Reviewed for development progression | Required/optional bounds, explicit extra/charge amounts/taxes and printable notes; synthetic alternate configurations tested |
+| P05.4 Imports/overrides | Reviewed for development progression | Approved atomic validated imports, durable replay/conflicts, retained local authority and audited override expiry/removal |
+| P05.5 Availability/UI | Reviewed for development progression | Owner maintenance/history, operator browse/review, server availability checks and P07 snapshot contract; client AT-03 pending |
+| P06 onward | Not started | Next after P05 review: P06.1 business-day opening; no trading or client acceptance |
 
 ## Working process
 
@@ -201,3 +206,67 @@ Shared authorisation: user requested "complete P03" and then continuation. P02 d
 - P04 owner recovery, real accounts and production activation remain suspended as recorded. Client answers are not needed to prototype the next settings slice, but are required before live configuration and acceptance.
 - Design impact of this assessment: no user-facing design change. Design-system README scope/evidence labels and AGENTS.md Section 1.4 apply; future settings implementation must read the handoff, visual, component, audit and relevant token/reference specifications before UI changes.
 - Review outcome: the commit request authorises preserving the current work; it does not establish client approval or close open DEC entries. P04 development review remains pending in the existing record.
+
+## P05.1 completion record - 2 October 2026
+
+- Subphase/status: P05.1 effective-dated restaurant configuration; implemented, verified and ready for user review. No P05.2 work started.
+- User-authorised scope/prerequisites: after the P04 checkpoint/assessment the user directed "proceed with it". This records P04 development progression review and authorises only the next settings subphase under the pre-opening exception. P02 configuration/snapshot designs and P03/P04 persistence/authentication foundations supply technical prerequisites; client acceptance is not inferred.
+- SRS IDs: MEN-07/08 and settings-history contribution to DAT-07; ACC-03/06, ORD-09/10 and SEC-01/07 contributions for protected, audited, durable writes. Full operational/financial/restore acceptance remains with later owning subphases.
+- Changes/files: shared settings validation/contract, server settings domain, migration 5, worker/executor/API integration, atomic approval consumption, owner Settings UI, typed client API, settings domain/API/browser tests, [contract](../architecture/restaurant-settings.md) and [evidence](../testing/p05-1-configuration-evidence.md). Existing Setup notes remain available; owner-only settings drafts survive internal navigation.
+- Schema/configuration: additive schema 5; immutable revision ID/version/effective date/payload format/actor/approver/reason. Existing schema/data preserved; no tax or restaurant values seeded. Pending values remain null/explicit pending; test configuration is labelled and rejected in production. Tables/day/print/policy values are stored proposals and do not open sessions, connect equipment or enable business endpoints.
+- Financial integrity: exact integer paise/basis-point input; explicit registration/price basis/final rounding/tie profiles; approved profiles require actual accountant/evidence/date fields. Historical settings do not change after new revisions. No invoice series, financial calculation engine or live tax collection is enabled.
+- Security/reliability: all settings reads/writes require an unlocked owner session; writes additionally enforce origin/CSRF, fresh bound owner approval, optimistic version and UUID replay identity. Approval consumption, revision, requester/approver audit and replay result commit atomically; secret approval tokens/credentials stay outside stored settings/replay/audit results.
+- Verification: `npm run check:all` passed 32/32 backend tests, both TypeScript checks, client/server builds and 21/21 Edge browser scenarios. After final human-readable history labels and screenshot alignment, `npm run build` and 8/8 focused settings browser scenarios passed. Documentation checks passed for 12 Markdown files/238 local links and all 208 unique traceability IDs remain present in the source baseline. Detailed commands/results and 16 retained screenshots are in the evidence report. All data is isolated TEST/TRAINING in the developer Windows workspace.
+- Design sources/components: design-system README; RMS handoff sections 1-5/7 (Settings, states, layout, accessibility); visual identity/typography/spacing/motion; component form/state/reuse rules; audit/contrast adaptations; brand/RMS/Tailwind/JSON tokens; visual reference control/RMS specimens and `qa/1440-settings.png`. Affected components are owner navigation, section chips, validated forms, pending/test/scheduled badges, save/error/conflict/disconnected feedback, read-only history and snapshot details. Existing shell drift corrected to 208px navigation/64px desktop header.
+- Design evidence: rendered comparisons and screenshots at 1366x768, 1024px, 768px and 390px; keyboard focus, linked errors, 44px targets, selected text contrast, no page overflow, reduced motion, 200%-equivalent reflow, loading/unavailable, disabled, pending, saved, unconfirmed retry, conflict, disconnected/reconnected, history and scheduled states. No approved design exception or new theme.
+- Assumption/question links: Q21/Q28 for tables/hours/day; Q06/Q25/Q26 for policies; Q30-Q33/Q36 for identity/accountant/rounding; Q05/Q17 for print routing. DEC-02/03/04/05/07/10/13 remain open/partial; no client answer is fabricated. Current single-interval hours and narrow policy/format bounds need final review. Accountant evidence, actual printers, real identities and activation remain deferred.
+- Limits: configuration storage does not implement catalogue, pricing execution, invoice numbering, KOTs, printer success, day close, backup/restore or production activation. A scheduled revision is corrected by another immutable revision at the same/later effective time, not by deleting history. The change is not a production release or M1 acceptance.
+- User review outcome: P05.1 review pending. Next eligible subphase: P05.2 categories/items/portions after this review, using synthetic catalogue fixtures while final DEC-10 data is unavailable. Stop at P05.1 boundary.
+
+## P05 phase completion records — 3 October 2026
+
+The latest explicit user scope, "complete phase 5", supersedes the earlier P05.1-only boundary and authorises P05.2–P05.5. P05.1 is reviewed for development progression under that direction; final phase/client acceptance remains pending. Shared evidence: [P05 completion](../testing/p05-completion.md), [catalogue contract](../architecture/local-catalogue.md), [settings evidence](../testing/p05-1-configuration-evidence.md). Environment: developer Windows/Node 24.18.0/Edge, isolated TEST/TRAINING fixtures. Final development checks: 44 backend tests, TypeScript/client/server build, 21 original browser scenarios and 9 catalogue scenarios; final focused catalogue verification and screenshots recorded in the evidence summary.
+
+### P05.2 — Items, categories and portions
+
+- Status/user scope: implemented, verified, ready for phase review; complete P05 authorised. Prerequisites: P04/P05.1 foundations available; DEC-10/13 client data deferred under the pre-opening exception.
+- SRS: MEN-01/02/04, SYN-01/06, DAT-07 catalogue subset.
+- Changes/files: `catalogue-contracts.ts`, `catalogue.ts`, additive migration 6; stable globally unique/source IDs, English fields, exact nonnegative prices, categories, active/archive records and explicit portion choice.
+- Schema/configuration: immutable full catalogue revisions in payload format 1; legacy menu/settings/staff/audit preserved. Missing tax references remain pending. No source ID/parent replacement or silent deletion.
+- Verification/expected/actual: domain tests reject duplicate/missing/invalid records, reserved IDs, incomplete exports and unstable mappings; migration/reopen tests retain records. All expected rejection/preservation cases pass; commands/counts/evidence in shared report.
+- Design: README, RMS handoff 1–5 Menu/POS/Settings, visual identity/typography/spacing, component fields/panels/status, audit readability and supplied tokens/reference. Affected browse cards, English labels, portions/archive/pending states; rendered desktop/tablet/mobile/reflow screenshots in `docs/testing/evidence/p05/`. No design exception.
+- Assumptions/limitations: Q22/Q24/Q29 and DEC-04/10/13 cover final catalogue/source fields, volume/quantity bounds and tax mapping. No client menu or production trading implied.
+- User review: phase review pending; proceeded to P05.3 within explicit whole-phase scope.
+
+### P05.3 — Modifier groups and explicit charges
+
+- Status/user scope: implemented, verified, ready for phase review; prerequisite P05.2 complete for development.
+- SRS: MEN-02/03/04/09 and snapshot contribution to MEN-06.
+- Changes/files: shared group/option/charge schemas; server selection snapshot; client labelled options/charges/notes; domain/browser tests.
+- Schema/configuration: required/optional min/max, active choices, independent exact prices/tax references, explicit item/order charge scope/applicability and 200-character printable notes in immutable catalogue payloads. No default discretionary charge.
+- Verification/expected/actual: alternate min/max settings, duplicate/foreign options, inactive/unknown charges, 0/29-paise prices, quantity/note limits and unsupported English-print characters tested; explicit selections alone appear in snapshots. All expected results pass. Calculation/totals stay P10.
+- Design: same approved handoff/component/token sources; affected fieldsets, visible min/max, paid-price labels, explicit charge selection and readable note/error states. Rendered selection/invalid-state evidence and focus/touch/contrast/reflow checks recorded; no exception.
+- Assumptions/limitations: Q22/Q23/Q29/Q31, DEC-04/10/13. P07 must attach order charges once to the order; no final bill or authoritative order exists here.
+- User review: phase review pending; proceeded to P05.4 within authorised phase.
+
+### P05.4 — Validated import and local overrides
+
+- Status/user scope: implemented, verified, ready for phase review; P05.2/3 contracts and P04 atomic bound approvals available.
+- SRS: SYN-01/05/06, MEN-04/06, DAT-07 subset.
+- Changes/files: staged report/import/override/history APIs through worker; owner import UI; immutable revision/expiry audit tables; domain/API/browser evidence.
+- Schema/configuration: complete-source declaration, retain/archive every previous ID, optimistic revision/UUID command result, approval ID/binding in audit; separate local maps survive source changes. Future override expiry or explicit removal is mandatory; secret tokens/credentials excluded from persisted payloads/results/audit.
+- Verification/expected/actual: malformed/incomplete input preserves last valid catalogue; two HTTP imports produce one save and one conflict; rollback preserves unused approval and no replay result; identical retry returns original result. Override master separation, exact expiry, deduplicated observed expiry audit, approval mismatch/expiry and explicit removal pass.
+- Design: RMS Menu administration/Settings guidance plus existing inline form/chip/banner/button/token patterns. Pending/invalid/staged/saved/unconfirmed retry/conflict/history/local override/master difference states rendered; screenshots and no-drift comparison recorded.
+- Assumptions/limitations: Q24/Q25 and DEC-05/10. Local JSON interchange requires final Sanity adapter review; no live credentials, polling, publication queue or successful website update claimed. Expiry is enforced at the deadline; audit observation is recorded on the next authenticated catalogue read/review.
+- User review: phase review pending; proceeded to P05.5 within authorised phase.
+
+### P05.5 — Availability and catalogue UI
+
+- Status/user scope: implemented, verified, ready for phase review; P05.1–4 development prerequisites complete.
+- SRS: MEN-05/06, AT-03 catalogue subset, SYN-05/06, DAT-07 snapshot contribution.
+- Changes/files: owner maintenance/import/history and operator search/category browse, explicit portion/modifier/charge review, local availability controls, worker/API boundaries and internal `snapshotSelection` handoff.
+- Schema/configuration: current effective `availabilityWriter` controls operator writes; pending means conservative owner-only. Source refresh cannot overwrite local state; archive dominates availability. Snapshot contains exact prices/tax components/catalogue/settings revisions and detached English fields; later edits cannot rewrite it.
+- Verification/expected/actual: stale/unavailable/archived selections reject; source/local price changes, tax changes and archives preserve original snapshots; direct role/CSRF/locked/revoked checks pass. UI retains a frozen identical retry after response loss, drafts across navigation and last loaded browse data during disconnection. Expected results pass.
+- Design: all common design files/tokens plus `qa/1440-menu.png`/POS card conventions. Affected shell menu navigation, search/category fields, cards/selection, maintenance/history, approval, semantic badges and persistent loading/error/empty/disabled/pending/disconnected states. Actual 1366×768, 1024, 768, 390 and 683px screenshots; focus, sampled contrast, ≥44px controls/checkbox-label rows, overflow and reduced motion verified. No added exception.
+- Assumptions/limitations: Q22–Q26/Q29/Q31, DEC-04/05/10/13 remain final-configuration obligations. AT-03 development subset passes; actual saved-order integration in P07, calculation in P10 and live Sanity in P16 remain pending. Hardware/owner recovery/accountant/client acceptance still open.
+- User review outcome: complete development deliverable ready for phase review, no invented client approval. Next eligible step: P06.1 business-day opening after review. P06 has not started; stop at P05 boundary.

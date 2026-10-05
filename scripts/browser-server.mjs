@@ -4,10 +4,11 @@ import { randomBytes, randomUUID } from 'node:crypto';
 mkdirSync('data/browser-checks', { recursive: true });
 const directory = mkdtempSync(resolve('data/browser-checks/run-'));
 process.env.RMS_ENV = 'training';
-process.env.RMS_PORT = '14311';
+const catalogueFixture = process.argv.includes('--catalogue');
+process.env.RMS_PORT = catalogueFixture ? '14312' : '14311';
 process.env.RMS_DATABASE_PATH = join(directory, 'training.sqlite');
 process.env.RMS_MAINTENANCE = 'false';
-const [{ readConfig }, { openDatabase, migrate }, { bootstrapOwner, createStaff, logout }] = await Promise.all([
+const [{ readConfig }, { openDatabase, migrate }, { bootstrapOwner, createStaff, logout, grantApproval }] = await Promise.all([
   import('../dist/server/src/server/config.js'),
   import('../dist/server/src/server/db/database.js'),
   import('../dist/server/src/server/auth.js'),
@@ -21,7 +22,16 @@ try {
   const owner = bootstrapOwner(db, config, { loginId: 'test.owner', displayName: 'TEST Owner', credential: ownerCredential, deviceLabel: 'TEST Browser Setup' }, fixtureContext('owner'));
   createStaff(db, owner, { loginId: 'test.counter', displayName: 'TEST Counter', role: 'operator', credentialKind: 'pin', credential: '246810' }, fixtureContext('counter'));
   createStaff(db, owner, { loginId: 'test.kitchen', displayName: 'TEST Kitchen', role: 'kitchen', credentialKind: 'pin', credential: '135790' }, fixtureContext('kitchen'));
+  if (catalogueFixture) {
+    const { emptySettings } = await import('../dist/server/src/shared/settings-contracts.js');
+    const { saveSettings } = await import('../dist/server/src/server/settings.js');
+    const settings = emptySettings(); settings.limits.availabilityWriter = 'owner';
+    settings.financial = { ...settings.financial, status: 'test', registration: 'unregistered', priceBasis: 'exclusive', rounding: 'nearest-paise', roundingTie: 'half-up', profiles: [{ id: 'test-zero', label: 'TEST explicit zero', components: [{ label: 'TEST zero', rateBps: 0 }] }] };
+    const context = fixtureContext('catalogue-settings'); const reason = 'TEST catalogue browser tax profile';
+    const grant = grantApproval(db, config, owner, owner.staff.loginId, ownerCredential, { action: 'settings.update', entityId: 'restaurant-settings', entityVersion: 1, reason }, context);
+    saveSettings(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { expectedVersion: 0, effectiveAt: null, settings, reason, approvalToken: grant.approvalToken }, context);
+  }
   logout(db, owner.sessionToken, fixtureContext('fixture-signout'));
 } finally { db.close(); }
-writeFileSync(resolve('data/browser-checks/credentials.json'), JSON.stringify({ ownerCredential }) + '\n', { mode: 0o600 });
+writeFileSync(resolve(`data/browser-checks/${catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential }) + '\n', { mode: 0o600 });
 await import('../dist/server/src/server/index.js');

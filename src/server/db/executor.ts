@@ -5,9 +5,11 @@ import type { SystemHealth } from '../../shared/contracts.js';
 import type { AuthResult, SessionView, SetupStatus, StaffSummary } from '../../shared/auth-contracts.js';
 import { AppError } from '../errors.js';
 import type { AuthContext } from '../auth.js';
+import type { SettingsView, SettingsRevision, SettingsHistory } from '../../shared/settings-contracts.js';
+import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../../shared/catalogue-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
-interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number }
+interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
   health(): Promise<SystemHealth>;
@@ -25,7 +27,14 @@ export interface DatabaseExecutor {
   unlockStaff(sessionToken: string, csrfToken: string, staffId: string, reason: unknown, context: AuthContext): Promise<void>;
   revokeStaffSessions(sessionToken: string, csrfToken: string, staffId: string, reason: unknown, context: AuthContext): Promise<void>;
   grantApproval(sessionToken: string, csrfToken: string, approverLoginId: unknown, approverCredential: unknown, binding: unknown, context: AuthContext): Promise<unknown>;
+  settings(sessionToken: string, context: AuthContext): Promise<SettingsView>;
+  settingsHistory(sessionToken: string, beforeVersion: number | undefined, context: AuthContext): Promise<SettingsHistory>;
+  settingsRevision(sessionToken: string, id: string, context: AuthContext): Promise<SettingsRevision>;
+  saveSettings(sessionToken: string, csrfToken: string, requestKey: string, input: unknown, context: AuthContext): Promise<SettingsRevision>;
   close(): Promise<void>;
+  catalogue(sessionToken: string, context: AuthContext): Promise<CatalogueView>;
+  catalogueOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<CatalogueValidation | LineSnapshot | { version: number; revisionId: string }>;
+  catalogueHistory(sessionToken: string, beforeVersion: number | undefined, context: AuthContext): Promise<{ revisions: { version: number; createdAt: string; action: string; reason: string }[]; beforeVersion: number | null }>;
 }
 
 export function createExecutor(config: Config): DatabaseExecutor {
@@ -45,7 +54,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
   worker.on('exit', fail);
   worker.on('message', ({ id, result, error }: { id: number; result?: unknown; error?: SerializedError }) => {
     const p = pending.get(id); pending.delete(id);
-    if (error) p?.reject(new AppError(error.code, error.status, error.message, Boolean(error.retryable), error.retryAfterSeconds));
+    if (error) p?.reject(new AppError(error.code, error.status, error.message, Boolean(error.retryable), error.retryAfterSeconds, error.fieldErrors));
     else p?.resolve(result);
   });
   function request<T>(message: Request): Promise<T> {
@@ -56,6 +65,9 @@ export function createExecutor(config: Config): DatabaseExecutor {
   }
   return {
     health: () => request<SystemHealth>({ type: 'health' }),
+    catalogue: (sessionToken, context) => request({ type: 'catalogue', sessionToken, context }),
+    catalogueOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'catalogueOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    catalogueHistory: (sessionToken, beforeVersion, context) => request({ type: 'catalogueHistory', sessionToken, beforeVersion, context }),
     setupStatus: () => request<SetupStatus>({ type: 'setupStatus' }),
     bootstrapOwner: (input, context) => request({ type: 'bootstrapOwner', input, context }),
     login: (input, context) => request({ type: 'login', input, context }),
@@ -70,6 +82,10 @@ export function createExecutor(config: Config): DatabaseExecutor {
     unlockStaff: (sessionToken, csrfToken, staffId, reason, context) => request({ type: 'unlockStaff', sessionToken, csrfToken, staffId, reason, context }),
     revokeStaffSessions: (sessionToken, csrfToken, staffId, reason, context) => request({ type: 'revokeStaffSessions', sessionToken, csrfToken, staffId, reason, context }),
     grantApproval: (sessionToken, csrfToken, approverLoginId, approverCredential, binding, context) => request({ type: 'grantApproval', sessionToken, csrfToken, approverLoginId, approverCredential, binding, context }),
+    settings: (sessionToken, context) => request({ type: 'settings', sessionToken, context }),
+    settingsHistory: (sessionToken, beforeVersion, context) => request({ type: 'settingsHistory', sessionToken, beforeVersion, context }),
+    settingsRevision: (sessionToken, id, context) => request({ type: 'settingsRevision', sessionToken, revisionId: id, context }),
+    saveSettings: (sessionToken, csrfToken, requestKey, input, context) => request({ type: 'saveSettings', sessionToken, csrfToken, requestKey, input, context }),
     close: async () => { if (closing || stopped) return; closing = true; await request({ type: 'close' }); },
   };
 }

@@ -41,16 +41,18 @@ Each question starts **Deferred / unanswered** unless its wording records an exi
 
 | ID | Client question | Related decision |
 | --- | --- | --- |
-| Q22 | What is the final English catalogue, portions, prices, required/optional modifiers, notes and availability policy? | DEC-10/13 |
+| Q22 | What is the final English catalogue, categories, stable item/portion IDs, prices, required/optional modifier groups and their min/max, notes, archive and availability policy? | DEC-10/13 |
 | Q23 | Which packaging or other explicit charges apply, at order or item level, and with what approved tax treatment? | DEC-04/10 |
 | Q24 | Who owns the Sanity project and approves source IDs/schema extensions? Who controls RMS availability after cutover? | DEC-10 |
 | Q25 | Who may make emergency price overrides, for how long and with what approval/reason? | DEC-05/10 |
 | Q26 | What operator discount limits, cancellation rules, refund approvers and availability-editing permissions apply? | DEC-05 |
 | Q27 | Confirm login/idle-lock/KDS session policies, staff identities, owner recovery contact and session-revocation responsibility. | DEC-05 |
-| Q28 | What cutoff reminder, opening float, cash-movement approval limits, variance tolerance and carry-forward exceptions apply? | DEC-07 |
+| Q28 | What weekly opening/closing hours and closed days apply, including overnight or split service intervals? What cutoff reminder, opening float, cash-movement approval limits, variance tolerance and carry-forward exceptions apply? | DEC-07/13 |
 | Q29 | What pickup estimates, packing notes, maximum line quantities, note limits and kitchen attention thresholds suit service? | DEC-03/10/13 |
 
 ## D. Finance and document configuration
+
+**P05.1 assumption link (2 October 2026):** the settings implementation leaves Q21/Q26/Q28/Q30-Q33/Q36 unresolved and stores only explicitly labelled test proposals or supplied client values. Q05/Q17 still govern real printer routing/verification. Tax, registration, rounding and approval evidence are not inferred. The current hours model supports one interval per weekday and explicit closed days; confirm split intervals in Q28 before final configuration. See the [settings contract](../architecture/restaurant-settings.md). No client answer or production approval is recorded by this implementation.
 
 | ID | Client/accountant question | Related decision |
 | --- | --- | --- |
@@ -75,6 +77,8 @@ Each question starts **Deferred / unanswered** unless its wording records an exi
 | Q43 | Are there opening balances, pre-existing transactions or records requiring an explicit cutover reconciliation? Historical sales migration is excluded unless separately selected. | DEC-04/07 |
 | Q44 | Confirm the installed release, menu/settings, tested devices, successful restore, training and accepted nonblocking defects before authorising go-live. | DEC-01–13 |
 | Q45 | Baseline-only scope is confirmed. Has any new optional requirement arisen that needs a separate change request? Do not implement options by default. | DEC-09 |
+
+**P05 catalogue assumption link (3 October 2026):** Q22–Q26/Q29/Q31 remain deferred. Development uses labelled synthetic menus, explicit current tax references, 200 printable-English note characters, quantities 1–99 and configurable group/charge data. Pending tax profiles prevent selection acceptance; pending availability policy permits only the owner. Initial import uses a complete validated JSON contract that retains stable IDs and archives; P16 must adapt the final authorised source schema. Fresh owner approval and expiry/removal govern local overrides. Confirm final bounds, policies and source mappings before activation; no synthetic menu, tax, approval or publication claim becomes live configuration. See the [catalogue contract](../architecture/local-catalogue.md).
 
 ## Answer record template
 

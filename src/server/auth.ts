@@ -30,7 +30,7 @@ const bindingSchema = z.object({
 }).strict();
 
 const roleCapabilities: Record<StaffRole, Capability[]> = {
-  owner: ['staff.manage', 'sessions.revoke', 'approvals.grant', 'settings.view', 'orders.manage', 'kitchen.manage', 'billing.manage', 'reports.view'],
+  owner: ['staff.manage', 'sessions.revoke', 'approvals.grant', 'settings.view', 'settings.manage', 'orders.manage', 'kitchen.manage', 'billing.manage', 'reports.view'],
   operator: ['orders.manage', 'billing.manage'],
   kitchen: ['kitchen.manage'],
 };
@@ -380,15 +380,23 @@ export function grantApproval(db: DatabaseSync, config: Config, requester: Sessi
 }
 
 export function consumeApproval(db: DatabaseSync, approvalToken: string, requesterId: string, rawBinding: ApprovalBinding, context: AuthContext) {
+  return transaction(db, () => consumeApprovalInTransaction(db, approvalToken, requesterId, rawBinding, context));
+}
+
+// Operational commands consume the grant inside the same transaction as the domain write.
+export function consumeApprovalInTransaction(db: DatabaseSync, approvalToken: string, requesterId: string, rawBinding: ApprovalBinding, context: AuthContext) {
+  if (!db.isTransaction) throw new Error('Approval consumption requires an active command transaction.');
   const binding = bindingSchema.parse(rawBinding);
   const timestamp = now(context);
-  return transaction(db, () => {
+  const consume = () => {
     const row = db.prepare('SELECT * FROM approval_grants WHERE token_hash=?').get(hashToken(approvalToken)) as Record<string, unknown> | undefined;
     const matches = row && row.requester_id === requesterId && row.action === binding.action && row.entity_id === binding.entityId
       && Number(row.entity_version) === binding.entityVersion && (row.amount_paise ?? null) === (binding.amountPaise ?? null)
       && row.reason === binding.reason;
-    if (!matches || row!.consumed_at || String(row!.expires_at) <= timestamp) throw new AppError('APPROVAL_REQUIRED', 403, 'A fresh approval for this exact action is required.');
+    const approver = row && db.prepare('SELECT active,role,locked_until FROM staff WHERE id=?').get(String(row.approver_id));
+    if (!matches || row!.consumed_at || String(row!.expires_at) <= timestamp || !approver?.active || approver.role !== 'owner' || (approver.locked_until && String(approver.locked_until) > timestamp)) throw new AppError('APPROVAL_REQUIRED', 403, 'A fresh approval for this exact action is required.');
     db.prepare('UPDATE approval_grants SET consumed_at=? WHERE id=? AND consumed_at IS NULL').run(timestamp, String(row!.id));
     return { approvalId: String(row!.id), approverId: String(row!.approver_id) };
-  });
+  };
+  return consume();
 }

@@ -4,7 +4,7 @@ Local-first RMS development foundation based on **AB-RMS-SRS-002 v2.0**. This re
 
 ## Development plan
 
-Follow [AGENTS.md](AGENTS.md) for the complete phased plan, dependencies, subphase tasks, review gates and SRS acceptance mapping. P00 preparation is complete, including risks, individual requirements and repository conventions; see [progress](docs/planning/progress.md). P03 engineering foundation is complete and accepted for development progression. The owner-independent P04 staff identity/access-control slice is implemented and ready for user review; owner-dependent production configuration remains suspended. See the [P04 development evidence](docs/testing/p04-development-evidence.md), [access-control boundary](docs/security/access-control.md), [P03 completion evidence](docs/testing/p03-completion.md) and [foundation guide](docs/development-foundation.md). Client milestones remain unaccepted.
+Follow [AGENTS.md](AGENTS.md) for the complete phased plan, dependencies, subphase tasks, review gates and SRS acceptance mapping. P03 is accepted and the owner-independent P04 slice is reviewed for development progression. P05.1 restaurant configuration is implemented and ready for review; see [progress](docs/planning/progress.md), the [settings contract](docs/architecture/restaurant-settings.md) and [P05.1 evidence](docs/testing/p05-1-configuration-evidence.md). Real accounts, owner recovery, final permissions, hardware and production activation remain pending. Client milestones remain unaccepted.
 
 ## Quick start
 
@@ -41,6 +41,8 @@ Production-mode validation requires `RMS_ENV=production`, an explicit separate `
 - SQLite with WAL, full synchronous writes, foreign keys, strict tables and transactional migrations with checksums.
 - Installation, staff, session, authentication-attempt, approval, menu, variant, table and append-only audit records; prices stored in integer paise.
 - One-time local owner bootstrap, named staff lifecycle, salted adaptive credential hashes, revocable/idle-lockable sessions, CSRF/origin protection, server-side capabilities, five-failure lockout and exact short-lived approval grants.
+- Owner-only versioned settings, fresh save confirmation, immutable history, scheduled effective dates, safe retry/conflict handling and explicit pending/test tax configuration. Saving settings does not activate trading.
+- Local catalogue with stable portions, validated modifiers and explicit charges, staged atomic imports, approved expiring local price overrides, permission-controlled availability and responsive owner/operator menu screens. [P05 evidence](docs/testing/p05-completion.md) records verification; selection review does not save an order.
 - Development/training labelled fixtures, environment validation, tests and reproducible build commands.
 - Explicit unconfigured status for printers, backups and Sanity.
 

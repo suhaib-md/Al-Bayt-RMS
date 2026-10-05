@@ -8,6 +8,7 @@ Recorded 16 September 2026 under the user's request to complete P00. These conve
 - At the original P00 review on 16 September 2026, no remote or source commit existed. That statement is historical, not the current repository state.
 - Current update, 30 September 2026: `origin` is configured, `main` is based on the initial 17 September checkpoint, and the reviewed P03 close-out is being recorded as the next local checkpoint. No push or publication is implied.
 - Current update, 2 October 2026: P03 is committed as `ab77ca6`. The user requested a local checkpoint of all completed P04 development work and an assessment of the next client-independent slice. P04 client acceptance and owner-dependent configuration remain pending; no push or publication was requested.
+- Current update, 5 October 2026: P04 is committed as `068db3f`. The user requested review and a local P05 checkpoint followed by P06.1. P05 review fixes and fresh checks are recorded in [the review](../testing/p05-review.md). No push or production activation is authorised.
 - Git checkpoints protect reviewed source history only. They are **not** backups of the live SQLite database, generated builds or ignored local operational data.
 
 ## Branches and checkpoints

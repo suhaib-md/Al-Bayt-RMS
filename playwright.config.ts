@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/browser',
+  testIgnore: '**/catalogue.spec.ts',
   workers: 1,
   reporter: [['list'], ['json', { outputFile: 'test-results/browser-results.json' }]],
   use: { baseURL: 'http://127.0.0.1:14311', channel: 'msedge', screenshot: 'only-on-failure', trace: 'retain-on-failure' },

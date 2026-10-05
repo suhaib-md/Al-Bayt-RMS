@@ -7,6 +7,7 @@ export class AppError extends Error {
     message: string,
     public retryable = false,
     public retryAfterSeconds?: number,
+    public fieldErrors?: Record<string, string>,
   ) { super(message); }
 }
 export function safeError(error: unknown): AppError {

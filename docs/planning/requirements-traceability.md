@@ -63,25 +63,25 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 | --- | --- | --- | --- | --- | --- | --- |
 | ACC-01 | P04.2 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | P04 development subset verified; client validation pending | [P04 evidence](../testing/p04-development-evidence.md); [access boundary](../security/access-control.md) |
 | ACC-02 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | P04 development subset verified with synthetic credentials; production identity pending | [P04 evidence](../testing/p04-development-evidence.md); [domain tests](../../tests/auth.test.ts) |
-| ACC-03 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Implemented for current staff/approval APIs; later business endpoints and P19 remain pending | [HTTP boundary test](../../tests/auth-api.test.ts); [access boundary](../security/access-control.md) |
+| ACC-03 | P04.4 | P05.1, P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Implemented for staff/approval/settings APIs; later business endpoints and P19 remain pending | [Settings API tests](../../tests/settings-api.test.ts); [access boundary](../security/access-control.md) |
 | ACC-04 | P04.5 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Development lockout and failure UI/browser states verified; client validation pending | [P04 evidence](../testing/p04-development-evidence.md); [domain tests](../../tests/auth.test.ts) |
 | ACC-05 | P04.3 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | P04 development subset verified; final KDS/client policy pending | [Access boundary](../security/access-control.md); [HTTP boundary test](../../tests/auth-api.test.ts) |
-| ACC-06 | P04.4 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Approval primitive verified; final DEC-05 action/limit mapping pending | [Domain tests](../../tests/auth.test.ts); [access boundary](../security/access-control.md) |
+| ACC-06 | P04.4 | P05.1, P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Fresh settings approval consumption/requester/approver audit verified atomically; final operational DEC-05 matrix pending | [Settings tests](../../tests/settings.test.ts); [P05.1 evidence](../testing/p05-1-configuration-evidence.md) |
 | ACC-07 | P04.1 | P19.3, P21.5 | AT-02, AT-21 | Positive and denied direct API/session/approval tests | Bootstrap/no-backdoor boundary verified; owner recovery identity and rehearsal deferred | [Access boundary](../security/access-control.md); [domain tests](../../tests/auth.test.ts) |
 
 ## MEN
 
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| MEN-01 | P05.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-02 | P05.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-03 | P05.3 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-04 | P10.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-05 | P05.5 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-06 | P07.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-07 | P05.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-08 | P10.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
-| MEN-09 | P05.3 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | Pending verification | Not yet recorded |
+| MEN-01 | P05.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | P05 stable English catalogue, exact prices and archive retention verified; saved orders/client values pending | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
+| MEN-02 | P05.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | P05 explicit portions and independent extra price/tax contracts verified; live order/financial integration pending | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
+| MEN-03 | P05.3 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | P05 required/optional bounds and printable 200-character notes verified; final client rules pending | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
+| MEN-04 | P10.2 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | P05 server integer price/quantity/charge validation verified; complete financial engine/discount/tax calculations pending P10 | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
+| MEN-05 | P05.5 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | P05 permission-controlled availability and stale/unavailable selection rejection verified; durable order integration pending P07 | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
+| MEN-06 | P07.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | P05 detached snapshot contract and preservation tests verified; authoritative saved-order/invoice snapshots pending P07/P11 | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
+| MEN-07 | P05.1 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Owner-only validated settings, effective dates, replay/conflict, immutable history and rendered states | P05.1 implemented/verified; user review and client values/operational integration pending | [Settings contract](../architecture/restaurant-settings.md); [P05.1 evidence](../testing/p05-1-configuration-evidence.md) |
+| MEN-08 | P10.1 | P05.1, P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Pending/test/approved registration/tax configuration; exact financial engine and accountant examples later | P05.1 profile-validation boundary verified; engine, real accountant approval and live invoicing remain pending | [Settings tests](../../tests/settings.test.ts); [P05.1 evidence](../testing/p05-1-configuration-evidence.md) |
+| MEN-09 | P05.3 | P07.1, P10.3, P16.2 | AT-03, AT-08, AT-16 | Catalogue validation, snapshots and exact-price cases | P05 explicit item/order charges with exact amounts/tax references verified; financial execution/client charge approval pending | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
 
 ## TBL
 
@@ -105,8 +105,8 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 | ORD-06 | P11.6 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
 | ORD-07 | P08.2 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
 | ORD-08 | P13.1 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
-| ORD-09 | P12.5 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
-| ORD-10 | P12.5 | P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Pending verification | Not yet recorded |
+| ORD-09 | P12.5 | P05.1, P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Settings durable-replay/restart and lost-response subset verified; operational writes remain pending | [Settings tests](../../tests/settings.test.ts); [Browser tests](../../tests/browser/settings.spec.ts) |
+| ORD-10 | P12.5 | P05.1, P08.2, P11.6, P13.5, P14.3 | AT-04, AT-05, AT-06, AT-11, AT-17 | Persistence, retry, conflict and cancellation scenarios | Settings optimistic/racing-write subset verified; operational conflicts remain pending | [Settings API tests](../../tests/settings-api.test.ts); [Browser tests](../../tests/browser/settings.spec.ts) |
 
 ## KIT
 
@@ -194,12 +194,12 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| SYN-01 | P16.1 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-01 | P16.1 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | P05 complete local import validation/record errors verified; actual Sanity adapter/source approval pending P16 | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
 | SYN-02 | P16.2 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
 | SYN-03 | P16.3 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
 | SYN-04 | P16.3 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
-| SYN-05 | P16.4 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
-| SYN-06 | P16.2 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
+| SYN-05 | P16.4 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | P05 bound owner-approved local overrides, master differences, expiry/removal and audit verified; live source/website handoff pending P16 | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
+| SYN-06 | P16.2 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | P05 archive/stable-ID retention and malformed/incomplete atomic-import preservation verified; live sync pending P16 | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
 | SYN-07 | P16.1 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
 | SYN-08 | P16.5 | P05.4, P19.5 | AT-03, AT-16 | Malformed import, competing edits and disconnected replay tests | Pending verification | Not yet recorded |
 
@@ -213,7 +213,7 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 | DAT-04 | P03.4 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
 | DAT-05 | P18.5 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
 | DAT-06 | P17.5 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
-| DAT-07 | P18.3 | P02.3, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Pending verification | Not yet recorded |
+| DAT-07 | P18.3 | P02.3, P05.1, P19.2, P18.6 | AT-04, AT-08, AT-09, AT-17, AT-18, AT-21 | Transaction, FK, immutable-history and recovery invariant tests | Settings/catalogue immutable revisions, detached snapshots and migration/reopen preservation verified; posted finance/restore/numbering pending | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
 
 ## NFR
 
@@ -309,7 +309,7 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 | --- | --- | --- | --- | --- | --- | --- |
 | AT-01 | P21.2 | undefined | AT-01 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-02 | P04.5 | undefined | AT-02 | Execute exact SRS scenario; record expected/actual result and client evidence | Development backend and browser subset passed; later P19/client evidence pending | [P04 evidence](../testing/p04-development-evidence.md); [HTTP boundary test](../../tests/auth-api.test.ts) |
-| AT-03 | P05.5 | undefined | AT-03 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-03 | P05.5 | P07.1, P16.2 | AT-03 | Execute exact SRS scenario; record expected/actual result and client evidence | P05 synthetic catalogue subset verified; unavailable/archive/portions/modifiers/import and historical snapshot tests pass; real saved-order/client acceptance pending | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
 | AT-04 | P07.4 | undefined | AT-04 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-05 | P08.1 | undefined | AT-05 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-06 | P15.2 | undefined | AT-06 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
