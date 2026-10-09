@@ -9,11 +9,16 @@ import type { SettingsView, SettingsRevision, SettingsHistory } from '../../shar
 import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../../shared/catalogue-contracts.js';
 import type { BusinessDay, BusinessDayView } from '../../shared/business-day-contracts.js';
 import type { TableGridView } from '../../shared/table-contracts.js';
+import type { SessionDetail, SessionMutationResult, SessionPreview } from '../../shared/session-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
+  sessionOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<SessionMutationResult | SessionPreview>;
+  sessionDetail(sessionToken: string, id: string, before: number | undefined, context: AuthContext): Promise<SessionDetail & { beforeVersion: number | null }>;
+  sessionHistory(sessionToken: string, before: number | undefined, context: AuthContext): Promise<{ entries: { seq: number; sessionId: string; action: string; at: string }[]; beforeSeq: number | null }>;
+  onTablesChanged(listener: (version: number) => void): () => void;
   tableGrid(sessionToken: string, context: AuthContext): Promise<TableGridView>;
   businessDay(sessionToken: string, context: AuthContext): Promise<BusinessDayView>;
   openBusinessDay(sessionToken: string, csrfToken: string, requestKey: string, input: unknown, context: AuthContext): Promise<BusinessDay>;
@@ -50,6 +55,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
   let stopped = false;
   let closing = false;
   const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
+  const tableListeners = new Set<(version: number) => void>();
   function fail() {
     stopped = true;
     for (const p of pending.values()) p.reject(new AppError('DATABASE_UNAVAILABLE', 503, 'The local database is unavailable.', true));
@@ -57,7 +63,8 @@ export function createExecutor(config: Config): DatabaseExecutor {
   }
   worker.on('error', fail);
   worker.on('exit', fail);
-  worker.on('message', ({ id, result, error }: { id: number; result?: unknown; error?: SerializedError }) => {
+  worker.on('message', ({ id, result, error, event, version }: { id: number; result?: unknown; error?: SerializedError; event?: string; version?: number }) => {
+    if (event === 'tables.changed') { for (const listener of tableListeners) listener(version!); return; }
     const p = pending.get(id); pending.delete(id);
     if (error) p?.reject(new AppError(error.code, error.status, error.message, Boolean(error.retryable), error.retryAfterSeconds, error.fieldErrors));
     else p?.resolve(result);
@@ -69,6 +76,10 @@ export function createExecutor(config: Config): DatabaseExecutor {
     return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
+    onTablesChanged: listener => { tableListeners.add(listener); return () => { tableListeners.delete(listener); }; },
+    sessionOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'sessionOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    sessionDetail: (sessionToken, sessionId, before, context) => request({ type: 'sessionDetail', sessionToken, sessionId, before, context }),
+    sessionHistory: (sessionToken, before, context) => request({ type: 'sessionHistory', sessionToken, before, context }),
     tableGrid: (sessionToken, context) => request({ type: 'tableGrid', sessionToken, context }),
     businessDay: (sessionToken, context) => request({ type: 'businessDay', sessionToken, context }),
     openBusinessDay: (sessionToken, csrfToken, requestKey, input, context) => request({ type: 'openBusinessDay', sessionToken, csrfToken, requestKey, input, context }),

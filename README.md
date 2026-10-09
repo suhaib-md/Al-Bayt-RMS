@@ -43,6 +43,7 @@ Production-mode validation requires `RMS_ENV=production`, an explicit separate `
 - One-time local owner bootstrap, named staff lifecycle, salted adaptive credential hashes, revocable/idle-lockable sessions, CSRF/origin protection, server-side capabilities, five-failure lockout and exact short-lived approval grants.
 - Owner-only versioned settings, fresh save confirmation, immutable history, scheduled effective dates, safe retry/conflict handling and explicit pending/test tax configuration. Saving settings does not activate trading.
 - Local catalogue with stable portions, validated modifiers and explicit charges, staged atomic imports, approved expiring local price overrides, permission-controlled availability and responsive owner/operator menu screens. [P05 evidence](docs/testing/p05-completion.md) records verification; selection review does not save an order.
+- Explicit day opening and durable attributed table sessions, grouped transfer, reviewed atomic merge, bill request and explicit guarded departure/clearance. [Phase 6 evidence](docs/testing/p06-completion.md) records development verification; actual kitchen/financial producer acceptance remains conditional on later phases.
 - Development/training labelled fixtures, environment validation, tests and reproducible build commands.
 - Explicit unconfigured status for printers, backups and Sanity.
 
@@ -83,4 +84,4 @@ The [offline visual reference](design-system/visual-reference.html) contains the
 
 Resolve SRS Section 19 decisions before production configuration; generic development follows the pre-opening exception. Windows 11 is the selected target; actual client hardware remains unverified. Use test data locally and keep production credentials and customer records out of source control.
 
-This folder is a separate Git repository on `main` with an `origin` remote. Reviewed P05 (`5748303`) and P06.1 (`4a99b7d`) are local checkpoints. P06.2 is the current reviewable working-tree slice. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).
+This folder is a separate Git repository on `main` with an `origin` remote. Reviewed P05 (`5748303`), P06.1 (`4a99b7d`) and P06.2 (`a3fa776`) are local checkpoints. Phase 6 development is complete for review, with actual financial/kitchen integration acceptance conditional on the later producer phases. P07 has not started. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).

@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 9 October 2026. **P05.1–P05.5 are implemented, verified and reviewed for development progression.** See [P05 review](../testing/p05-review.md). The user explicitly authorised completing phase 5 after P05.1. Owner-dependent activation, verified owner recovery, final catalogue/tax values and DEC-05 policy remain pending. Formal client acceptance and M1 remain pending. P05 is committed as `5748303`; P06.1 business-day opening is reviewed for development progression; see [review](../testing/p06-1-review.md). P06.1 is committed as `4a99b7d`; P06.2 table configuration/grid is implemented, verified and ready for development review. P06.3 onward has not started.
+Updated: 9 October 2026. P03/P04/P05 and P06.1-P06.2 are reviewed for development progression. P06.2 is committed as `a3fa776`; P06.1 is `4a99b7d`. The user explicitly authorised the entire Phase 6. P06.3-P06.5 development implementation and verification are complete, ready for phase review; see [completion/review evidence](../testing/p06-completion.md) and [session contract](../architecture/table-sessions.md). Full invoice/payment/kitchen integration remains conditional on P07/P08/P11-P14. Client configuration, recovery, accountant/hardware/client acceptance, M1 and production activation remain pending. P07 has not started.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -37,8 +37,11 @@ Updated: 9 October 2026. **P05.1–P05.5 are implemented, verified and reviewed 
 | P05.4 Imports/overrides | Reviewed for development progression | Approved atomic validated imports, durable replay/conflicts, retained local authority and audited override expiry/removal |
 | P05.5 Availability/UI | Reviewed for development progression | Owner maintenance/history, operator browse/review, server availability checks and P07 snapshot contract; client AT-03 pending |
 | P06.1 Business-day opening | Reviewed for development progression | [Opening contract](../architecture/business-day-opening.md), [evidence](../testing/p06-1-business-day-evidence.md); explicit date/counted cash, one active day, durable retry, reminder only |
-| P06.2 Table configuration/grid | Ready for review as a development implementation | [Table-grid contract](../architecture/table-grid.md), [evidence](../testing/p06-2-table-grid-evidence.md); configurable order/labels/seats/zones and projection; real sessions pending |
-| P06.3 onward | Not started | Next after P06.2 review: safe table sessions; no live trading or client acceptance |
+| P06.2 Table configuration/grid | Reviewed for development progression; local checkpoint a3fa776 | [Table-grid contract](../architecture/table-grid.md), [review](../testing/p06-2-review.md); effective configurable labels/seats/zones/order |
+| P06.3 Safe seating | Implemented/verified, ready for phase review | Durable attributed snapshots/assignments, two-device conflicts, replay/restart and committed hints; [P06 evidence](../testing/p06-completion.md) |
+| P06.4 Transfer/group/merge | Implemented/verified, ready for phase review; financial acceptance conditional | Preview/revalidation, atomic merge and retained identities; actual issued-document regression remains P11/P12 |
+| P06.5 Release/clearance | Generic contracts/guards implemented/verified, ready for phase review; integrated acceptance conditional | Explicit departure/clearance, unknown-work block, allowed fresh owner exception; actual producer/settlement/close integration remains P07/P08/P11-P14 |
+| P07 onward | Not started | Next eligible after phase review: P07.1 only; no M1 or live-trading approval |
 
 ## Working process
 
@@ -318,3 +321,39 @@ Approved design additions/exceptions (if any): None; existing table-tile/panel/f
 Known limitations / defects / blockers: No unresolved defect within configuration/grid scope. Actual API has no assignment facts and seating disabled. P06.3 must persist sessions/unique assignments/table snapshots and feed committed facts; P11/P12/P06.5 complete billing/settlement/clearance. Actual persisted session history and full TBL-02/04/05 acceptance are not claimed. Final count/labels/capacities/zones/order, policies and hardware/client validation remain pending. No optional floor plan.
 User review outcome: Concrete P06.2 development deliverable ready for review; P06.2 remains uncommitted. No client approval or go-live implied.
 Next eligible subphase: P06.3 — safe table sessions across devices, after P06.2 review. Stop here.
+
+
+## Phase 6 completion records - 9 October 2026
+
+The user explicitly requested review/commit and completion of the entire P06. P06.2 review/checkpoint `a3fa776` passed 55 backend/54 browser checks before this implementation. P06.1-P06.2 earlier records are historical; their statements that sessions were unavailable are superseded by these records. Shared verification/environment: [completion report](../testing/p06-completion.md), [session contract](../architecture/table-sessions.md), 65 backend tests/build and 66 browser scenarios, isolated TEST/TRAINING installations on developer Windows/Node 24.18.0/Edge. No applied earlier migration or operational data was reset.
+
+### P06.3 - Safe session opening
+
+- Status: implemented, verified, ready for phase review. User-authorised scope: whole Phase 6; P05/P06.1/2 and P03/P04 command/access prerequisites reviewed for development progression.
+- SRS: TBL-02/04, DAT-01-03, SEC-01/07; AT-04 seating subset. DEC-03/05/07/13 remain deferred via Q03/12/21/26/29; no client approval invented.
+- Changes/files: shared session/table/auth contracts; table-sessions domain; additive migration 8; worker/executor/protected API/committed socket hints; Tables/SessionActions UI; unit/HTTP/browser fixtures and evidence.
+- Schema/configuration: immutable headers/revisions/events, unique current assignment per table, snapshot identity/attribution and active day linkage. Optional writer setting preserves omitted legacy JSON/fingerprints; pending means owner-only. All session origins TEST; production writes reject.
+- Verification procedure and actual result: strict guest/capacity/free-table/staff/current-version rejection, simultaneous real HTTP seating (one 201/one 409), restart/replay/immutability, migration 7 to 8 record preservation and authenticated version-only hints pass. Browser seating/group attribution/refresh/identical uncertain retry, role policy and stale/disconnected review pass. Expected results match actual; paths/commands in shared evidence.
+- Design sources/states: README evidence labels; handoff global/Tables/dialog/forms/accessibility; visual-spec typography/geometry/motion; components reuse/states; audit adaptations; brand/RMS/Tailwind/JSON tokens, visual reference and qa/1440-tables.png. Affected table details, seat modal, confirmation, linked guest errors, loading/failed/disabled/uncertain/stale/disconnected/saved/history. Actual 1366x768, 1024, 768, 390 and 683px renders, focus wrap/Escape/return, at least 44px targets, no overflow, reduced motion and sampled at least 4.5:1 text contrast; screenshots in docs/testing/evidence/p06/. No design exception.
+- Known limits: guest technical bound 1000, combined configured capacity, 500 staff choices and conservative global conflicts require final scale review. No authoritative order writer yet. User review outcome: concrete deliverable ready for phase review; client acceptance pending. Next within authorised phase: P06.4, completed below.
+
+### P06.4 - Transfer/group/merge
+
+- Status: implemented, verified, ready for phase review; real financial acceptance conditional. Whole-phase scope allows progression after P06.3 development checks.
+- SRS: TBL-03/04, DAT-01-03, issued-identity contribution to AT-04; prerequisite immutable references/command transaction and attributed sessions available.
+- Changes/files: server preview/token/revalidation and merge lineage, assignment/history changes, dependency-reference types, operator transfer/group/merge dialog, focused domain/HTTP/browser tests.
+- Schema/configuration: source becomes merged, target keeps identity and combined tables/guests. Original order/session links and invoice reference pairs are immutable. Combined capacity/1000-guest bound validated; stricter captured clearance wins. Linked unknown/conflicting evidence blocks merge.
+- Verification expected/actual: stale proposals reject; failure rolls back both revisions/pointers/lineage/audit/result; two-device merge gives one success; no orphan/double occupancy. Grouped transfer retains identity and old labels. Chained merge, deduplicated consistent invoice references and later source work invalidate target previews. TEST identity preview and actual empty-session UI merge pass. Shared commands/evidence document every result.
+- Design: same source files and viewport gate as P06.3; affected reasons, free/occupied target choices, source/target/table/guest preview, linked order/invoice IDs and simulation labels, confirmation/error/pending/conflict/history. Desktop previews and responsive seat/dialog conventions visually checked; no new pattern/exception.
+- Known limits: these are internal reference/simulator regressions, not actual issued invoices. P11/P12 must prove split/issued-document/payment identities and allocations without rewriting them. Q03/21/26/29 and DEC-03/05/07 remain final configuration. User review: phase review pending. Next within authorised phase: P06.5, completed below.
+
+### P06.5 - Release/clearance and dependency guards
+
+- Status: generic contract/guards implemented and verified, ready for phase review; integrated financial/kitchen acceptance conditional as AGENTS P06.5 requires. Whole P06 scope; current session/preview/approval primitives available.
+- SRS: TBL-05, DAT-01-03, SEC-01/07 and AT-11 prepaid dine-in contract subset. Q12/26/28, DEC-05/07 remain unanswered. Pending policy requires staff clearance and disables owner exceptions; departure-confirmed alternative and explicitly permitted owner exception are typed settings, not client approvals.
+- Changes/files: internal atomic order/work producer boundary, exact work summaries, release previews/guards, fresh exact approval consumption/audit, departure/clearance/exception UI, retained work/history and domain/HTTP/browser evidence.
+- Schema/configuration: internal order refs/work revisions contain identity and verification coverage, not an implemented ledger. No browser state-injection route. Release closes only the session/removes current assignments; work and balances remain. Snapshot clearance survives settings changes; effective exception policy/grant checked at write. Simulation rejected for production verification; production sessions blocked.
+- Verification expected/actual: simulated prepaid kitchen work stays occupied and blocks release; resolved work still needs explicit departure/required clearance. Unknown/conflicting verification cannot be bypassed. A permitted exact fresh owner grant with 29-paise unresolved balance is consumed atomically; failure preserves grant/occupancy; replay gives original result without re-consuming. After exception, work/balance/invoice identity remains unchanged. Alternate departure policy suppresses awaiting-clearance but never frees occupancy automatically. Expected results pass; shared report/PNG evidence and masked approval screen retained.
+- Design: same source files; affected readable dependency counts/amounts, required/optional clearance, blockers, owner reauthentication, disabled/pending/error/confirmed/retry states and recorded outstanding work. Actual renders inspected, focus/contrast/touch/reflow/reduced-motion checks pass. No exception.
+- Known limits/blockers: actual order/KOT/invoice/payment/refund producers and full prepaid/settlement/day-close guards must be integrated in P07/P08/P11/P12/P13/P14, with real financial regression and client/accountant review. They remain explicitly conditional, not marked accepted. No automatic close or cash/billing/production workflow introduced.
+- User review outcome: complete Phase 6 development deliverable ready for phase review; final acceptance/M1/go-live not claimed. Next eligible subphase: P07.1 after review. Stop at Phase 6 boundary.

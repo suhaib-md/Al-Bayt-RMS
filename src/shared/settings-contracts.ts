@@ -22,7 +22,7 @@ export const settingsSchema = z.object({
     kotCopies: z.number().int().min(1).max(5), billCopies: z.number().int().min(1).max(5),
   }).strict(),
   day: z.object({
-    cutoffReminder: time.nullable(), clearance: z.enum(['pending', 'staff-confirmed']),
+    cutoffReminder: time.nullable(), clearance: z.enum(['pending', 'staff-confirmed', 'departure-confirmed']),
     carryForward: z.enum(['pending', 'block', 'approved-exceptions']), openingFloatPaise: paise.nullable(),
     // Preserve omitted legacy fields in saved payloads and durable request fingerprints.
     varianceLimitPaise: paise.nullable(), openingDateWindowDays: z.number().int().min(0).max(30).nullable().optional(),
@@ -31,6 +31,8 @@ export const settingsSchema = z.object({
     operatorDiscountPaise: paise.nullable(), operatorDiscountBps: basisPoints.nullable(),
     availabilityWriter: z.enum(['pending', 'owner', 'operator']), businessDayOpener: z.enum(['pending', 'owner', 'operator']).optional(),
     sentCancellationApproval: z.enum(['pending', 'owner']), refundApproval: z.enum(['pending', 'owner']),
+    tableReleaseException: z.enum(['pending', 'disabled', 'owner']).optional(),
+    tableSessionWriter: z.enum(['pending', 'owner', 'operator']).optional(),
   }).strict(),
   financial: z.object({
     status: z.enum(['pending', 'test', 'approved']), registration: z.enum(['pending', 'registered', 'unregistered']),

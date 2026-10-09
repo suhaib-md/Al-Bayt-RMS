@@ -4,6 +4,7 @@ import type { ApprovalBinding } from '../shared/auth-contracts';
 import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../shared/catalogue-contracts';
 import type { BusinessDay, BusinessDayView, OpenBusinessDayInput } from '../shared/business-day-contracts';
 import type { TableGridView } from '../shared/table-contracts';
+import type { SessionDetail, SessionMutationResult, SessionPreview } from '../shared/session-contracts';
 
 interface Envelope<T> { data: T }
 interface ErrorEnvelope { error?: { code?: string; message?: string; fieldErrors?: Record<string, string> } }
@@ -28,6 +29,11 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
 }
 
 export const api = {
+  sessionPreview: (body: unknown, csrf: string) => request<SessionPreview>('/api/v1/tables/sessions/preview', { method: 'POST', body, csrf }),
+  sessionWrite: (operation: string, payload: unknown, approvalToken: string | null, csrf: string, requestKey: string) => request<SessionMutationResult>(`/api/v1/tables/sessions/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey }),
+  sessionDetail: (id: string, before?: number) => request<SessionDetail & { beforeVersion: number | null }>(`/api/v1/tables/sessions/${encodeURIComponent(id)}${before ? `?beforeVersion=${before}` : ''}`),
+  sessionHistory: (before?: number) => request<{ entries: { seq: number; sessionId: string; action: string; at: string }[]; beforeSeq: number | null }>(`/api/v1/tables/sessions/history${before ? `?beforeSeq=${before}` : ''}`),
+  approveTableException: (loginId: string, credential: string, binding: ApprovalBinding, csrf: string) => request<{ approvalToken: string }>('/api/v1/approvals', { method: 'POST', csrf, body: { approverLoginId: loginId, approverCredential: credential, binding } }),
   tableGrid: () => request<TableGridView>('/api/v1/tables'),
   businessDay: () => request<BusinessDayView>('/api/v1/business-day'),
   openBusinessDay: (body: OpenBusinessDayInput, csrf: string, requestKey: string) => request<BusinessDay>('/api/v1/business-day/open', { method: 'POST', body, csrf, requestKey }),

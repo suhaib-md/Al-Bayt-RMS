@@ -1,0 +1,196 @@
+{
+  "date": "2026-10-09",
+  "scope": "P06.3-P06.5 development, whole Phase 6 reviewed checkpoint",
+  "environment": "Developer Windows / Node 24.18.0 / Microsoft Edge / isolated TEST and TRAINING",
+  "backend": {
+    "command": "npm run check",
+    "passed": 65,
+    "failed": 0,
+    "typecheck": "passed",
+    "clientServerBuildAndManifest": "passed",
+    "schema": 8
+  },
+  "browser": {
+    "command": "npm run test:browser",
+    "passed": 66,
+    "failed": 0,
+    "suites": {
+      "browser-results.json": {
+        "passed": 21,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "durationMs": 65763.692
+      },
+      "catalogue-browser-results.json": {
+        "passed": 10,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "durationMs": 44999.278
+      },
+      "business-day-browser-results.json": {
+        "passed": 9,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "durationMs": 32848.539
+      },
+      "tables-browser-results.json": {
+        "passed": 14,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "durationMs": 39326.64000000001
+      },
+      "sessions-browser-results.json": {
+        "passed": 12,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "durationMs": 42349.054
+      }
+    }
+  },
+  "design": {
+    "sources": [
+      "design-system/README.md",
+      "design-system/docs/rms-ui-handoff.md",
+      "design-system/docs/visual-spec.md",
+      "design-system/docs/components-and-interactions.md",
+      "design-system/docs/audit-and-differences.md",
+      "design-system/tokens/",
+      "design-system/visual-reference.html",
+      "design-system/qa/1440-tables.png"
+    ],
+    "viewportWidths": [
+      1366,
+      1024,
+      768,
+      390,
+      683
+    ],
+    "manualComparison": "Actual desktop/mobile dialog and linked-preview renders inspected; vertical modal scrolling is intentional. Current token typography, spacing, semantic cues and hierarchy retained.",
+    "checks": [
+      "keyboard focus wrap/Escape/return",
+      "associated guest/reason errors",
+      "44px controls/checkbox-label rows",
+      "no horizontal page overflow",
+      "sampled dialog text contrast at least 4.5:1",
+      "reduced motion",
+      "loading/error/disabled/uncertain/stale/disconnected/confirmed/history states"
+    ],
+    "exceptions": []
+  },
+  "screenshots": [
+    {
+      "file": "sessions-conflict-hint.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "9314379266bb8eaef3f018e8ac7dbe1a998cd62762120dfed03d00f13b494131"
+    },
+    {
+      "file": "sessions-disconnected-draft.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "95406a318d689ff9b7015bcadb0a2355cac1a683ca42051c0dd36d8f7d9aa8b9"
+    },
+    {
+      "file": "sessions-owner-exception.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "708a26379b3a674d95aa100424ffeaf3c4d7725cfcbb6eef926b0368e4bdbd4d"
+    },
+    {
+      "file": "sessions-detail-error.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "d661fc501802358a81115080d55cd1bc0ab3996a1bdc76d92c0a5b51b7b81498"
+    },
+    {
+      "file": "sessions-detail-loading.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "54ab55d51c95b317cb3dd426b0653dd067a6758240983ca9a709f6f50e9d68da"
+    },
+    {
+      "file": "sessions-unconfirmed-retry.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "0e2d5654e7ce34b50d939a650a23b4ca239e740d6b9146dffcc21246ad5896d1"
+    },
+    {
+      "file": "sessions-linked-identity-preview.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "374dfccb54c8eddcb26acf67b145c1298de46827d1fd83cbb71cd9670df6a110"
+    },
+    {
+      "file": "sessions-prepaid-kitchen-block.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "5a7e1a10007d9a6e6d67c3f0168d6b8ffb48e8caa255f327c3921f84aac852d0"
+    },
+    {
+      "file": "sessions-seat-invalid-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "7af782b95a00c8675c3fcbdd9edbc23be1b5975c5ad9bc760928954e1b8e1b6d"
+    },
+    {
+      "file": "sessions-seat-invalid-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "ceff23b9c77aaf38fce590753b79edca69f10872312330d6fa4d0765b2a4937b"
+    },
+    {
+      "file": "sessions-seat-invalid-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "401c736c4645eb16efbbc24cd3766cdc71fa17e69fd23f2e4fc6b37ce6485bb2"
+    },
+    {
+      "file": "sessions-seat-invalid-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "9c24be0bfc00428001a894f94fb1bc6ae45759757bdcfb5ce8d76bf7181c5c5d"
+    },
+    {
+      "file": "sessions-seat-invalid-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "8693c7bf91b87ee8e7c715199c8b09f0b3af5322317697dae73f8b5c54a91332"
+    },
+    {
+      "file": "sessions-group-preview.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "4c3f160d0466f9524bf5d8309f0436c9dbb257ed2ca379dae9265cab8768075e"
+    },
+    {
+      "file": "sessions-merge-preview.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "9ac960a81a7441f1b7cf5358b6503fd28423d2aaccfad7d1a5ee64d5169b37ee"
+    },
+    {
+      "file": "sessions-recorded-history.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "6ffcae2b232d503bfe9ee48380a0a44a47988b478f70067f003fbbc84159e082"
+    }
+  ],
+  "limits": [
+    "Full kitchen/order/issued-document/payment/refund/close producer acceptance conditional on P07/P08/P11-P14",
+    "Final client policies, accountant/hardware acceptance and production activation pending",
+    "No remote push or deployment",
+    "No fixture credentials, raw traces or operational database in retained evidence"
+  ],
+  "documentation": {
+    "checkedFiles": 12,
+    "localLinks": 273,
+    "missingLinks": 0,
+    "uniqueSrsMappings": 208,
+    "whitespaceCheck": "git diff --check passed"
+  }
+}

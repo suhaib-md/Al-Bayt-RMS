@@ -87,11 +87,11 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| TBL-01 | P06.2 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Approved labels/capacities/zones/order, ID/archive and historical snapshot tests; real sessions later | Development configuration/grid verified; client acceptance pending | [P06.2 evidence](../testing/p06-2-table-grid-evidence.md) |
-| TBL-02 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client session opening and authoritative indicators; synthetic presentation evidence only in P06.2 | Session implementation pending; state display subset verified | [P06.2 evidence](../testing/p06-2-table-grid-evidence.md); actual sessions not yet recorded |
-| TBL-03 | P06.4 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
-| TBL-04 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
-| TBL-05 | P06.5 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
+| TBL-01 | P06.2 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Effective labels/capacities/zones/order, stable IDs/archive, persisted historical snapshots | Development configuration/history verified; client acceptance pending | [P06 evidence](../testing/p06-completion.md) |
+| TBL-02 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Durable guest/staff sessions, actual indicators, explicit bill request, alternate clearance policy | Generic development verified; financial integration/client acceptance conditional | [P06 evidence](../testing/p06-completion.md) |
+| TBL-03 | P06.4 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Group/transfer, previewed atomic merge, retained original links and invoice reference pairs | Generic development verified; actual issued-invoice regressions remain P11/P12 | [P06 evidence](../testing/p06-completion.md) |
+| TBL-04 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Real two-device HTTP seating/merge, unique occupancy, optimistic stale conflicts and committed hints | Development concurrency verified; client-device acceptance pending | [P06 evidence](../testing/p06-completion.md) |
+| TBL-05 | P06.5 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Explicit departure/clearance; unknown-work block; exact fresh exception retains obligations; simulated prepaid guards | Generic contracts verified; actual kitchen/financial acceptance conditional on P07/P08/P11-P14 | [P06 evidence](../testing/p06-completion.md) |
 
 ## ORD
 
@@ -310,14 +310,14 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 | AT-01 | P21.2 | undefined | AT-01 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-02 | P04.5 | undefined | AT-02 | Execute exact SRS scenario; record expected/actual result and client evidence | Development backend and browser subset passed; later P19/client evidence pending | [P04 evidence](../testing/p04-development-evidence.md); [HTTP boundary test](../../tests/auth-api.test.ts) |
 | AT-03 | P05.5 | P07.1, P16.2 | AT-03 | Execute exact SRS scenario; record expected/actual result and client evidence | P05 synthetic catalogue subset verified; unavailable/archive/portions/modifiers/import and historical snapshot tests pass; real saved-order/client acceptance pending | [P05 evidence](../testing/p05-completion.md); [catalogue contract](../architecture/local-catalogue.md) |
-| AT-04 | P07.4 | undefined | AT-04 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-04 | P07.4 | P06.3, P06.4, P11.6 | AT-04 | Execute exact SRS scenario; record expected/actual result and client evidence | P06 seating/transfer/merge and reference-identity subset verified; actual order edits/issued documents/client acceptance pending | [P06 evidence](../testing/p06-completion.md) |
 | AT-05 | P08.1 | undefined | AT-05 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-06 | P15.2 | undefined | AT-06 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-07 | P15.3 | undefined | AT-07 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-08 | P10.5 | undefined | AT-08 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-09 | P12.4 | undefined | AT-09 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-10 | P12.6 | undefined | AT-10 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
-| AT-11 | P12.5 | undefined | AT-11 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
+| AT-11 | P12.5 | P06.5, P07.5, P08.1 | AT-11 | Execute exact SRS scenario; record expected/actual result and client evidence | P06 explicit release/simulated prepaid dependency contract verified; actual kitchen/financial acceptance conditional | [P06 evidence](../testing/p06-completion.md) |
 | AT-12 | P13.5 | undefined | AT-12 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-13 | P15.6 | undefined | AT-13 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |
 | AT-14 | P14.5 | undefined | AT-14 | Execute exact SRS scenario; record expected/actual result and client evidence | Pending verification | Not yet recorded |

@@ -2,6 +2,7 @@ export type StaffRole = 'owner' | 'operator' | 'kitchen';
 export type CredentialKind = 'password' | 'pin';
 export type Capability =
   | 'tables.view'
+  | 'tables.manage'
   | 'business-day.view'
   | 'business-day.open'
   | 'staff.manage'

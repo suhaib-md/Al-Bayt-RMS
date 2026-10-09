@@ -1,5 +1,7 @@
 # P06.2 — Table configuration and grid
 
+**Historical P06.2 slice:** its unavailable seating/schema-7 statements describe that checkpoint. [Phase 6 sessions](table-sessions.md) now supersede them with persisted assignments, schema 8 and guarded actions.
+
 9 October 2026. Development implementation for TBL-01 and presentation/internal projection contributions to TBL-02/04/05. P06.1 is reviewed and committed as `4a99b7d`. Final client inventory/policy and operational session acceptance remain pending.
 
 ## Configuration authority and history

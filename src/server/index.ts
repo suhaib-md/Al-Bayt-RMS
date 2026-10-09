@@ -40,6 +40,10 @@ staffNamespace.use((socket, next) => {
     .catch(() => next(new Error('AUTH_REQUIRED')));
 });
 staffNamespace.on('connection', socket => { socket.emit('session:ready', { authenticated: true }); });
+executor.onTablesChanged(version => {
+  for (const socket of staffNamespace.sockets.values()) void executor.session(String(socket.data.token ?? ''), { requestId: `table-hint-${socket.id}`, sourceHash: 'table-hint' }, false, false, false)
+    .then(session => { if (session.capabilities.includes('tables.view')) socket.emit('tables.changed', { version }); }).catch(() => socket.disconnect(true));
+});
 const sessionTimer = setInterval(() => {
   for (const socket of staffNamespace.sockets.values()) {
     void executor.session(String(socket.data.token ?? ''), { requestId: `socket-check-${socket.id}`, sourceHash: 'socket-recheck' }, false, false, false)

@@ -260,3 +260,9 @@ h1, h2, h3 { margin: 0; }
 .table-warning { color: var(--rms-danger); }.table-detail { min-width: 0; }
 .tables-screen .ab-banner { overflow-wrap: anywhere; }
 .tables-screen button:disabled { opacity: 1; color: var(--rms-muted); background: var(--rms-canvas); }
+.session-actions { margin-top: 16px; }.session-dialog { width: min(640px, calc(100% - 32px)); max-height: 85dvh; overflow: auto; margin: auto; color: var(--rms-text); }
+.session-dialog::backdrop { background: color-mix(in srgb, var(--rms-frame) 60%, transparent); }
+.session-dialog[open] { display: grid; gap: 16px; }.session-dialog fieldset { display: grid; gap: 16px; min-width: 0; border: 0; margin: 0; padding: 0; }
+.session-dialog p { margin: 0; }.session-dialog button:disabled { opacity: 1; color: var(--rms-muted); background: var(--rms-canvas); }
+.session-dialog :focus-visible { outline: 2px solid var(--rms-text); outline-offset: 3px; }.session-preview { border-top: 1px solid var(--rms-divider); padding-top: 16px; display: grid; gap: 12px; }
+.work-review { display: grid; gap: 8px; overflow-wrap: anywhere; }.session-history { display: grid; gap: 16px; min-width: 0; }.session-history > div { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rms-divider); overflow-wrap: anywhere; }

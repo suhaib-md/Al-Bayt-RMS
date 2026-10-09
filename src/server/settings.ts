@@ -24,7 +24,7 @@ function pending(settings: RestaurantSettings | undefined): string[] {
     ...(settings.hours.length !== 7 ? ['Trading hours'] : []), ...(!settings.tables.some(table => table.active) ? ['Tables'] : []),
     ...(settings.printing.mode !== 'device-pending-verification' ? ['Printing'] : ['Printer hardware verification']),
     ...(settings.day.openingDateWindowDays == null || Object.values(settings.day).some(value => value === null || value === 'pending') ? ['Business day'] : []),
-    ...(!settings.limits.businessDayOpener || Object.values(settings.limits).some(value => value === null || value === 'pending') ? ['Permission limits'] : []),
+    ...(!settings.limits.businessDayOpener || !settings.limits.tableSessionWriter || !settings.limits.tableReleaseException || Object.values(settings.limits).some(value => value === null || value === 'pending') ? ['Permission limits'] : []),
     ...(settings.financial.status !== 'approved' ? ['Accountant-approved billing'] : []),
     ...(settings.origin === 'test' ? ['Replace test settings with confirmed client values'] : []),
   ];
@@ -66,6 +66,8 @@ export function saveSettings(db: DatabaseSync, config: Config, token: string, cs
     if ((latest?.version ?? 0) !== payload.expectedVersion) throw new AppError('VERSION_CONFLICT', 409, 'Settings changed. Reload and review them before saving.');
     const submittedIds = new Set(payload.settings.tables.map(table => table.id));
     if (latest?.settings.tables.some(table => !submittedIds.has(table.id))) throw new AppError('INVALID_SETTINGS', 422, 'Saved tables must retain their identifiers. Archive unused tables instead of removing them.', false, undefined, { 'settings.tables': 'Keep saved table identifiers; archive unused tables.' });
+    // Older-schema fixtures have no session table; deployed runtime validates the latest schema.
+    if (db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='table_assignments'").get()) for (const table of payload.settings.tables) if (!table.active && db.prepare('SELECT 1 FROM table_assignments WHERE table_id=?').get(table.id)) throw new AppError('TABLE_OCCUPIED', 409, 'An occupied table cannot be archived. Release or transfer its session first.');
     const effectiveAt = payload.effectiveAt ?? at;
     if (payload.effectiveAt && (effectiveAt < at || new Date(effectiveAt).toISOString() !== effectiveAt)) throw new AppError('INVALID_EFFECTIVE_DATE', 422, 'Choose a valid future effective time or apply on save.');
     if (latest && effectiveAt < latest.effectiveAt) throw new AppError('INVALID_EFFECTIVE_DATE', 422, 'A later revision is already scheduled. Choose an effective time at or after it.');

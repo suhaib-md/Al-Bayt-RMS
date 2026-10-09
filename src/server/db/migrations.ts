@@ -194,4 +194,31 @@ export const migrations = [{
     CREATE TRIGGER active_day_no_update BEFORE UPDATE ON active_business_day BEGIN SELECT RAISE(ABORT,'Day closing is not implemented'); END;
     CREATE TRIGGER active_day_no_delete BEFORE DELETE ON active_business_day BEGIN SELECT RAISE(ABORT,'Day closing is not implemented'); END;
   `,
+}, {
+  version: 8,
+  name: 'durable_table_sessions_and_work_boundary',
+  sql: `
+    CREATE TABLE table_sessions (id TEXT PRIMARY KEY, day_id TEXT NOT NULL REFERENCES business_days(id), opened_by TEXT NOT NULL REFERENCES staff(id), opened_at TEXT NOT NULL, origin TEXT NOT NULL CHECK(origin='test')) STRICT;
+    CREATE TABLE table_session_revisions (session_id TEXT NOT NULL REFERENCES table_sessions(id), version INTEGER NOT NULL CHECK(version>0), created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), reason TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), PRIMARY KEY(session_id,version)) STRICT;
+    CREATE TABLE table_assignments (table_id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES table_sessions(id)) STRICT;
+    CREATE INDEX idx_table_assignment_session ON table_assignments(session_id);
+    CREATE TABLE table_session_merges (source_id TEXT PRIMARY KEY REFERENCES table_sessions(id), target_id TEXT NOT NULL REFERENCES table_sessions(id), CHECK(source_id<>target_id)) STRICT;
+    CREATE INDEX idx_session_merge_target ON table_session_merges(target_id);
+    CREATE TABLE table_session_events (seq INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL REFERENCES table_sessions(id), action TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), created_at TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json))) STRICT;
+    CREATE TABLE session_order_refs (order_id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES table_sessions(id)) STRICT;
+    CREATE INDEX idx_session_order_refs ON session_order_refs(session_id);
+    CREATE TABLE session_work_revisions (order_id TEXT NOT NULL REFERENCES session_order_refs(order_id), version INTEGER NOT NULL CHECK(version>0), created_at TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), PRIMARY KEY(order_id,version)) STRICT;
+    CREATE TRIGGER table_sessions_no_update BEFORE UPDATE ON table_sessions BEGIN SELECT RAISE(ABORT,'Session headers are immutable'); END;
+    CREATE TRIGGER table_sessions_no_delete BEFORE DELETE ON table_sessions BEGIN SELECT RAISE(ABORT,'Session headers are retained'); END;
+    CREATE TRIGGER session_revisions_no_update BEFORE UPDATE ON table_session_revisions BEGIN SELECT RAISE(ABORT,'Session history is immutable'); END;
+    CREATE TRIGGER session_revisions_no_delete BEFORE DELETE ON table_session_revisions BEGIN SELECT RAISE(ABORT,'Session history is retained'); END;
+    CREATE TRIGGER session_events_no_update BEFORE UPDATE ON table_session_events BEGIN SELECT RAISE(ABORT,'Session events are immutable'); END;
+    CREATE TRIGGER session_events_no_delete BEFORE DELETE ON table_session_events BEGIN SELECT RAISE(ABORT,'Session events are retained'); END;
+    CREATE TRIGGER session_merges_no_update BEFORE UPDATE ON table_session_merges BEGIN SELECT RAISE(ABORT,'Session lineage is immutable'); END;
+    CREATE TRIGGER session_merges_no_delete BEFORE DELETE ON table_session_merges BEGIN SELECT RAISE(ABORT,'Session lineage is retained'); END;
+    CREATE TRIGGER session_refs_no_update BEFORE UPDATE ON session_order_refs BEGIN SELECT RAISE(ABORT,'Original order/session links are immutable'); END;
+    CREATE TRIGGER session_refs_no_delete BEFORE DELETE ON session_order_refs BEGIN SELECT RAISE(ABORT,'Original order/session links are retained'); END;
+    CREATE TRIGGER session_work_no_update BEFORE UPDATE ON session_work_revisions BEGIN SELECT RAISE(ABORT,'Work snapshots are immutable'); END;
+    CREATE TRIGGER session_work_no_delete BEFORE DELETE ON session_work_revisions BEGIN SELECT RAISE(ABORT,'Work snapshots are retained'); END;
+  `,
 }] as const;

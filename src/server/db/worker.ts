@@ -8,6 +8,7 @@ import { AppError, safeError } from '../errors.js';
 import { readSettings, readSettingsRevision, saveSettings, settingsHistory } from '../settings.js';
 import { readBusinessDay, openBusinessDay } from '../business-day.js';
 import { readTableGrid } from '../tables.js';
+import { mutateSession, previewSession, readSessionDetail, sessionHistory, tableGridVersion } from '../table-sessions.js';
 import { readCatalogue, validateCatalogue, importCatalogue, setAvailability, setOverride, previewSelection, catalogueHistory } from '../catalogue.js';
 import {
   bootstrapOwner, createStaff, grantApproval, listStaff, lockSession, login, logout, readSession,
@@ -35,6 +36,9 @@ function protectedSession(message: Message) {
 
 async function execute(message: Message) {
   switch (message.type) {
+    case 'sessionOperation': return retryBusy(() => message.operation === 'preview' ? previewSession(db, config, token(message), csrf(message), message.input, context(message)) : mutateSession(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
+    case 'sessionDetail': return readSessionDetail(db, config, token(message), String(message.sessionId), message.before as number | undefined, context(message));
+    case 'sessionHistory': return sessionHistory(db, config, token(message), message.before as number | undefined, context(message));
     case 'tableGrid': return retryBusy(() => readTableGrid(db, config, token(message), context(message)));
     case 'businessDay': return retryBusy(() => readBusinessDay(db, config, token(message), context(message)));
     case 'openBusinessDay': return retryBusy(() => openBusinessDay(db, config, token(message), csrf(message), String(message.requestKey ?? ''), message.input, context(message)));
@@ -83,7 +87,10 @@ async function execute(message: Message) {
 
 parentPort!.on('message', (message: Message) => { queue = queue.then(async () => {
   try {
-    parentPort!.postMessage({ id: message.id, result: await execute(message) });
+    const before = message.type === 'close' ? 0 : tableGridVersion(db);
+    const result = await execute(message);
+    if (message.type !== 'close') { const version = tableGridVersion(db); if (version !== before) parentPort!.postMessage({ event: 'tables.changed', version }); }
+    parentPort!.postMessage({ id: message.id, result });
     if (message.type === 'close') parentPort!.close();
   }
   catch (error) {

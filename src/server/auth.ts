@@ -30,8 +30,8 @@ const bindingSchema = z.object({
 }).strict();
 
 const roleCapabilities: Record<StaffRole, Capability[]> = {
-  owner: ['staff.manage', 'sessions.revoke', 'approvals.grant', 'settings.view', 'settings.manage', 'orders.manage', 'kitchen.manage', 'billing.manage', 'reports.view', 'business-day.view', 'business-day.open', 'tables.view'],
-  operator: ['orders.manage', 'billing.manage', 'business-day.view', 'business-day.open', 'tables.view'],
+  owner: ['staff.manage', 'sessions.revoke', 'approvals.grant', 'settings.view', 'settings.manage', 'orders.manage', 'kitchen.manage', 'billing.manage', 'reports.view', 'business-day.view', 'business-day.open', 'tables.view', 'tables.manage'],
+  operator: ['orders.manage', 'billing.manage', 'business-day.view', 'business-day.open', 'tables.view', 'tables.manage'],
   kitchen: ['kitchen.manage'],
 };
 
