@@ -33,7 +33,7 @@ Each question starts **Deferred / unanswered** unless its wording records an exi
 | Q18 | Which KDS devices, screen sizes, sound capability and mounting locations will be used? | DEC-02 |
 | Q19 | What private/guest network separation, router coverage and stable addressing are available? Who manages HTTPS device trust? | DEC-02 |
 | Q20 | Who controls host sleep/lid/update settings, and what backup power supports router/printers as well as laptop? | DEC-01/02 |
-| Q21 | Confirm final table labels, zones, capacities and count; the 10–12 four-seat estimate is adjustable, not final inventory. | DEC-03 |
+| Q21 | Confirm final English table labels, zones, capacities, count and grid order; is the 100-definition bound including archives sufficient? The 10–12 four-seat estimate is adjustable, not final inventory. | DEC-03/13 |
 
 ## C. Menu, permissions and operating policy
 
@@ -98,3 +98,5 @@ Verified by/date:
 Review the complete questionnaire during P21 configuration/UAT preparation, preferably before final packaging when answers are available. Resolve relevant answers before production use, not after first live sales. Outstanding client decisions do not prevent implementing configurable generic logic against synthetic fixtures. They do prevent claiming final client configuration/hardware acceptance.
 
 **P06.1 assumption link (5 October 2026):** Q26/Q28 and DEC-05/07 remain deferred. Pending opening permission is owner-only; the labelled pending date window is today/yesterday, configurable to 0–30 previous days. Counted float must be entered explicitly, including zero; the saved float is independent of the settings reference. An explicitly configured cutoff is a following-day IST reminder only. All nonproduction openings are TEST records; production opening is blocked until the final activation gate. Confirm actual permission, date/float bounds and reminder policy before live trading. See the [opening contract](../architecture/business-day-opening.md).
+
+**P06.2 assumption link (9 October 2026):** Q21/DEC-03/13 remains unanswered. No actual count is inferred: owner-entered settings supply labels, 1–100 seats, optional zones and array/grid order; saved IDs are retained and unused rows archived. The bound is 100 definitions including archives. Browser rehearsal explicitly configures TEST tables and labels simulated session states; no operational seating or clearance policy is chosen. Q12/DEC-07 remains the later departure/clearance obligation. See [table-grid contract](../architecture/table-grid.md).

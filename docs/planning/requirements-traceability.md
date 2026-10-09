@@ -87,8 +87,8 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| TBL-01 | P06.2 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
-| TBL-02 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
+| TBL-01 | P06.2 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Approved labels/capacities/zones/order, ID/archive and historical snapshot tests; real sessions later | Development configuration/grid verified; client acceptance pending | [P06.2 evidence](../testing/p06-2-table-grid-evidence.md) |
+| TBL-02 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client session opening and authoritative indicators; synthetic presentation evidence only in P06.2 | Session implementation pending; state display subset verified | [P06.2 evidence](../testing/p06-2-table-grid-evidence.md); actual sessions not yet recorded |
 | TBL-03 | P06.4 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
 | TBL-04 | P06.3 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |
 | TBL-05 | P06.5 | P11.6, P12.5, P14.3 | AT-04, AT-11, AT-14 | Two-client race and session lifecycle tests | Pending verification | Not yet recorded |

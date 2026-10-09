@@ -172,7 +172,7 @@ export function SettingsScreen({ session, connected, onSessionChanged }: { sessi
           </div>
         </section>
         <section className="ab-panel settings-section" hidden={section !== 'Tables and hours'} aria-labelledby="settings-tables">
-          <h2 className="ab-panel-title" id="settings-tables">Tables and trading hours</h2><p>These settings prepare the table and day workflows. New rows use proposed values for review; confirm seats and hours before saving.</p>
+          <h2 className="ab-panel-title" id="settings-tables">Tables and trading hours</h2><p>Labels, seats and zones appear in the table grid. Move rows to change its order. New rows use proposed values; confirm seats and hours before saving.</p>
           {!draft.tables.length && <p>No tables configured.</p>}
           {draft.tables.map((table, index) => <div className="settings-row" key={table.id}>
             <div className="form-grid">
@@ -180,7 +180,11 @@ export function SettingsScreen({ session, connected, onSessionChanged }: { sessi
               {field(`tables.${index}.capacity`, 'Seats', props => <Numeric {...props} value={table.capacity} onChange={value => change(next => { next.tables[index].capacity = value ?? NaN; })} />, '1–100 seats.')}
               {input(`tables.${index}.zone`, 'Zone', table.zone, value => change(next => { next.tables[index].zone = value; }), 40)}
               {choices(`tables.${index}.active`, 'Table status', String(table.active), [['true', 'Active'], ['false', 'Archived']], value => change(next => { next.tables[index].active = value === 'true'; }), 'Archive unused tables; previous revisions keep their labels and capacity.')}
-            </div><p className="ab-muted">Table {index + 1}</p>
+            </div><p className="ab-muted">Grid position {index + 1} · {table.active ? 'Active' : 'Archived'}</p><div className="form-actions">
+              <button className="ab-btn" type="button" aria-label={`Move ${table.label} up`} disabled={index === 0} onClick={() => change(next => { [next.tables[index - 1], next.tables[index]] = [next.tables[index], next.tables[index - 1]]; })}>Move up</button>
+              <button className="ab-btn" type="button" aria-label={`Move ${table.label} down`} disabled={index === draft.tables.length - 1} onClick={() => change(next => { [next.tables[index], next.tables[index + 1]] = [next.tables[index + 1], next.tables[index]]; })}>Move down</button>
+              {!view.latest?.settings.tables.some(saved => saved.id === table.id) && <button className="ab-btn" type="button" aria-label={`Remove unsaved ${table.label}`} onClick={() => change(next => { next.tables.splice(index, 1); })}>Remove unsaved table</button>}
+            </div>
           </div>)}
           <button className="ab-btn" type="button" disabled={draft.tables.length >= 100} onClick={() => change(next => { next.tables.push({ id: crypto.randomUUID(), label: `Table ${next.tables.length + 1}`, capacity: 4, zone: null, active: true }); })}>Add table</button>
           <h3 className="settings-subheading">Trading hours</h3><p>Dates and times use Asia/Kolkata. Closing earlier than opening means the following day. Unlisted days are not configured.</p>

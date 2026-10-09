@@ -2,7 +2,7 @@
 
 **The detailed, authoritative working plan is now [AGENTS.md](../AGENTS.md).** It contains P00–P23, optional O01–O09, subphases, dependencies, review gates and acceptance-test mapping. This document is a short background summary only; follow [current progress](planning/progress.md) for the active phase rather than treating this summary as a status record.
 
-Authority: AB-RMS-SRS-002 v2.0. Current delivery: **reviewed P03/P04 foundations, committed P05 configuration/catalogue and implemented P06.1 opening**, not M1 completion. [P06.1 evidence](testing/p06-1-business-day-evidence.md) records the opening/midnight subset; P06.2 onward remains unstarted. Client acceptance, production activation and commercial terms remain separate.
+Authority: AB-RMS-SRS-002 v2.0. Current delivery: **reviewed P03/P04/P05/P06.1 and implemented P06.2 table configuration/grid**, not M1 completion. [P06.2 evidence](testing/p06-2-table-grid-evidence.md) records configuration/presentation scope; actual sessions and P06.3 onward remain pending. Client acceptance, production activation and commercial terms remain separate.
 
 | Milestone / requirements | Foundation coverage | Remaining work |
 | --- | --- | --- |

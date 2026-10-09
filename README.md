@@ -4,7 +4,7 @@ Local-first RMS development foundation based on **AB-RMS-SRS-002 v2.0**. This re
 
 ## Development plan
 
-Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03/P04 are reviewed for development progression; P05 configuration/catalogue is reviewed and committed as `5748303`. P06.1 explicit business-day opening is implemented; see [progress](docs/planning/progress.md) and [opening evidence](docs/testing/p06-1-business-day-evidence.md). Final owner recovery, client policies, hardware and production activation remain pending. P06.2 onward has not started; client milestones remain unaccepted.
+Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03/P04/P05 and P06.1 are reviewed local checkpoints; P06.1 is committed as `4a99b7d`. P06.2 table configuration/grid is implemented; see [progress](docs/planning/progress.md), [table-grid contract](docs/architecture/table-grid.md) and [P06.2 evidence](docs/testing/p06-2-table-grid-evidence.md). Final client configuration, owner recovery, hardware and production activation remain pending. P06.3 onward has not started; client milestones remain unaccepted.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. API health: **http://127.0.0.1:4310/api/health**. Stop with Ctrl+C; Windows watch termination can leave an ownership lock, so follow the [guarded recovery procedure](docs/development-foundation.md) if restart reports ownership unavailable. Seed is optional and repeatable: it creates a TEST-labelled menu item and table, with no users, passwords or sales. The seed remains legacy scaffold data; the protected Settings and Menu screens maintain the versioned configuration/catalogue. Overview supports isolated test-day opening.
+Open **http://127.0.0.1:5173**. API health: **http://127.0.0.1:4310/api/health**. Stop with Ctrl+C; Windows watch termination can leave an ownership lock, so follow the [guarded recovery procedure](docs/development-foundation.md) if restart reports ownership unavailable. Seed is optional and repeatable: it creates a TEST-labelled menu item and table, with no users, passwords or sales. The seed remains legacy scaffold data; the protected Settings and Menu screens maintain the versioned configuration/catalogue. Overview supports isolated test-day opening; Tables displays saved configuration with seating still unavailable.
 
 Defaults work without `.env`. Copy `.env.example` to `.env` to customise configuration. All services remain bound to localhost until LAN HTTPS, installation controls and actual-device validation are completed.
 
@@ -83,4 +83,4 @@ The [offline visual reference](design-system/visual-reference.html) contains the
 
 Resolve SRS Section 19 decisions before production configuration; generic development follows the pre-opening exception. Windows 11 is the selected target; actual client hardware remains unverified. Use test data locally and keep production credentials and customer records out of source control.
 
-This folder is a separate Git repository on `main` with an `origin` remote. P03 (`ab77ca6`), P04 (`068db3f`) and reviewed P05 (`5748303`) are local checkpoints. P06.1 is the current reviewable working-tree slice. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).
+This folder is a separate Git repository on `main` with an `origin` remote. Reviewed P05 (`5748303`) and P06.1 (`4a99b7d`) are local checkpoints. P06.2 is the current reviewable working-tree slice. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).

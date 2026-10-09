@@ -17,7 +17,8 @@
     "db:seed": "tsx --env-file-if-exists=.env scripts/database.ts seed",
     "test": "tsx --test tests/*.test.ts",
     "check": "npm run test && npm run build",
-    "test:browser": "playwright test && playwright test -c playwright.catalogue.config.ts && playwright test -c playwright.business-day.config.ts",
+    "test:browser": "playwright test && playwright test -c playwright.catalogue.config.ts && playwright test -c playwright.business-day.config.ts && playwright test -c playwright.tables.config.ts",
+    "test:browser:tables": "playwright test -c playwright.tables.config.ts",
     "test:browser:business-day": "playwright test -c playwright.business-day.config.ts",
     "test:browser:catalogue": "playwright test -c playwright.catalogue.config.ts",
     "check:all": "npm run check && npm run test:browser"

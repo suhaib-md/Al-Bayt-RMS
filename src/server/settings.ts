@@ -64,6 +64,8 @@ export function saveSettings(db: DatabaseSync, config: Config, token: string, cs
   return executeCommand(db, command, 'settings.update', saveSettingsSchema, input, (payload: SaveSettingsInput) => {
     const latest = view(db, at).latest;
     if ((latest?.version ?? 0) !== payload.expectedVersion) throw new AppError('VERSION_CONFLICT', 409, 'Settings changed. Reload and review them before saving.');
+    const submittedIds = new Set(payload.settings.tables.map(table => table.id));
+    if (latest?.settings.tables.some(table => !submittedIds.has(table.id))) throw new AppError('INVALID_SETTINGS', 422, 'Saved tables must retain their identifiers. Archive unused tables instead of removing them.', false, undefined, { 'settings.tables': 'Keep saved table identifiers; archive unused tables.' });
     const effectiveAt = payload.effectiveAt ?? at;
     if (payload.effectiveAt && (effectiveAt < at || new Date(effectiveAt).toISOString() !== effectiveAt)) throw new AppError('INVALID_EFFECTIVE_DATE', 422, 'Choose a valid future effective time or apply on save.');
     if (latest && effectiveAt < latest.effectiveAt) throw new AppError('INVALID_EFFECTIVE_DATE', 422, 'A later revision is already scheduled. Choose an effective time at or after it.');

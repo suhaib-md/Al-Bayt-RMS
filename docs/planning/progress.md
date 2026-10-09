@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 9 October 2026. **P05.1–P05.5 are implemented, verified and reviewed for development progression.** See [P05 review](../testing/p05-review.md). The user explicitly authorised completing phase 5 after P05.1. Owner-dependent activation, verified owner recovery, final catalogue/tax values and DEC-05 policy remain pending. Formal client acceptance and M1 remain pending. P05 is committed as `5748303`; P06.1 business-day opening is reviewed for development progression; see [review](../testing/p06-1-review.md). P06.2 onward has not started.
+Updated: 9 October 2026. **P05.1–P05.5 are implemented, verified and reviewed for development progression.** See [P05 review](../testing/p05-review.md). The user explicitly authorised completing phase 5 after P05.1. Owner-dependent activation, verified owner recovery, final catalogue/tax values and DEC-05 policy remain pending. Formal client acceptance and M1 remain pending. P05 is committed as `5748303`; P06.1 business-day opening is reviewed for development progression; see [review](../testing/p06-1-review.md). P06.1 is committed as `4a99b7d`; P06.2 table configuration/grid is implemented, verified and ready for development review. P06.3 onward has not started.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -37,7 +37,8 @@ Updated: 9 October 2026. **P05.1–P05.5 are implemented, verified and reviewed 
 | P05.4 Imports/overrides | Reviewed for development progression | Approved atomic validated imports, durable replay/conflicts, retained local authority and audited override expiry/removal |
 | P05.5 Availability/UI | Reviewed for development progression | Owner maintenance/history, operator browse/review, server availability checks and P07 snapshot contract; client AT-03 pending |
 | P06.1 Business-day opening | Reviewed for development progression | [Opening contract](../architecture/business-day-opening.md), [evidence](../testing/p06-1-business-day-evidence.md); explicit date/counted cash, one active day, durable retry, reminder only |
-| P06.2 onward | Not started | Next after P06.1 review: table configuration/grid; no live trading or client acceptance |
+| P06.2 Table configuration/grid | Ready for review as a development implementation | [Table-grid contract](../architecture/table-grid.md), [evidence](../testing/p06-2-table-grid-evidence.md); configurable order/labels/seats/zones and projection; real sessions pending |
+| P06.3 onward | Not started | Next after P06.2 review: safe table sessions; no live trading or client acceptance |
 
 ## Working process
 
@@ -298,3 +299,22 @@ Next eligible subphase: P06.2 — table configuration and grid, after P06.1 revi
 ## P06.1 review/checkpoint - 9 October 2026
 
 The user requested review, a local commit and the next eligible slice. The reviewed date-rejection recovery correction, fresh npm run check:all pass (52 backend tests, build and 40 browser checks) and safe synthetic evidence are recorded in [review](../testing/p06-1-review.md). P06.1 is reviewed for development progression and authorised for a local source checkpoint. P06.2 is the next authorised subphase. Client acceptance, final configuration, hardware and production activation remain pending; no remote push.
+
+## P06.2 completion record — 9 October 2026
+
+Subphase: P06.2 — table configuration and simple grid.
+Status: Ready for review as a development implementation; session integration acceptance remains pending.
+User-authorised scope: Review/commit P06.1 and proceed with the next eligible subphase only. P06.1 is reviewed and committed as `4a99b7d`.
+SRS requirement IDs: TBL-01; display/internal projection contribution to TBL-02; DAT-01–03, ACC-03/SEC safeguards; AT-04/11/14 integration remains later.
+Design-system files/sections and affected components/states: README scope/evidence; rms-ui-handoff Sections 1–5 (global shell, Tables, tile/field/button contracts, focus and responsive states); visual-spec identity/typography/spacing/breakpoints/motion; components-and-interactions RMS reuse/forms; audit-and-differences readable cues/focus/persistence; brand/RMS/Tailwind/JSON tokens, visual reference, qa/1440-tables.png and Settings reference. Table navigation, settings move controls, adaptive tiles, filters/details, empty/loading/error/disabled/disconnected and labelled simulated session-status states.
+Prerequisite decisions and evidence: P05 immutable approved settings; reviewed P06.1 opening; retained P03/P04 API/worker/access boundaries. Pre-opening exception keeps Q21/DEC-03/13 and Q12/DEC-07 pending without inventing client inventory/clearance rules.
+Changes / files: Shared table/session projection contracts, tables domain read/projection, worker/executor/API, Tables screen/nav, owner reorder/unsaved-removal controls, saved-ID retention, focused tests/browser fixture/config and [table-grid contract](../architecture/table-grid.md).
+Schema/configuration impact: Schema remains 7. Existing settings array order defines the grid, with stable IDs and archive instead of removal for saved rows. No parallel master or migration reset; old JSON/audit/results and legacy scaffold table rows preserved. The actual grid never infers the count from a seed or QR.
+Verification command or manual procedure: npm run check — 55/55 backend tests plus TypeScript/build/manifest; npm run test:browser — 54/54 scenarios (21 core, 10 catalogue, 9 opening, 14 tables); final npm run build and focused 14/14 table rerun after accessible-name correction. [Evidence](../testing/p06-2-table-grid-evidence.md) and summary retain command/results and synthetic screenshots.
+Expected result / actual result: Approved reorder/rename/archive appears only at its effective time; historical settings and detached snapshots unchanged; missing/replaced IDs reject; exact same save replays after restart. Protected/minimal grid reads, invalid-assignment rejection, five conservative state projections and no payment/food-triggered release pass. Expected cases pass.
+Evidence path and environment: docs/testing/evidence/p06-2/; Windows developer workspace, Node 24.18.0, pinned dependencies, Edge, independent TEST/TRAINING installations. No live session or financial record.
+Design verification evidence: Actual 1366×768, 1024, 768, 390 and 683px screenshots for empty/configured grid and all five visibly simulated states. ≥140×116px tiles, ≥44px controls, focus/Enter/detail-focus return, guest/time in accessible names, long labels/100-seat bounds, no horizontal overflow, reduced motion and sampled text contrast ≥4.5:1. Desktop/mobile visually compared with supplied reference. Loading/error/disconnection and settings reorder/archive states retained.
+Approved design additions/exceptions (if any): None; existing table-tile/panel/form conventions extended.
+Known limitations / defects / blockers: No unresolved defect within configuration/grid scope. Actual API has no assignment facts and seating disabled. P06.3 must persist sessions/unique assignments/table snapshots and feed committed facts; P11/P12/P06.5 complete billing/settlement/clearance. Actual persisted session history and full TBL-02/04/05 acceptance are not claimed. Final count/labels/capacities/zones/order, policies and hardware/client validation remain pending. No optional floor plan.
+User review outcome: Concrete P06.2 development deliverable ready for review; P06.2 remains uncommitted. No client approval or go-live implied.
+Next eligible subphase: P06.3 — safe table sessions across devices, after P06.2 review. Stop here.

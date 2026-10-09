@@ -26,3 +26,5 @@ P05.1 development update (2 October 2026): schema 5 and the [restaurant settings
 P05 completion update (3 October 2026): schema 6 and the [local catalogue contract](local-catalogue.md) add stable items/portions, validated modifiers/explicit charges, atomic import, local override/availability authority, menu maintenance/browsing and the P07 snapshot boundary. [Phase evidence](../testing/p05-completion.md) distinguishes development completion from client acceptance, live Sanity and financial/order execution.
 
 P06.1 development update (5 October 2026): additive schema 7 and [explicit business-day opening](business-day-opening.md) add exact counted cash, one active day, durable retry/conflict handling and reminder-only cutoff. Table sessions, cash movements/close and production activation remain pending.
+
+P06.2 update (9 October 2026): P06.1 is reviewed and committed as `4a99b7d`. [Table configuration/grid](table-grid.md) reuses versioned settings, adds persisted row order and stable-ID retention, protected owner/operator reads and state presentation. Schema remains 7; real sessions and billing/clearance integration are later dependencies.

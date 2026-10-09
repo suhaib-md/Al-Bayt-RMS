@@ -82,3 +82,9 @@ P06.1 implementation under that direction: optional validated opening permission
 ## 9 October 2026 - P06.1 review and continuation
 
 The user requested review, a local commit and the next eligible slice. This authorises the P06.1 development review/checkpoint and P06.2 table configuration/grid only, under the existing one-subphase agreement. [P06.1 review](../testing/p06-1-review.md) records the recovery correction and checks. Final table counts/policies remain deferred under the pre-opening exception; P06.3 onwards, client sign-off, go-live and remote publication are not authorised by this continuation.
+
+P06.2 implementation under that direction: reuse effective settings as table configuration; array order is the simple grid, IDs stay stable and saved unused rows are archived. No schema reset or inferred count. Internal assignment-state projection and visibly labelled synthetic read previews prepare later UI integration; the actual API has no sessions and seating is unavailable. Q21/DEC-03/13 and Q12/DEC-07 remain final-configuration obligations, not answered client decisions. P06.3 is the next eligible slice after review.
+
+## Phase 6 completion scope - 9 October 2026
+
+The user explicitly requested review/commit and completion of the entire Phase 6. This authorises P06.3–P06.5 after the reviewed P06.2 checkpoint, within the pre-opening exception. Fresh [P06.2 review](../testing/p06-2-review.md) records 55 backend/54 browser passes. Final client policies/production activation and actual financial integration remain separate obligations; no P07 implementation or remote publication is authorised by this phase request.

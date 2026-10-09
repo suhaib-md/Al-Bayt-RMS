@@ -204,6 +204,9 @@ export function createApp(db: DatabaseSync | DatabaseExecutor | (() => Promise<S
     app.get('/api/v1/business-day', async (req, res) => {
       requireTrustedRead(req); return success(res, await db.businessDay(sessionToken(req), authContext(req)));
     });
+    app.get('/api/v1/tables', async (req, res) => {
+      requireTrustedRead(req); return success(res, await db.tableGrid(sessionToken(req), authContext(req)));
+    });
     app.post('/api/v1/business-day/open', async (req, res) => {
       requireAllowedOrigin(req, config);
       return success(res, await db.openBusinessDay(sessionToken(req), csrfToken(req), String(req.headers['idempotency-key'] ?? ''), req.body, authContext(req)), 201);

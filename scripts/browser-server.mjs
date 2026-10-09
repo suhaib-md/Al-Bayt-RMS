@@ -6,7 +6,8 @@ const directory = mkdtempSync(resolve('data/browser-checks/run-'));
 process.env.RMS_ENV = 'training';
 const catalogueFixture = process.argv.includes('--catalogue');
 const businessDayFixture = process.argv.includes('--business-day');
-process.env.RMS_PORT = businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
+const tablesFixture = process.argv.includes('--tables');
+process.env.RMS_PORT = tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
 process.env.RMS_DATABASE_PATH = join(directory, 'training.sqlite');
 process.env.RMS_MAINTENANCE = 'false';
 const [{ readConfig }, { openDatabase, migrate }, { bootstrapOwner, createStaff, logout, grantApproval }] = await Promise.all([
@@ -35,5 +36,5 @@ try {
   }
   logout(db, owner.sessionToken, fixtureContext('fixture-signout'));
 } finally { db.close(); }
-writeFileSync(resolve(`data/browser-checks/${businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential }) + '\n', { mode: 0o600 });
+writeFileSync(resolve(`data/browser-checks/${tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential }) + '\n', { mode: 0o600 });
 await import('../dist/server/src/server/index.js');

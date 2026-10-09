@@ -7,8 +7,9 @@ import type { SystemHealthState } from './use-system-health';
 import { SettingsScreen } from './settings-screen';
 import { CatalogueScreen } from './catalogue-screen';
 import { BusinessDayScreen } from './business-day-screen';
+import { TablesScreen } from './tables-screen';
 
-export type WorkspacePage = 'overview' | 'staff' | 'settings' | 'configuration' | 'catalogue';
+export type WorkspacePage = 'overview' | 'staff' | 'settings' | 'configuration' | 'catalogue' | 'tables';
 
 const healthLabels = { healthy: 'Healthy', unavailable: 'Unavailable', unknown: 'Unknown', 'not-configured': 'Not configured' };
 const setupNotes = [
@@ -50,6 +51,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
   const [actionError, setActionError] = useState('');
   const [settingsVisited, setSettingsVisited] = useState(page === 'configuration');
   const [catalogueVisited, setCatalogueVisited] = useState(page === 'catalogue');
+  const [tablesVisited, setTablesVisited] = useState(page === 'tables');
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -66,11 +68,13 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
   useEffect(() => {
     if (!canManageStaff && page === 'staff') setPage('overview');
     if (!canManageSettings && page === 'configuration') setPage('overview');
-  }, [canManageStaff, canManageSettings, page, setPage]);
+    if (!session.capabilities.includes('tables.view') && page === 'tables') setPage('overview');
+  }, [canManageStaff, canManageSettings, session.capabilities, page, setPage]);
 
   function navigate(next: WorkspacePage) {
     if (next === 'configuration') setSettingsVisited(true);
     if (next === 'catalogue') setCatalogueVisited(true);
+    if (next === 'tables') setTablesVisited(true);
     setPage(next);
     setMenu(false);
     window.requestAnimationFrame(() => heading.current?.focus());
@@ -112,8 +116,8 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
     }
   }
 
-  const pageTitle = page === 'catalogue' ? 'Menu catalogue.' : page === 'overview' ? 'Preparing for first service.' : page === 'staff' ? 'Staff access.' : page === 'configuration' ? 'Restaurant settings.' : 'Your opening checklist.';
-  const breadcrumb = page === 'catalogue' ? 'Menu' : page === 'overview' ? 'Overview' : page === 'staff' ? 'Staff access' : page === 'configuration' ? 'Settings' : 'Setup notes';
+  const pageTitle = page === 'tables' ? 'Dining room.' : page === 'catalogue' ? 'Menu catalogue.' : page === 'overview' ? 'Preparing for first service.' : page === 'staff' ? 'Staff access.' : page === 'configuration' ? 'Restaurant settings.' : 'Your opening checklist.';
+  const breadcrumb = page === 'tables' ? 'Tables' : page === 'catalogue' ? 'Menu' : page === 'overview' ? 'Overview' : page === 'staff' ? 'Staff access' : page === 'configuration' ? 'Settings' : 'Setup notes';
   return <div className="ab-rms app-shell" onKeyDown={event => {
     if (event.key === 'Escape' && menu) {
       setMenu(false);
@@ -126,7 +130,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
       <p className="sidebar-label">WORKSPACE</p>
       <nav ref={navigation} id="workspace-nav" aria-label="Main navigation">
         <button type="button" aria-current={page === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}>Overview</button>
-        {plannedSections.map(name => <button type="button" key={name} disabled>{name}<small>Not enabled</small></button>)}
+        {plannedSections.map(name => name === 'Tables' ? <button type="button" key={name} disabled={!session.capabilities.includes('tables.view')} aria-current={page === 'tables' ? 'page' : undefined} onClick={() => navigate('tables')}>Tables{!session.capabilities.includes('tables.view') && <small>Restricted</small>}</button> : <button type="button" key={name} disabled>{name}<small>Not enabled</small></button>)}
         <button type="button" disabled={session.staff.role === 'kitchen'} aria-label="Menu catalogue" aria-current={page === 'catalogue' ? 'page' : undefined} onClick={() => navigate('catalogue')}>Menu<small>{session.staff.role === 'kitchen' ? 'Restricted' : 'Catalogue'}</small></button>
         {canManageStaff && <button type="button" aria-current={page === 'staff' ? 'page' : undefined} onClick={() => navigate('staff')}>Staff access</button>}
         {canManageSettings && <button type="button" aria-current={page === 'configuration' ? 'page' : undefined} onClick={() => navigate('configuration')}>Settings</button>}
@@ -154,7 +158,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
           <div>
             <p className="eyebrow">RESTAURANT WORKSPACE</p>
             <h1 ref={heading} tabIndex={-1} className="ab-page-title">{pageTitle}</h1>
-            <p className="subtitle">{page === 'catalogue' ? 'Current portions, explicit extras and local availability.' : page === 'overview' ? 'A clear view of setup and local service availability.' : page === 'staff' ? 'Individual accounts, explicit status and controlled session actions.' : page === 'configuration' ? 'Review confirmed values, pending decisions and saved revisions.' : 'Recorded planning choices. Final client configuration is still pending.'}</p>
+            <p className="subtitle">{page === 'tables' ? 'Saved table labels, seats, zones and current status.' : page === 'catalogue' ? 'Current portions, explicit extras and local availability.' : page === 'overview' ? 'A clear view of setup and local service availability.' : page === 'staff' ? 'Individual accounts, explicit status and controlled session actions.' : page === 'configuration' ? 'Review confirmed values, pending decisions and saved revisions.' : 'Recorded planning choices. Final client configuration is still pending.'}</p>
           </div>
           <span className="ab-badge">{system.health?.environment === 'training' ? 'TEST / TRAINING' : system.health?.environment ?? 'Connecting'}</span>
         </div>
@@ -165,6 +169,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
         {session.capabilities.includes('business-day.view') && <div hidden={page !== 'overview'}><BusinessDayScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} onDayChanged={setBusinessDate} /></div>}
         {page === 'overview' && <Overview health={system.health} fresh={system.fresh} failed={system.failed} onSetup={() => navigate('settings')} />}
         {page === 'staff' && canManageStaff && <StaffAccess session={session} onSessionChanged={onSessionChanged} />}
+        {tablesVisited && session.capabilities.includes('tables.view') && <div hidden={page !== 'tables'}><TablesScreen session={session} connected={system.fresh && !system.failed} visible={page === 'tables'} onSessionChanged={onSessionChanged} onConfigure={() => navigate('configuration')} /></div>}
         {settingsVisited && canManageSettings && <div hidden={page !== 'configuration'}><SettingsScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} /></div>}
         {catalogueVisited && session.staff.role !== 'kitchen' && <div hidden={page !== 'catalogue'}><CatalogueScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} /></div>}
         {page === 'settings' && <section className="setup-grid" aria-label="Setup notes">{setupNotes.map(([title, detail]) => <article className="ab-panel" key={title}><h2 className="ab-panel-title">{title}</h2><p>{detail}</p></article>)}</section>}

@@ -245,3 +245,18 @@ h1, h2, h3 { margin: 0; }
 .business-day-screen .day-amount { color: var(--rms-text); font-size: 20px; font-variant-numeric: tabular-nums; }
 .business-day-screen button:disabled { opacity: 1; color: var(--rms-muted); background: var(--rms-canvas); border-color: var(--rms-control-border); }
 .topbar-leading { flex-wrap: wrap; }
+
+/* Tables: handoff minimum 140×116px, 16px gap, existing semantic cues and focus. */
+.tables-screen { display: grid; gap: 16px; min-width: 0; }
+.tables-screen .section-heading, .tables-screen p { margin: 0; }
+.table-grid-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.table-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+.table-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 116px; padding: 16px; border: 1px solid var(--rms-divider); border-left: 4px solid var(--rms-success); border-radius: 4px; background: var(--rms-surface); color: var(--rms-text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.table-tile strong { font-weight: 600; }.table-tile .ab-badge { align-self: flex-start; max-width: 100%; }
+.table-tile[data-state=occupied] { border-left-color: var(--rms-primary); }
+.table-tile[data-state=bill-requested], .table-tile[data-state=awaiting-settlement] { border-left-color: var(--rms-warning); }
+.table-tile[data-state=awaiting-clearance] { border-left-color: var(--color-deep-plum); }
+.table-tile[aria-pressed=true] { border-color: var(--rms-accent-text); background: var(--rms-canvas); }
+.table-warning { color: var(--rms-danger); }.table-detail { min-width: 0; }
+.tables-screen .ab-banner { overflow-wrap: anywhere; }
+.tables-screen button:disabled { opacity: 1; color: var(--rms-muted); background: var(--rms-canvas); }

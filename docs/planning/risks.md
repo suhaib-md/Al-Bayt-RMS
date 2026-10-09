@@ -78,3 +78,8 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - DEC-05/07 policy risk remains: owner-only and today/yesterday are labelled development fallbacks, not final operating rules. Q26/Q28 record the configuration obligation; production opening rejects until activation.
 - R13 / opening subset mitigated: one active marker, exact float, atomic audit/result, conflict/replay, restart and cutoff/midnight tests cover P06.1. Table sessions, orders, cash movements and close remain later slices.
 - Migration 7 preserves immutable opening facts and old settings/catalogue/results. The current active marker has no close/reset API; P14 must add the audited close transition by a new migration, and P20 must implement the production activation/schema gate. No reopening demo justifies deleting operational data.
+
+## P06.2 development update - 9 October 2026
+
+- Table configuration/history subset: versioned effective settings and stable IDs preserve rename/reorder/archive history, with durable approved writes and restart checks. Legacy scaffold rows do not supply the count. Q21/DEC-03/13 still governs final inventory and usability.
+- TBL-02/04/05 remains conditional: only the internal state projection/renderer is evidenced against synthetic assignments. P06.3 must feed committed unique occupancy and save immutable session snapshots; P11/P12/P06.5 must provide authoritative billing/settlement/clearance facts. The actual grid exposes seating unavailable and has no fake-state write endpoint. No full operational acceptance from previews.
