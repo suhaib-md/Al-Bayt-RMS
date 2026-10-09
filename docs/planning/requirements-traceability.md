@@ -159,8 +159,8 @@ Pre-opening update (17 September 2026): consult AGENTS.md Section 1.5 and [workf
 
 | ID | Primary subphase | Supporting subphases | Verification IDs | Verification method | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| DAY-01 | P06.1 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
-| DAY-02 | P06.1 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
+| DAY-01 | P06.1 | P09.2, P14.5 | AT-14, AT-18 | Explicit opening, exact float, two-device race, replay/restart, permissions; close/backup later | Development opening verified; client acceptance pending | [P06.1 evidence](../testing/p06-1-business-day-evidence.md) |
+| DAY-02 | P06.1 | P09.2, P14.5 | AT-14, AT-18 | Midnight/cutoff retain opening date/state, immutable reminder policy; integrated trading later | Development midnight/reminder verified; client acceptance pending | [P06.1 evidence](../testing/p06-1-business-day-evidence.md) |
 | DAY-03 | P14.1 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
 | DAY-04 | P14.2 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |
 | DAY-05 | P14.3 | P09.2, P14.5 | AT-14, AT-18 | Cross-midnight cash arithmetic, close blockers and backup failure | Pending verification | Not yet recorded |

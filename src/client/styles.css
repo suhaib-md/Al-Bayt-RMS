@@ -233,3 +233,15 @@ h1, h2, h3 { margin: 0; }
 /* P05 menu uses the existing RMS panel, field, badge and responsive shell conventions. */
 .catalogue-screen{display:grid;gap:16px;min-width:0}.catalogue-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:24px;align-items:start}.catalogue-layout:not(:has(.selection-panel)){grid-template-columns:minmax(0,1fr)}.catalogue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.menu-card{display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}.menu-card p{margin:0}.menu-card .ab-badge{align-self:flex-start}.menu-card button{margin-top:auto}.catalogue-check{display:flex;align-items:center;gap:12px;min-height:44px;line-height:20px}.catalogue-check input{width:24px;height:24px;flex-shrink:0;accent-color:var(--rms-accent-text)}.catalogue-screen fieldset{display:grid;gap:12px;min-width:0;border:0;padding:0;margin:12px 0}.catalogue-screen legend{font-weight:600;margin-bottom:8px}.catalogue-screen .selection-panel{display:grid;gap:12px;min-width:0}.catalogue-screen .selection-panel p{margin:0}.catalogue-screen details summary{min-height:44px;padding:12px 0;cursor:pointer}.catalogue-screen .action-row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.catalogue-screen .ab-banner,.catalogue-screen li{overflow-wrap:anywhere}.menu-json{font-family:var(--font-sans);font-size:14px;white-space:pre;overflow:auto}.catalogue-screen button:disabled{opacity:1;color:var(--rms-muted);background:var(--rms-canvas);border-color:var(--rms-control-border)}
 @media(max-width:1023px){.catalogue-layout{grid-template-columns:minmax(0,1fr)}}
+
+/* P06.1 reuses the handoff's Overview panels, forms and persistent feedback. */
+.business-day-screen { display: grid; gap: 16px; margin-bottom: 24px; min-width: 0; }
+.business-day-screen .section-heading, .business-day-screen p, .business-day-screen .ab-banner { margin: 0; }
+.business-day-screen fieldset { min-width: 0; display: grid; gap: 16px; border: 0; padding: 0; margin: 0; }
+.business-day-screen .form-field { display: grid; gap: 8px; min-width: 0; }
+.business-day-screen .form-field label { font-weight: 600; }
+.business-day-screen .form-field p { color: var(--rms-muted); }
+.business-day-screen .ab-banner, .business-day-screen li { overflow-wrap: anywhere; }
+.business-day-screen .day-amount { color: var(--rms-text); font-size: 20px; font-variant-numeric: tabular-nums; }
+.business-day-screen button:disabled { opacity: 1; color: var(--rms-muted); background: var(--rms-canvas); border-color: var(--rms-control-border); }
+.topbar-leading { flex-wrap: wrap; }

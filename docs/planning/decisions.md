@@ -73,6 +73,12 @@ DS-01: the RMS handoff and reusable CSS disagree on page-title weight and panel-
 
 The user explicitly answered DS-01: "Follow the handoff: 400 / 16px". Shared RMS CSS now uses page-title weight 400 and panel heading 16px, verified in browser. This closes the internal typography conflict without approving client workflows. P03 foundation implementation and verification are recorded in [completion evidence](../testing/p03-completion.md). Remaining business questions stay deferred; no new client/accountant approval inferred.
 
-## 5 October 2026 � P05 review and continuation
+## 5 October 2026 - P05 review and continuation
 
-The user requested review and a local commit of P05, then the next eligible slice. P05 review fixes and fresh verification are recorded in [P05 review](../testing/p05-review.md). Proceed with P06.1 only under the existing pre-opening exception; P06.2�P06.5 remain outside this request. No client sign-off, production activation or remote push is implied.
+The user requested review and a local commit of P05, then the next eligible slice. P05 review fixes and fresh verification are recorded in [P05 review](../testing/p05-review.md). Proceed with P06.1 only under the existing pre-opening exception; P06.2-P06.5 remain outside this request. No client sign-off, production activation or remote push is implied.
+
+P06.1 implementation under that direction: optional validated opening permission/date-window settings preserve old payloads and replay fingerprints. Pending development values remain owner-only and today/yesterday; a cutoff exists only if explicitly configured. Q26/Q28/DEC-05/07 stay unanswered, and all nonproduction openings remain TEST while production opening rejects. These implementation assumptions are not client approval. Next after P06.1 review is P06.2 only.
+
+## 9 October 2026 - P06.1 review and continuation
+
+The user requested review, a local commit and the next eligible slice. This authorises the P06.1 development review/checkpoint and P06.2 table configuration/grid only, under the existing one-subphase agreement. [P06.1 review](../testing/p06-1-review.md) records the recovery correction and checks. Final table counts/policies remain deferred under the pre-opening exception; P06.3 onwards, client sign-off, go-live and remote publication are not authorised by this continuation.

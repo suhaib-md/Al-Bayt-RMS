@@ -23,8 +23,8 @@ function pending(settings: RestaurantSettings | undefined): string[] {
     ...(!settings.identity.name || !settings.identity.address || !settings.identity.receiptText ? ['Restaurant identity'] : []),
     ...(settings.hours.length !== 7 ? ['Trading hours'] : []), ...(!settings.tables.some(table => table.active) ? ['Tables'] : []),
     ...(settings.printing.mode !== 'device-pending-verification' ? ['Printing'] : ['Printer hardware verification']),
-    ...(Object.values(settings.day).some(value => value === null || value === 'pending') ? ['Business day'] : []),
-    ...(Object.values(settings.limits).some(value => value === null || value === 'pending') ? ['Permission limits'] : []),
+    ...(settings.day.openingDateWindowDays == null || Object.values(settings.day).some(value => value === null || value === 'pending') ? ['Business day'] : []),
+    ...(!settings.limits.businessDayOpener || Object.values(settings.limits).some(value => value === null || value === 'pending') ? ['Permission limits'] : []),
     ...(settings.financial.status !== 'approved' ? ['Accountant-approved billing'] : []),
     ...(settings.origin === 'test' ? ['Replace test settings with confirmed client values'] : []),
   ];

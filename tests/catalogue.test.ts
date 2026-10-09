@@ -181,7 +181,7 @@ test('migration 5 to 6 preserves existing settings, menu and audit records', () 
     db.prepare('INSERT INTO staff(id,display_name,role,credential_hash) VALUES (?,?,?,?)').run('test-migration-owner', 'TEST migration owner', 'owner', 'TEST fixture only');
     db.prepare('INSERT INTO settings_revisions VALUES (?,?,?,?,?,?,?,?,?)').run('test-settings', 1, '2026-10-03T10:00:00.000Z', '2026-10-03T10:00:00.000Z', 'test-migration-owner', 'test-migration-owner', 'TEST settings', JSON.stringify(emptySettings()), 1);
     db.prepare('INSERT INTO audit_events(id,actor_id,action,entity_id,request_id,details_json) VALUES (?,?,?,?,?,?)').run('test-audit', 'test-migration-owner', 'test.retained', 'test-settings', 'TEST-request', '{}');
-    db.prepare('INSERT INTO menu_items(id,english_name,category) VALUES (?,?,?)').run('test-retained', 'TEST retained', 'TEST'); migrate(db, 'test');
+    db.prepare('INSERT INTO menu_items(id,english_name,category) VALUES (?,?,?)').run('test-retained', 'TEST retained', 'TEST'); migrate(db, 'test', migrations.filter(m => m.version <= 6));
     assert.equal(db.prepare('SELECT english_name FROM menu_items').get()!.english_name, 'TEST retained'); assert.equal(Number(db.prepare('SELECT max(version) v FROM schema_migrations').get()!.v), 6);
     assert.equal(db.prepare('SELECT reason FROM settings_revisions').get()!.reason, 'TEST settings'); assert.equal(db.prepare('SELECT action FROM audit_events').get()!.action, 'test.retained');
   } finally { db.close(); }

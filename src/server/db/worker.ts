@@ -6,6 +6,7 @@ import type { Config } from '../config.js';
 import { retryBusy } from './commands.js';
 import { AppError, safeError } from '../errors.js';
 import { readSettings, readSettingsRevision, saveSettings, settingsHistory } from '../settings.js';
+import { readBusinessDay, openBusinessDay } from '../business-day.js';
 import { readCatalogue, validateCatalogue, importCatalogue, setAvailability, setOverride, previewSelection, catalogueHistory } from '../catalogue.js';
 import {
   bootstrapOwner, createStaff, grantApproval, listStaff, lockSession, login, logout, readSession,
@@ -33,6 +34,8 @@ function protectedSession(message: Message) {
 
 async function execute(message: Message) {
   switch (message.type) {
+    case 'businessDay': return retryBusy(() => readBusinessDay(db, config, token(message), context(message)));
+    case 'openBusinessDay': return retryBusy(() => openBusinessDay(db, config, token(message), csrf(message), String(message.requestKey ?? ''), message.input, context(message)));
     case 'health': return retryBusy(() => getHealth(db, config));
     case 'catalogue': return retryBusy(() => readCatalogue(db, config, token(message), context(message)));
     case 'catalogueHistory': return catalogueHistory(db, config, token(message), message.beforeVersion as number | undefined, context(message));

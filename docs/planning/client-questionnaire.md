@@ -45,9 +45,9 @@ Each question starts **Deferred / unanswered** unless its wording records an exi
 | Q23 | Which packaging or other explicit charges apply, at order or item level, and with what approved tax treatment? | DEC-04/10 |
 | Q24 | Who owns the Sanity project and approves source IDs/schema extensions? Who controls RMS availability after cutover? | DEC-10 |
 | Q25 | Who may make emergency price overrides, for how long and with what approval/reason? | DEC-05/10 |
-| Q26 | What operator discount limits, cancellation rules, refund approvers and availability-editing permissions apply? | DEC-05 |
+| Q26 | What operator discount limits, cancellation rules, refund approvers, availability-editing and business-day opening permissions apply? | DEC-05 |
 | Q27 | Confirm login/idle-lock/KDS session policies, staff identities, owner recovery contact and session-revocation responsibility. | DEC-05 |
-| Q28 | What weekly opening/closing hours and closed days apply, including overnight or split service intervals? What cutoff reminder, opening float, cash-movement approval limits, variance tolerance and carry-forward exceptions apply? | DEC-07/13 |
+| Q28 | What weekly opening/closing hours and closed days apply, including overnight or split service intervals? What trading-date/backdate window, following-day cutoff reminder, counted opening float/bounds, cash-movement approval limits, variance tolerance and carry-forward exceptions apply? | DEC-07/13 |
 | Q29 | What pickup estimates, packing notes, maximum line quantities, note limits and kitchen attention thresholds suit service? | DEC-03/10/13 |
 
 ## D. Finance and document configuration
@@ -96,3 +96,5 @@ Verified by/date:
 ```
 
 Review the complete questionnaire during P21 configuration/UAT preparation, preferably before final packaging when answers are available. Resolve relevant answers before production use, not after first live sales. Outstanding client decisions do not prevent implementing configurable generic logic against synthetic fixtures. They do prevent claiming final client configuration/hardware acceptance.
+
+**P06.1 assumption link (5 October 2026):** Q26/Q28 and DEC-05/07 remain deferred. Pending opening permission is owner-only; the labelled pending date window is today/yesterday, configurable to 0–30 previous days. Counted float must be entered explicitly, including zero; the saved float is independent of the settings reference. An explicitly configured cutoff is a following-day IST reminder only. All nonproduction openings are TEST records; production opening is blocked until the final activation gate. Confirm actual permission, date/float bounds and reminder policy before live trading. See the [opening contract](../architecture/business-day-opening.md).

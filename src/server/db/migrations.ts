@@ -172,4 +172,26 @@ export const migrations = [{
     CREATE TRIGGER catalogue_expiry_no_update BEFORE UPDATE ON catalogue_override_expirations BEGIN SELECT RAISE(ABORT,'Expiry records are immutable'); END;
     CREATE TRIGGER catalogue_expiry_no_delete BEFORE DELETE ON catalogue_override_expirations BEGIN SELECT RAISE(ABORT,'Expiry records are append-only'); END;
   `,
+}, {
+  version: 7,
+  name: 'explicit_business_day_opening',
+  sql: `
+    CREATE TABLE business_days (
+      id TEXT PRIMARY KEY, version INTEGER NOT NULL UNIQUE CHECK(version>0),
+      location_id TEXT NOT NULL CHECK(location_id='main'),
+      trading_date TEXT NOT NULL CHECK(length(trading_date)=10),
+      opening_float_paise INTEGER NOT NULL CHECK(opening_float_paise BETWEEN 0 AND 1000000000),
+      opened_by TEXT NOT NULL REFERENCES staff(id), opener_name TEXT NOT NULL, opened_at TEXT NOT NULL,
+      settings_version INTEGER REFERENCES settings_revisions(version),
+      origin TEXT NOT NULL CHECK(origin='test'), policy_json TEXT NOT NULL CHECK(json_valid(policy_json))
+    ) STRICT;
+    CREATE TABLE active_business_day (
+      location_id TEXT PRIMARY KEY CHECK(location_id='main'),
+      day_id TEXT NOT NULL UNIQUE REFERENCES business_days(id)
+    ) STRICT;
+    CREATE TRIGGER business_day_no_update BEFORE UPDATE ON business_days BEGIN SELECT RAISE(ABORT,'Opening records are immutable'); END;
+    CREATE TRIGGER business_day_no_delete BEFORE DELETE ON business_days BEGIN SELECT RAISE(ABORT,'Opening records are append-only'); END;
+    CREATE TRIGGER active_day_no_update BEFORE UPDATE ON active_business_day BEGIN SELECT RAISE(ABORT,'Day closing is not implemented'); END;
+    CREATE TRIGGER active_day_no_delete BEFORE DELETE ON active_business_day BEGIN SELECT RAISE(ABORT,'Day closing is not implemented'); END;
+  `,
 }] as const;

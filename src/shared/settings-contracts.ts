@@ -24,11 +24,12 @@ export const settingsSchema = z.object({
   day: z.object({
     cutoffReminder: time.nullable(), clearance: z.enum(['pending', 'staff-confirmed']),
     carryForward: z.enum(['pending', 'block', 'approved-exceptions']), openingFloatPaise: paise.nullable(),
-    varianceLimitPaise: paise.nullable(),
+    // Preserve omitted legacy fields in saved payloads and durable request fingerprints.
+    varianceLimitPaise: paise.nullable(), openingDateWindowDays: z.number().int().min(0).max(30).nullable().optional(),
   }).strict(),
   limits: z.object({
     operatorDiscountPaise: paise.nullable(), operatorDiscountBps: basisPoints.nullable(),
-    availabilityWriter: z.enum(['pending', 'owner', 'operator']),
+    availabilityWriter: z.enum(['pending', 'owner', 'operator']), businessDayOpener: z.enum(['pending', 'owner', 'operator']).optional(),
     sentCancellationApproval: z.enum(['pending', 'owner']), refundApproval: z.enum(['pending', 'owner']),
   }).strict(),
   financial: z.object({
@@ -96,8 +97,8 @@ export function emptySettings(): RestaurantSettings {
   return {
     origin: 'test', identity: { name: null, address: null, phone: null, email: null, receiptText: null, halalText: null }, hours: [], tables: [],
     printing: { counter: null, kitchen: null, mode: 'pending', kotCopies: 1, billCopies: 1 },
-    day: { cutoffReminder: null, clearance: 'pending', carryForward: 'pending', openingFloatPaise: null, varianceLimitPaise: null },
-    limits: { operatorDiscountPaise: null, operatorDiscountBps: null, availabilityWriter: 'pending', sentCancellationApproval: 'pending', refundApproval: 'pending' },
+    day: { cutoffReminder: null, clearance: 'pending', carryForward: 'pending', openingFloatPaise: null, varianceLimitPaise: null, openingDateWindowDays: null },
+    limits: { operatorDiscountPaise: null, operatorDiscountBps: null, availabilityWriter: 'pending', businessDayOpener: 'pending', sentCancellationApproval: 'pending', refundApproval: 'pending' },
     financial: { status: 'pending', registration: 'pending', registrationNumber: null, priceBasis: 'pending', rounding: 'pending', roundingTie: 'pending', profiles: [], accountant: null, approvalReference: null, approvedOn: null },
   };
 }

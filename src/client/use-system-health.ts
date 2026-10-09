@@ -31,18 +31,31 @@ export function useSystemHealth(): SystemHealthState {
       setFailed(true);
     });
     socket.on('system:health', accept);
-    socket.connect();
-    fetch('/api/health', { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) throw new Error('Health unavailable');
-        accept(await response.json() as SystemHealth);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
+    let probe = 0;
+    const check = () => {
+      const current = ++probe;
+      void fetch('/api/health', { signal: controller.signal })
+        .then(async response => {
+          if (!response.ok) throw new Error('Health unavailable');
+          const data = await response.json() as SystemHealth;
+          if (current === probe && !controller.signal.aborted) accept(data);
+        })
+        .catch(() => { if (current === probe && !controller.signal.aborted) setFailed(true); });
+    };
+    const offline = () => {
+      // A transport may retain an old websocket until its heartbeat times out.
+      setConnected(false); setFailed(true);
+      socket.disconnect(); socket.connect(); check();
+    };
+    const online = () => { socket.connect(); check(); };
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', online);
+    socket.connect(); check();
     const timer = window.setInterval(() => setNow(Date.now()), 1_000);
     return () => {
       controller.abort();
+      window.removeEventListener('offline', offline);
+      window.removeEventListener('online', online);
       socket.disconnect();
       window.clearInterval(timer);
     };

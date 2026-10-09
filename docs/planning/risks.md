@@ -72,3 +72,9 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - Source/local competing writers / locally mitigated: imports retain local availability and overrides; approved overrides preserve master price and expire by server time with audit. Live Sanity adaptation, outgoing queue, publication conflicts and website staleness remain P16; no successful publication is claimed.
 - Unconfirmed writes / mitigated for P05: UUID replay, optimistic versions and atomic grant/revision/audit/result are verified; browser freezes and retries the identical submitted save after a lost response.
 - Unapproved menu/tax/permissions / open final-configuration obligation: TEST/pending values stay explicit, invalid tax references block selection review and production rejects test configurations. Final Q22–Q26/Q29/Q31, DEC-04/05/10/13 and accountant/client acceptance remain required before activation.
+
+## P06.1 development update — 5 October 2026
+
+- DEC-05/07 policy risk remains: owner-only and today/yesterday are labelled development fallbacks, not final operating rules. Q26/Q28 record the configuration obligation; production opening rejects until activation.
+- R13 / opening subset mitigated: one active marker, exact float, atomic audit/result, conflict/replay, restart and cutoff/midnight tests cover P06.1. Table sessions, orders, cash movements and close remain later slices.
+- Migration 7 preserves immutable opening facts and old settings/catalogue/results. The current active marker has no close/reset API; P14 must add the audited close transition by a new migration, and P20 must implement the production activation/schema gate. No reopening demo justifies deleting operational data.

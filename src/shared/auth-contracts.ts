@@ -1,6 +1,8 @@
 export type StaffRole = 'owner' | 'operator' | 'kitchen';
 export type CredentialKind = 'password' | 'pin';
 export type Capability =
+  | 'business-day.view'
+  | 'business-day.open'
   | 'staff.manage'
   | 'sessions.revoke'
   | 'approvals.grant'

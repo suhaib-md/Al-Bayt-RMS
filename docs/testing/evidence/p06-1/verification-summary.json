@@ -1,0 +1,99 @@
+{
+    "date":  "2026-10-05",
+    "status":  "P06.1 implemented and verified; user review and client acceptance pending",
+    "p05Commit":  "5748303",
+    "environment":  "Windows developer workspace; isolated TEST/TRAINING databases; Edge",
+    "schema":  7,
+    "node":  "24.18.0",
+    "backend":  {
+                    "command":  "npm run check:all backend stage",
+                    "failed":  0,
+                    "passed":  52
+                },
+    "build":  {
+                  "manifest":  "passed",
+                  "command":  "npm run build",
+                  "server":  "passed",
+                  "typechecks":  "passed",
+                  "client":  "passed"
+              },
+    "browsers":  [
+                     {
+                         "report":  "browser-results.json",
+                         "started":  "2026-10-05T16:25:45.759Z",
+                         "passed":  21,
+                         "failed":  0,
+                         "flaky":  0,
+                         "skipped":  0
+                     },
+                     {
+                         "report":  "catalogue-browser-results.json",
+                         "started":  "2026-10-05T16:26:34.688Z",
+                         "passed":  10,
+                         "failed":  0,
+                         "flaky":  0,
+                         "skipped":  0
+                     },
+                     {
+                         "report":  "business-day-browser-results.json",
+                         "started":  "2026-10-05T16:30:01.406Z",
+                         "passed":  9,
+                         "failed":  0,
+                         "flaky":  0,
+                         "skipped":  0
+                     }
+                 ],
+    "commands":  [
+                     "npm run test:browser",
+                     "npm run test:browser:business-day after final cash colour correction"
+                 ],
+    "screenshots":  [
+                        "day-conflict.png",
+                        "day-disconnected.png",
+                        "day-empty-1024.png",
+                        "day-empty-1366.png",
+                        "day-empty-390.png",
+                        "day-empty-683.png",
+                        "day-empty-768.png",
+                        "day-invalid-1024.png",
+                        "day-invalid-1366.png",
+                        "day-invalid-390.png",
+                        "day-invalid-683.png",
+                        "day-invalid-768.png",
+                        "day-loading.png",
+                        "day-policy-permission-1024.png",
+                        "day-policy-permission-1366.png",
+                        "day-policy-permission-390.png",
+                        "day-policy-permission-768.png",
+                        "day-policy-window-1024.png",
+                        "day-policy-window-1366.png",
+                        "day-policy-window-390.png",
+                        "day-policy-window-768.png",
+                        "day-save-confirmation.png",
+                        "day-saved-1024.png",
+                        "day-saved-1366.png",
+                        "day-saved-390.png",
+                        "day-saved-683.png",
+                        "day-saved-768.png",
+                        "day-saving.png",
+                        "day-service-error.png",
+                        "day-unconfirmed.png"
+                    ],
+    "limitations":  [
+                        "Production opening disabled; all development openings TEST",
+                        "DEC-05/07 and Q26/Q28 pending",
+                        "No table sessions, cash movements, close, backup, actual client/device acceptance"
+                    ],
+    "notes":  [
+                  "Initial offline regression corrected and all browser suites passed",
+                  "Existing catalogue text locator scoped to visible screen",
+                  "Old settings JSON and request fingerprints retained across migration 7"
+              ],
+    "documentationChecks":  {
+                                "markdownFiles":  14,
+                                "localLinks":  271,
+                                "mappedSrsIds":  208,
+                                "failures":  0,
+                                "gitDiffWhitespace":  "passed"
+                            }
+}

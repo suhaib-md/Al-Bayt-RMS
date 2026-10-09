@@ -7,11 +7,14 @@ import { AppError } from '../errors.js';
 import type { AuthContext } from '../auth.js';
 import type { SettingsView, SettingsRevision, SettingsHistory } from '../../shared/settings-contracts.js';
 import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../../shared/catalogue-contracts.js';
+import type { BusinessDay, BusinessDayView } from '../../shared/business-day-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
+  businessDay(sessionToken: string, context: AuthContext): Promise<BusinessDayView>;
+  openBusinessDay(sessionToken: string, csrfToken: string, requestKey: string, input: unknown, context: AuthContext): Promise<BusinessDay>;
   health(): Promise<SystemHealth>;
   setupStatus(): Promise<SetupStatus>;
   bootstrapOwner(input: unknown, context: AuthContext): Promise<AuthResult>;
@@ -64,6 +67,8 @@ export function createExecutor(config: Config): DatabaseExecutor {
     return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
+    businessDay: (sessionToken, context) => request({ type: 'businessDay', sessionToken, context }),
+    openBusinessDay: (sessionToken, csrfToken, requestKey, input, context) => request({ type: 'openBusinessDay', sessionToken, csrfToken, requestKey, input, context }),
     health: () => request<SystemHealth>({ type: 'health' }),
     catalogue: (sessionToken, context) => request({ type: 'catalogue', sessionToken, context }),
     catalogueOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'catalogueOperation', sessionToken, csrfToken, requestKey, operation, input, context }),

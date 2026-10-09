@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 5 October 2026. **P05.1–P05.5 are implemented, verified and reviewed for development progression.** See [P05 review](../testing/p05-review.md). The user explicitly authorised completing phase 5 after P05.1. Owner-dependent activation, verified owner recovery, final catalogue/tax values and DEC-05 policy remain pending. Formal client acceptance and M1 remain pending. P06 has not started.
+Updated: 9 October 2026. **P05.1–P05.5 are implemented, verified and reviewed for development progression.** See [P05 review](../testing/p05-review.md). The user explicitly authorised completing phase 5 after P05.1. Owner-dependent activation, verified owner recovery, final catalogue/tax values and DEC-05 policy remain pending. Formal client acceptance and M1 remain pending. P05 is committed as `5748303`; P06.1 business-day opening is reviewed for development progression; see [review](../testing/p06-1-review.md). P06.2 onward has not started.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -36,7 +36,8 @@ Updated: 5 October 2026. **P05.1–P05.5 are implemented, verified and reviewed 
 | P05.3 Modifiers/charges | Reviewed for development progression | Required/optional bounds, explicit extra/charge amounts/taxes and printable notes; synthetic alternate configurations tested |
 | P05.4 Imports/overrides | Reviewed for development progression | Approved atomic validated imports, durable replay/conflicts, retained local authority and audited override expiry/removal |
 | P05.5 Availability/UI | Reviewed for development progression | Owner maintenance/history, operator browse/review, server availability checks and P07 snapshot contract; client AT-03 pending |
-| P06 onward | Not started | Next after P05 review: P06.1 business-day opening; no trading or client acceptance |
+| P06.1 Business-day opening | Reviewed for development progression | [Opening contract](../architecture/business-day-opening.md), [evidence](../testing/p06-1-business-day-evidence.md); explicit date/counted cash, one active day, durable retry, reminder only |
+| P06.2 onward | Not started | Next after P06.1 review: table configuration/grid; no live trading or client acceptance |
 
 ## Working process
 
@@ -270,3 +271,30 @@ The latest explicit user scope, "complete phase 5", supersedes the earlier P05.1
 - Design: all common design files/tokens plus `qa/1440-menu.png`/POS card conventions. Affected shell menu navigation, search/category fields, cards/selection, maintenance/history, approval, semantic badges and persistent loading/error/empty/disabled/pending/disconnected states. Actual 1366×768, 1024, 768, 390 and 683px screenshots; focus, sampled contrast, ≥44px controls/checkbox-label rows, overflow and reduced motion verified. No added exception.
 - Assumptions/limitations: Q22–Q26/Q29/Q31, DEC-04/05/10/13 remain final-configuration obligations. AT-03 development subset passes; actual saved-order integration in P07, calculation in P10 and live Sanity in P16 remain pending. Hardware/owner recovery/accountant/client acceptance still open.
 - User review outcome: complete development deliverable ready for phase review, no invented client approval. Next eligible step: P06.1 business-day opening after review. P06 has not started; stop at P05 boundary.
+
+## P05 review/checkpoint — 5 October 2026
+
+The user requested review, a local commit and the next eligible slice. Review found and corrected archived-override cleanup, raw import dirty-state detection and writes during reload. [P05 review](../testing/p05-review.md) records 45 backend/31 browser passes. Local checkpoint `5748303` contains P05.1–P05.5. All five subphases are reviewed for development progression; the earlier ready-for-review entries are historical. Client acceptance, M1 and final configuration remain pending. No push/deployment.
+
+## P06.1 completion record — 5 October 2026
+
+Subphase: P06.1 — explicit business-day opening.
+Status: Ready for review as a development implementation.
+User-authorised scope: Review/commit P05 and proceed to the next eligible subphase only.
+SRS requirement IDs: DAY-01/02; opening contributions to DAT-01–03, ACC-03 and SEC-01/07; AT-14 opening/midnight subset.
+Design-system files/sections and affected components/states: README evidence/integration; rms-ui-handoff Sections 2–5 (day context, Overview, forms, feedback, responsive/accessibility); visual-spec identity/typography/spacing/motion; components-and-interactions forms/reuse/states; audit-and-differences interaction fixes; brand/RMS/Tailwind/JSON tokens, visual reference and qa/1440-overview.png/1440-settings.png. Overview/header, owner policy fields, empty/loading/invalid/disabled/pending/unconfirmed/retry/error/disconnected/saved/reminder states.
+Prerequisite decisions and evidence: Reviewed P05 checkpoint, P04 sessions/roles and P03 worker/commands. Pre-opening exception and Q26/Q28 allow typed adjustable assumptions while DEC-05/07 remain open.
+Changes / files: Shared business-day/settings contracts; business-day domain, worker/executor/API; Overview component/header; owner policy inputs/history; shared browser offline-state correction; focused tests and [opening contract](../architecture/business-day-opening.md).
+Schema/configuration impact: Additive migration 7; immutable opening facts and unique active location marker. Optional legacy-compatible opener/date-window settings. Old settings JSON/request fingerprints survive; no database reset or applied migration change.
+Verification command or manual procedure: Backend stage of npm run check:all (52/52); final npm run build; npm run test:browser (21 core + 10 catalogue + 9 opening); focused final opening rerun after the visually observed cash-colour correction. Reopen/migration, two-client race, forced rollback, exact/zero cash, alternate policy windows, scheduled/current settings conflicts, locked/revoked/CSRF/role/production denial and midnight/cutoff tests.
+Expected result / actual result: One concurrent save/one conflict; failed transaction saves nothing; identical durable retry returns original facts; midnight/reminder never reassign or close; historical policy/facts unchanged; expected cases pass.
+Evidence path and environment: [P06.1 evidence](../testing/p06-1-business-day-evidence.md), evidence/p06-1 screenshots/summary; developer Windows, pinned Node 24.18.0, Edge and isolated TEST/TRAINING installations.
+Design verification evidence: Actual 1366×768, 1024, 768, 390 and 683px screenshots; ≥44px inputs/buttons/checkbox labels, visible focus, normal-text contrast, overflow, reduced motion and state checks. Desktop/mobile visually compared with specified references; counted cash corrected to midnight text. Owner policy surfaces checked across four widths. No user-facing mock sales.
+Approved design additions/exceptions (if any): None; existing conventions extended.
+Known limitations / defects / blockers: No unresolved defect within P06.1. Final opener/date/float/cutoff rules remain Q26/Q28/DEC-05/07 obligations. Production opening is disabled, all nonproduction days are TEST; no cash movements, close, backup or table sessions. P14 must add guarded close by a new migration; P20/P21 supply real activation. Actual devices/client acceptance pending.
+User review outcome: Concrete implementation ready for review; no client approval invented. P06.1 remains uncommitted for review.
+Next eligible subphase: P06.2 — table configuration and grid, after P06.1 review. Stop here.
+
+## P06.1 review/checkpoint - 9 October 2026
+
+The user requested review, a local commit and the next eligible slice. The reviewed date-rejection recovery correction, fresh npm run check:all pass (52 backend tests, build and 40 browser checks) and safe synthetic evidence are recorded in [review](../testing/p06-1-review.md). P06.1 is reviewed for development progression and authorised for a local source checkpoint. P06.2 is the next authorised subphase. Client acceptance, final configuration, hardware and production activation remain pending; no remote push.

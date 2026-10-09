@@ -2,12 +2,12 @@
 
 **The detailed, authoritative working plan is now [AGENTS.md](../AGENTS.md).** It contains P00–P23, optional O01–O09, subphases, dependencies, review gates and acceptance-test mapping. This document is a short background summary only; follow [current progress](planning/progress.md) for the active phase rather than treating this summary as a status record.
 
-Authority: AB-RMS-SRS-002 v2.0. Current delivery: **P03/P04 development foundations plus complete P05 restaurant configuration/local catalogue ready for phase review**, not M1 completion. Client approval, production activation or commercial terms are not inferred from technical implementation. [P05 evidence](testing/p05-completion.md) records the verified scope; P06 has not started.
+Authority: AB-RMS-SRS-002 v2.0. Current delivery: **reviewed P03/P04 foundations, committed P05 configuration/catalogue and implemented P06.1 opening**, not M1 completion. [P06.1 evidence](testing/p06-1-business-day-evidence.md) records the opening/midnight subset; P06.2 onward remains unstarted. Client acceptance, production activation and commercial terms remain separate.
 
 | Milestone / requirements | Foundation coverage | Remaining work |
 | --- | --- | --- |
 | M0 / ENV, Section 19 | Proposed stack and local configuration | Approvals, hardware, printer proof, commercial agreement |
-| M1 / ACC, MEN, TBL, ORD, KIT | Foundation, staff identity/session/approval, versioned settings and local catalogue using synthetic configurations | Final owner/catalogue/tax configuration/recovery, business day/tables, saved orders, idempotent KOTs, consistent backup and client acceptance |
+| M1 / ACC, MEN, TBL, ORD, KIT | Foundation, staff identity/session/approval, versioned settings and local catalogue using synthetic configurations | Final owner/catalogue/tax configuration/recovery, table sessions, saved orders, idempotent KOTs, consistent backup and client acceptance |
 | M2 / BIL, PAY, DAY | Integer paise variant prices only | Tax, invoices, sequences, splits, payments, refunds, close |
 | M3 / KIT, PRN, REP, SYN | Explicit unconfigured health states | KDS, print recovery, reports, exports, Sanity polling |
 | M4 / DAT, SEC, NFR, BKP, DEP | Migration checksums, FK/WAL, rollback tests, isolated environments, build manifest and P04 session/permission controls | Integrated security, concurrency/performance, restore, installer and guides |

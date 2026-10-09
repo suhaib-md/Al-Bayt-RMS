@@ -2,6 +2,7 @@ import type { SessionView, SetupStatus, StaffSummary, StaffRole } from '../share
 import type { SaveSettingsInput, SettingsView, SettingsRevision, SettingsHistory } from '../shared/settings-contracts';
 import type { ApprovalBinding } from '../shared/auth-contracts';
 import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../shared/catalogue-contracts';
+import type { BusinessDay, BusinessDayView, OpenBusinessDayInput } from '../shared/business-day-contracts';
 
 interface Envelope<T> { data: T }
 interface ErrorEnvelope { error?: { code?: string; message?: string; fieldErrors?: Record<string, string> } }
@@ -26,6 +27,8 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
 }
 
 export const api = {
+  businessDay: () => request<BusinessDayView>('/api/v1/business-day'),
+  openBusinessDay: (body: OpenBusinessDayInput, csrf: string, requestKey: string) => request<BusinessDay>('/api/v1/business-day/open', { method: 'POST', body, csrf, requestKey }),
   catalogue: () => request<CatalogueView>('/api/v1/catalogue'),
   catalogueValidate: (body: unknown, csrf: string) => request<CatalogueValidation>('/api/v1/catalogue/validate', { method: 'POST', body, csrf }),
   catalogueWrite: (operation: string, body: unknown, csrf: string, requestKey: string) => request<{ version: number }>(`/api/v1/catalogue/${operation}`, { method: 'POST', body, csrf, requestKey }),

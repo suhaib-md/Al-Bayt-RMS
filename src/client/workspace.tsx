@@ -6,6 +6,7 @@ import { ConnectionSummary } from './auth-screens';
 import type { SystemHealthState } from './use-system-health';
 import { SettingsScreen } from './settings-screen';
 import { CatalogueScreen } from './catalogue-screen';
+import { BusinessDayScreen } from './business-day-screen';
 
 export type WorkspacePage = 'overview' | 'staff' | 'settings' | 'configuration' | 'catalogue';
 
@@ -44,6 +45,7 @@ interface WorkspaceProps {
 
 export function Workspace({ session, system, page, setPage, onLocked, onSignedOut, onSessionChanged }: WorkspaceProps) {
   const [menu, setMenu] = useState(false);
+  const [businessDate, setBusinessDate] = useState<string | null>(null);
   const [pending, setPending] = useState<'lock' | 'logout' | null>(null);
   const [actionError, setActionError] = useState('');
   const [settingsVisited, setSettingsVisited] = useState(page === 'configuration');
@@ -137,6 +139,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
         <div className="topbar-leading">
           <button type="button" ref={menuButton} className="ab-btn menu-toggle" aria-expanded={menu} aria-controls="workspace-nav" onClick={() => setMenu(!menu)}>Menu</button>
           <span>Al Bayt / {breadcrumb}</span>
+          {session.capabilities.includes('business-day.view') && <span className="ab-badge">{businessDate ? `Day ${businessDate}` : 'Day not confirmed'}</span>}
         </div>
         <ConnectionSummary system={system} />
         <div className="staff-session" aria-label="Current staff session">
@@ -159,6 +162,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
           <strong>Pre-opening setup · not ready for trading</strong>
           <span>Orders, payments and printing are not enabled. Owner-specific permissions and production activation remain pending.</span>
         </div>
+        {session.capabilities.includes('business-day.view') && <div hidden={page !== 'overview'}><BusinessDayScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} onDayChanged={setBusinessDate} /></div>}
         {page === 'overview' && <Overview health={system.health} fresh={system.fresh} failed={system.failed} onSetup={() => navigate('settings')} />}
         {page === 'staff' && canManageStaff && <StaffAccess session={session} onSessionChanged={onSessionChanged} />}
         {settingsVisited && canManageSettings && <div hidden={page !== 'configuration'}><SettingsScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} /></div>}
@@ -188,7 +192,7 @@ function Overview({ health, fresh, failed, onSetup }: { health: SystemHealth | n
     </section>
     <section className="ab-panel opening-note">
       <h2 className="ab-panel-title">No service activity yet</h2>
-      <p>Staff access is available, while restaurant workflows remain deliberately disabled. No sample sale or transaction has been placed into this environment.</p>
+      <p>Staff access and test-day opening are available. Orders, kitchen dispatch, billing and payments are not enabled yet.</p>
       <button type="button" className="ab-btn ab-btn--primary" onClick={onSetup}>Review setup notes</button>
     </section>
   </>;

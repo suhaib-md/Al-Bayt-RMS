@@ -1,0 +1,36 @@
+{
+    "date":  "2026-10-09",
+    "command":  "npm run check:all",
+    "backendPassed":  52,
+    "backendFailed":  0,
+    "build":  "passed",
+    "browsers":  [
+                     {
+                         "report":  "browser-results.json",
+                         "start":  "2026-10-09T16:40:26.767Z",
+                         "passed":  21,
+                         "failed":  0,
+                         "skipped":  0,
+                         "flaky":  0
+                     },
+                     {
+                         "report":  "catalogue-browser-results.json",
+                         "start":  "2026-10-09T16:41:44.218Z",
+                         "passed":  10,
+                         "failed":  0,
+                         "skipped":  0,
+                         "flaky":  0
+                     },
+                     {
+                         "report":  "business-day-browser-results.json",
+                         "start":  "2026-10-09T16:42:30.812Z",
+                         "passed":  9,
+                         "failed":  0,
+                         "skipped":  0,
+                         "flaky":  0
+                     }
+                 ],
+    "scope":  "P06.1 development review; client acceptance pending",
+    "finding":  "Rejected trading date now requires reload/review",
+    "screenshot":  "day-date-reload.png"
+}
