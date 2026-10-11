@@ -95,7 +95,7 @@ test('sessions/identities survive restart and migration 7 to 8 preserves existin
   const previous = fixture(':memory:', true, 7); const legacy = previous.db; try {
     legacy.prepare('INSERT INTO restaurant_tables VALUES (?,?,?,?)').run('legacy', 'TEST retained', 4, 1);
     const preserved = () => ['settings_revisions', 'business_days', 'active_business_day', 'staff', 'audit_events', 'command_results'].map(table => legacy.prepare(`SELECT * FROM ${table}`).all()); const before = preserved();
-    const count = legacy.prepare('SELECT COUNT(*) n FROM schema_migrations').get()!.n; migrate(legacy, 'test'); assert.deepEqual(preserved(), before); assert.equal(legacy.prepare('SELECT COUNT(*) n FROM schema_migrations').get()!.n, Number(count) + 1); assert.equal(legacy.prepare('SELECT label FROM restaurant_tables').get()!.label, 'TEST retained'); assert.equal(tableGridVersion(legacy), 0);
+    const count = legacy.prepare('SELECT COUNT(*) n FROM schema_migrations').get()!.n; migrate(legacy, 'test', migrations.filter(m => m.version <= 8)); assert.deepEqual(preserved(), before); assert.equal(legacy.prepare('SELECT COUNT(*) n FROM schema_migrations').get()!.n, Number(count) + 1); assert.equal(legacy.prepare('SELECT label FROM restaurant_tables').get()!.label, 'TEST retained'); assert.equal(tableGridVersion(legacy), 0);
   } finally { legacy.close(); }
 });
 

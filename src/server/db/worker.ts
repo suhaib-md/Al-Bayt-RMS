@@ -10,6 +10,7 @@ import { readBusinessDay, openBusinessDay } from '../business-day.js';
 import { readTableGrid } from '../tables.js';
 import { mutateSession, previewSession, readSessionDetail, sessionHistory, tableGridVersion } from '../table-sessions.js';
 import { readCatalogue, validateCatalogue, importCatalogue, setAvailability, setOverride, previewSelection, catalogueHistory } from '../catalogue.js';
+import { mutateOrder, previewOrderCancellation, readOrder, listOrders, orderCursor, orderOutcome } from '../orders.js';
 import {
   bootstrapOwner, createStaff, grantApproval, listStaff, lockSession, login, logout, readSession,
   resetStaffCredential, revokeStaffSessions, setStaffActive, setupStatus, unlockSession, unlockStaff, validateCsrf,
@@ -36,6 +37,10 @@ function protectedSession(message: Message) {
 
 async function execute(message: Message) {
   switch (message.type) {
+    case 'orderDetail': return readOrder(db, config, token(message), String(message.orderId), message.before as number | undefined, context(message));
+    case 'orders': return listOrders(db, config, token(message), String(message.filter), message.before as number | undefined, context(message));
+    case 'orderOutcome': return orderOutcome(db, config, token(message), String(message.requestKey), context(message));
+    case 'orderOperation': return retryBusy(() => message.operation === 'cancel-preview' ? previewOrderCancellation(db, config, token(message), csrf(message), message.input, context(message)) : mutateOrder(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
     case 'sessionOperation': return retryBusy(() => message.operation === 'preview' ? previewSession(db, config, token(message), csrf(message), message.input, context(message)) : mutateSession(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
     case 'sessionDetail': return readSessionDetail(db, config, token(message), String(message.sessionId), message.before as number | undefined, context(message));
     case 'sessionHistory': return sessionHistory(db, config, token(message), message.before as number | undefined, context(message));
@@ -88,8 +93,10 @@ async function execute(message: Message) {
 parentPort!.on('message', (message: Message) => { queue = queue.then(async () => {
   try {
     const before = message.type === 'close' ? 0 : tableGridVersion(db);
+    const beforeOrder = message.type === 'close' ? 0 : orderCursor(db);
     const result = await execute(message);
     if (message.type !== 'close') { const version = tableGridVersion(db); if (version !== before) parentPort!.postMessage({ event: 'tables.changed', version }); }
+    if (message.type !== 'close') { const version = orderCursor(db); if (version !== beforeOrder) parentPort!.postMessage({ event: 'orders.changed', version }); }
     parentPort!.postMessage({ id: message.id, result });
     if (message.type === 'close') parentPort!.close();
   }

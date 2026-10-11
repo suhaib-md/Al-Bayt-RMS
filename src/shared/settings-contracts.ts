@@ -33,8 +33,11 @@ export const settingsSchema = z.object({
     sentCancellationApproval: z.enum(['pending', 'owner']), refundApproval: z.enum(['pending', 'owner']),
     tableReleaseException: z.enum(['pending', 'disabled', 'owner']).optional(),
     tableSessionWriter: z.enum(['pending', 'owner', 'operator']).optional(),
+    orderWriter: z.enum(['pending', 'owner', 'operator']).optional(),
+    unsentCancellationApproval: z.enum(['pending', 'owner', 'none']).optional(),
   }).strict(),
-  financial: z.object({
+    orders: z.object({ maxLineQuantity: z.number().int().min(1).max(999) }).strict().optional(),
+    financial: z.object({
     status: z.enum(['pending', 'test', 'approved']), registration: z.enum(['pending', 'registered', 'unregistered']),
     registrationNumber: optionalText(40), priceBasis: z.enum(['pending', 'inclusive', 'exclusive']),
     rounding: z.enum(['pending', 'nearest-paise', 'nearest-rupee']),

@@ -8,7 +8,9 @@ const catalogueFixture = process.argv.includes('--catalogue');
 const businessDayFixture = process.argv.includes('--business-day');
 const tablesFixture = process.argv.includes('--tables');
 const sessionsFixture = process.argv.includes('--sessions');
-process.env.RMS_PORT = sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
+const ordersFixture = process.argv.includes('--orders');
+const orderEvidence = {};
+process.env.RMS_PORT = ordersFixture ? '14316' : sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
 process.env.RMS_DATABASE_PATH = join(directory, 'training.sqlite');
 process.env.RMS_MAINTENANCE = 'false';
 const [{ readConfig }, { openDatabase, migrate }, { bootstrapOwner, createStaff, logout, grantApproval }] = await Promise.all([
@@ -25,12 +27,13 @@ try {
   const owner = bootstrapOwner(db, config, { loginId: 'test.owner', displayName: 'TEST Owner', credential: ownerCredential, deviceLabel: 'TEST Browser Setup' }, fixtureContext('owner'));
   createStaff(db, owner, { loginId: 'test.counter', displayName: 'TEST Counter', role: 'operator', credentialKind: 'pin', credential: '246810' }, fixtureContext('counter'));
   createStaff(db, owner, { loginId: 'test.kitchen', displayName: 'TEST Kitchen', role: 'kitchen', credentialKind: 'pin', credential: '135790' }, fixtureContext('kitchen'));
-  if (catalogueFixture || businessDayFixture || sessionsFixture) {
+  if (catalogueFixture || businessDayFixture || sessionsFixture || ordersFixture) {
     const { emptySettings } = await import('../dist/server/src/shared/settings-contracts.js');
     const { saveSettings } = await import('../dist/server/src/server/settings.js');
     const settings = emptySettings(); settings.limits.availabilityWriter = 'owner';
     if (businessDayFixture) { settings.limits.businessDayOpener = 'operator'; settings.day.openingDateWindowDays = 3; settings.day.cutoffReminder = '04:00'; settings.day.openingFloatPaise = 200000; }
     if (sessionsFixture) { settings.limits.tableSessionWriter = 'operator'; settings.limits.tableReleaseException = 'owner'; settings.day.clearance = 'staff-confirmed'; settings.tables = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id, label: `TEST ${id.toUpperCase()}`, capacity: 4, zone: 'TEST Dining', active: true })); }
+    if (ordersFixture) { settings.limits.orderWriter = 'operator'; settings.limits.unsentCancellationApproval = 'owner'; settings.limits.tableSessionWriter = 'operator'; settings.orders = { maxLineQuantity: 3 }; settings.tables = ['a','b'].map(id => ({ id, label: `TEST ${id.toUpperCase()}`, capacity: 4, zone: 'TEST Dining', active: true })); }
     settings.financial = { ...settings.financial, status: 'test', registration: 'unregistered', priceBasis: 'exclusive', rounding: 'nearest-paise', roundingTie: 'half-up', profiles: [{ id: 'test-zero', label: 'TEST explicit zero', components: [{ label: 'TEST zero', rateBps: 0 }] }] };
     const context = fixtureContext('catalogue-settings'); const reason = 'TEST catalogue browser tax profile';
     const grant = grantApproval(db, config, owner, owner.staff.loginId, ownerCredential, { action: 'settings.update', entityId: 'restaurant-settings', entityVersion: 1, reason }, context);
@@ -49,8 +52,31 @@ try {
         transaction(db, () => { linkSessionOrderInTransaction(db, saved.sessionId, orderId, 1, command); recordSessionWorkInTransaction(db, config, { orderId, reference: `TEST ${orderId}`, unresolvedKitchen, unbilledQuantity: 0, pendingPayments: 0, refundPaise: 0, invoices: [{ id: `test-invoice-${tableId}`, number: `TEST/${tableId}`, balancePaise }], evidence: 'simulation' }, 0, command); });
       }
     }
+    if (ordersFixture) {
+      const { sampleCatalogue } = await import('../dist/server/src/shared/catalogue-contracts.js');
+      const { emptyOrderMeta } = await import('../dist/server/src/shared/order-contracts.js');
+      const { importCatalogue } = await import('../dist/server/src/server/catalogue.js');
+      const { readBusinessDay, openBusinessDay } = await import('../dist/server/src/server/business-day.js');
+      const { mutateSession } = await import('../dist/server/src/server/table-sessions.js');
+      const { mutateOrder, readOrder, recordOrderDependenciesInTransaction } = await import('../dist/server/src/server/orders.js');
+      const { transaction } = await import('../dist/server/src/server/db/database.js');
+      const menu = sampleCatalogue(); menu.items.forEach(item => { item.variants.forEach(v => { v.taxProfileId = 'test-zero'; }); item.groups.forEach(g => g.options.forEach(o => { o.taxProfileId = 'test-zero'; })); }); menu.charges.forEach(c => { c.taxProfileId = 'test-zero'; });
+      menu.charges.push({ id: 'test-once', name: 'TEST Once per order', scope: 'order', itemIds: [], pricePaise: 29, taxProfileId: 'test-zero', active: true });
+      for (let i = 1; i <= 5; i++) menu.items.push({ id: `test-side-${i}`, sourceId: `test-source-side-${i}`, name: i === 1 ? 'TEST Unavailable side' : i === 2 ? 'TEST Long English Dish With A Descriptive Portion Name' : `TEST Side ${i}`, categoryId: 'test-mains', description: null, dietary: null, active: true, sourceAvailable: i !== 1, variants: [{ id: `test-side-portion-${i}`, name: 'Regular', pricePaise: i === 3 ? 0 : 29, taxProfileId: 'test-zero', active: true }], groups: [] });
+      const reason = 'TEST order browser catalogue'; const grant = grantApproval(db, config, owner, owner.staff.loginId, ownerCredential, { action: 'catalogue.import', entityId: 'catalogue', entityVersion: 1, reason }, context);
+      importCatalogue(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { expectedVersion: 0, reason, catalogue: menu, approvalToken: grant.approvalToken }, context);
+      const current = readBusinessDay(db, config, owner.sessionToken, context); const day = openBusinessDay(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { tradingDate: current.serverLocalDate, openingFloatPaise: 0, expectedVersion: 0, expectedSettingsVersion: 1, expectedEffectiveSettingsVersion: 1, confirmed: true }, context);
+      mutateSession(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), 'seat', { payload: { dayId: day.id, expectedGridVersion: 0, expectedSettingsVersion: 1, expectedEffectiveSettingsVersion: 1, tableIds: ['a'], guests: 2, assignedStaffId: null, confirmed: true }, approvalToken: null }, context);
+      const selection = { expectedVersion: 1, expectedSettingsVersion: 1, itemId: 'test-biryani', variantId: 'test-full', expectedUnitPricePaise: 18000, quantity: 2, optionIds: ['test-mild'], chargeIds: [], note: 'TEST original note' };
+      const input = hold => ({ dayId: day.id, expectedSettingsVersion: 1, expectedSessionId: null, expectedSessionVersion: null, kind: 'takeaway', source: 'counter', sourceReference: null, meta: emptyOrderMeta(), additions: [{ intentId: randomUUID(), selection }], orderChargeIds: [], expectedCatalogueVersion: 1, hold, confirmed: true });
+      const held = mutateOrder(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), 'create', { payload: input(true), approvalToken: null }, context); orderEvidence.heldOrderId = held.orderId;
+      const guarded = mutateOrder(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), 'create', { payload: input(false), approvalToken: null }, context); orderEvidence.guardedOrderId = guarded.orderId;
+      const details = readOrder(db, config, owner.sessionToken, guarded.orderId, undefined, context);
+      const command = { actorId: owner.staff.id, requestKey: randomUUID(), requestId: context.requestId, now: () => new Date().toISOString(), authorize: () => {} };
+      transaction(db, () => recordOrderDependenciesInTransaction(db, config, guarded.orderId, 1, 0, { ...details.dependencies, evidence: 'simulation', lineFacts: [{ lineId: details.order.lines[0].id, sentQuantity: 1, allocatedQuantity: 1 }], unresolvedKitchen: 1, kots: ['TEST-KOT-REFERENCE'], invoices: [{ id: 'test-paid-invoice', number: 'TEST/PAID', balancePaise: 0 }], payments: ['TEST-PAYMENT-REFERENCE'] }, command));
+    }
   }
   logout(db, owner.sessionToken, fixtureContext('fixture-signout'));
 } finally { db.close(); }
-writeFileSync(resolve(`data/browser-checks/${sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential }) + '\n', { mode: 0o600 });
+writeFileSync(resolve(`data/browser-checks/${ordersFixture ? 'orders-' : sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential, ...orderEvidence }) + '\n', { mode: 0o600 });
 await import('../dist/server/src/server/index.js');

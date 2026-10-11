@@ -1,0 +1,288 @@
+{
+  "phase": "P07.1-P07.5",
+  "reviewedOn": "2026-10-11",
+  "environment": "Developer Windows / Node 24.18.0 / Microsoft Edge / isolated TEST-TRAINING fixtures",
+  "schemaVersion": 9,
+  "commands": [
+    {
+      "command": "npm run check",
+      "result": "PASS",
+      "backendTestsPassed": 76,
+      "typecheckBuildManifest": "PASS"
+    },
+    {
+      "command": "npm run test:browser",
+      "result": "PASS",
+      "scenariosPassed": 81,
+      "note": "Full six-suite gate before final uncertain-retry permission regression."
+    },
+    {
+      "command": "npm run build",
+      "result": "PASS",
+      "note": "Final client-only uncertain-retry correction; initial main JS 492.14KB, gzip 142.75KB; local lazy POS chunk 41.45KB, gzip 11.12KB."
+    },
+    {
+      "command": "npm run test:browser:orders",
+      "result": "PASS",
+      "scenariosPassed": 16,
+      "note": "Final focused POS gate includes the added uncertain-retry permission regression. Combined with other suites, 82 distinct scenarios pass."
+    }
+  ],
+  "browserSuites": [
+    {
+      "report": "browser-results.json",
+      "startTime": "2026-10-10T01:21:52.693Z",
+      "duration": 65386.191,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "catalogue-browser-results.json",
+      "startTime": "2026-10-10T01:22:58.728Z",
+      "duration": 39747.246,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "business-day-browser-results.json",
+      "startTime": "2026-10-10T01:23:39.175Z",
+      "duration": 30297.248,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "tables-browser-results.json",
+      "startTime": "2026-10-10T01:24:10.184Z",
+      "duration": 41126.591,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "sessions-browser-results.json",
+      "startTime": "2026-10-10T01:24:52.026Z",
+      "duration": 41834.698,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "orders-browser-results.json",
+      "startTime": "2026-10-10T01:34:34.669Z",
+      "duration": 55812.959,
+      "expected": 16,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ],
+  "distinctBrowserScenariosPassed": 82,
+  "screenshots": [
+    {
+      "path": "orders-anonymous-correction.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "a986c92478d1c5c6af1e0a50fb7152db104b6b28e26f8ac407cdb2ba1687dc36"
+    },
+    {
+      "path": "orders-saved-held.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "185dea16e7e898287cb0fb06dd5df67f180aa4147a08d9e96a1f585453b12e7c"
+    },
+    {
+      "path": "orders-cancel-preview.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "11acbb9aa2770c085361d7c2fa6259a4c59cd057772d4f46707273272cef1d24"
+    },
+    {
+      "path": "orders-cancellation-history.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "4e70a3b665e09e64f23e552bd3feff35243a20c70d00dad9c005c05edfde7e1b"
+    },
+    {
+      "path": "orders-error.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "cc8d49eb7ef518fdbef9c84d1b2c7d9a1d466a42f3bc18b395adc590c42ba117"
+    },
+    {
+      "path": "orders-loading.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "ed2327aafccf4eb58fdcbb5e196aae6b6efb8336890478784fb75a3165396f83"
+    },
+    {
+      "path": "orders-unconfirmed.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "f14e65bae09c1bdd4ead3f3934c75ad70dc40718f4075efe13c021290714f2b5"
+    },
+    {
+      "path": "orders-item-invalid-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "32829947d1f876b0acd70e11add4c718c34932cab339cb34dd88a6fa5ca21764"
+    },
+    {
+      "path": "orders-pos-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "20851ff88970d5999256f0b9f6d34cbd7604ca7957b026567cdfc2828bbfef20"
+    },
+    {
+      "path": "orders-summary-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "465bb4a2c1b36d61ddf96de6f5e3b9b6ad3026808f121d66955c99146002938e"
+    },
+    {
+      "path": "orders-item-invalid-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "65e5de4b020c4638fbbd8987972afebaaf1aaf822a57feb8bb8da64ba95b1584"
+    },
+    {
+      "path": "orders-pos-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "c0c63a31cca937e6b861c55730f49e03a6d71d505f865d81ca37b8f833238495"
+    },
+    {
+      "path": "orders-summary-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "c1d583e9df993a1242f1b70f8704d93b6d979ac7cb617c7c6b376feac1a8a097"
+    },
+    {
+      "path": "orders-item-invalid-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "531458a2cf5277bd581ecea61fc569b9069f5cebb4114e815457654d5d266d04"
+    },
+    {
+      "path": "orders-pos-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "bfb9cb338af494ce88e2ae47452493f88b428fcfd1433c126fa71283f3e6a24b"
+    },
+    {
+      "path": "orders-summary-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "9efb58fff24766ef575c83bc4bf462bd13b362e77a9c8ff9ee52d06b40613bfc"
+    },
+    {
+      "path": "orders-item-invalid-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "b6db8b37952cca1d31a76c18b280779beee0771470541fe750736d73fcf72a01"
+    },
+    {
+      "path": "orders-pos-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "5440f7c777f3c95d2f9be6ad3b25923a7e29a542cef88820666d0e7ab5de9ffd"
+    },
+    {
+      "path": "orders-summary-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "4375f0c51a548acd40353d3a825f694f8c85fe362d34c3fec221675df94e67e6"
+    },
+    {
+      "path": "orders-item-invalid-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "72432e13b391984f91a28fb03a8892092f45c0cf7a9f43965706fa674b5d5900"
+    },
+    {
+      "path": "orders-pos-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "c29262ab90b35289d6950fab6040744a714c0648f3638d459f77f1bfa8d16b70"
+    },
+    {
+      "path": "orders-summary-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "eea607bff11b0ae49c424db9d1ad8a73846a0d5bdc2f914082e4b67e0ad48d1d"
+    },
+    {
+      "path": "orders-sent-finance-block.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "51e53847bd717caacedfa99c081f20cf79c4eb20a4cd14599b025e9877778f61"
+    },
+    {
+      "path": "orders-concurrent-review.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "8ea50ea4b8aa4e93891651d0e9938d6aaad72dc754c165cb2fecec9f366f5e63"
+    },
+    {
+      "path": "orders-disconnected-draft.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "a051c1b00d39c44cdada6cb61a71679945f41db3338090cb760810edd27f97dd"
+    }
+  ],
+  "visualReview": {
+    "references": [
+      "design-system/qa/1440-pos.png",
+      "design-system/qa/768-pos.png",
+      "design-system/qa/390-pos.png"
+    ],
+    "viewports": [
+      {
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "width": 1024
+      },
+      {
+        "width": 768
+      },
+      {
+        "width": 390
+      },
+      {
+        "width": 683
+      }
+    ],
+    "checks": [
+      "Desktop and narrow summary/menu visually inspected against supplied design conventions",
+      "Stable desktop total/save actions and explicit narrow summary toggle",
+      "Native modal focus/trap/Escape/return, linked invalid inputs",
+      "At least 44px operational controls, visible focus, sampled text contrast >=4.5:1",
+      "No horizontal overflow; reduced motion; loading/empty/error/disabled/pending/disconnected/conflict states"
+    ],
+    "exceptions": []
+  },
+  "acceptanceLimits": [
+    "No actual KOT, printer, issued invoice, payment, refund or completed financial flow",
+    "Full ORD-06/08-10 and AT-05/11 conditional on P08/P10-P14",
+    "Client configuration, hardware/accountant/client acceptance, recovery, M1 and production activation pending",
+    "No deployment, remote publication, installed data reset or Phase 8 implementation"
+  ],
+  "documentationChecks": {
+    "result": "PASS",
+    "documentationFilesChecked": 11,
+    "localLinksChecked": 336,
+    "sourceAndMappedUniqueIds": 208,
+    "screenshotChecksumsPassed": 25,
+    "whitespace": "git diff --check passes",
+    "priorAppliedMigrationSql": "Versions 1-8 unchanged from HEAD"
+  }
+}

@@ -4,7 +4,7 @@ Local-first RMS development foundation based on **AB-RMS-SRS-002 v2.0**. This re
 
 ## Development plan
 
-Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03/P04/P05 and P06.1 are reviewed local checkpoints; P06.1 is committed as `4a99b7d`. P06.2 table configuration/grid is implemented; see [progress](docs/planning/progress.md), [table-grid contract](docs/architecture/table-grid.md) and [P06.2 evidence](docs/testing/p06-2-table-grid-evidence.md). Final client configuration, owner recovery, hardware and production activation remain pending. P06.3 onward has not started; client milestones remain unaccepted.
+Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03–P06 are reviewed for development progression; Phase 6 is checkpointed as `5df0515`. All P07.1–P07.5 development is implemented, verified and ready for review; see [progress](docs/planning/progress.md), [order contract](docs/architecture/orders.md) and [Phase 7 evidence](docs/testing/p07-completion.md). Next eligible after review is P08.1. Final client configuration, owner recovery, hardware, recovery and production activation remain pending; client milestones remain unaccepted.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ npm run db:seed
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. API health: **http://127.0.0.1:4310/api/health**. Stop with Ctrl+C; Windows watch termination can leave an ownership lock, so follow the [guarded recovery procedure](docs/development-foundation.md) if restart reports ownership unavailable. Seed is optional and repeatable: it creates a TEST-labelled menu item and table, with no users, passwords or sales. The seed remains legacy scaffold data; the protected Settings and Menu screens maintain the versioned configuration/catalogue. Overview supports isolated test-day opening; Tables displays saved configuration with seating still unavailable.
+Open **http://127.0.0.1:5173**. API health: **http://127.0.0.1:4310/api/health**. Stop with Ctrl+C; Windows watch termination can leave an ownership lock, so follow the [guarded recovery procedure](docs/development-foundation.md) if restart reports ownership unavailable. Seed is optional and repeatable: it creates a TEST-labelled menu item and table, with no users, passwords or sales. The seed remains legacy scaffold data; the protected Settings and Menu screens maintain the versioned configuration/catalogue. With explicit TEST configuration, Overview opens a test day, Tables manages seated parties and POS saves dine-in/takeaway orders without dispatch.
 
 Defaults work without `.env`. Copy `.env.example` to `.env` to customise configuration. All services remain bound to localhost until LAN HTTPS, installation controls and actual-device validation are completed.
 
@@ -44,10 +44,11 @@ Production-mode validation requires `RMS_ENV=production`, an explicit separate `
 - Owner-only versioned settings, fresh save confirmation, immutable history, scheduled effective dates, safe retry/conflict handling and explicit pending/test tax configuration. Saving settings does not activate trading.
 - Local catalogue with stable portions, validated modifiers and explicit charges, staged atomic imports, approved expiring local price overrides, permission-controlled availability and responsive owner/operator menu screens. [P05 evidence](docs/testing/p05-completion.md) records verification; selection review does not save an order.
 - Explicit day opening and durable attributed table sessions, grouped transfer, reviewed atomic merge, bill request and explicit guarded departure/clearance. [Phase 6 evidence](docs/testing/p06-completion.md) records development verification; actual kitchen/financial producer acceptance remains conditional on later phases.
+- Durable TEST order references and immutable accepted prices/choices, optional anonymous takeaway/manual WhatsApp/parcel details, configured quantity bounds, save/hold/resume, exact retry/outcome recovery, explicit concurrent-edit review and reasoned approved unsent cancellation/history. [Phase 7 evidence](docs/testing/p07-completion.md) records 76 backend tests and 82 distinct browser scenarios; totals remain provisional menu-price sums.
 - Development/training labelled fixtures, environment validation, tests and reproducible build commands.
 - Explicit unconfigured status for printers, backups and Sanity.
 
-**This is not completed M1 or a system ready for trading.** The P04 access boundary is a development implementation, not a real-account or LAN activation. Operational order, KOT/KDS, billing/payment, print, report, backup/restore and Sanity workflows remain unimplemented. Owner recovery, tax and client-policy decisions remain open.
+**This is not completed M1 or a system ready for trading.** Staff/session/order writes are TEST development implementations with production activation blocked. KOT/KDS, billing/payment, print, report, backup/restore and live Sanity workflows remain unimplemented. Owner recovery, tax and client-policy decisions remain open.
 
 See [development/deployment notes](docs/development.md) and [implementation plan and decision register](docs/implementation-plan.md).
 
@@ -84,4 +85,4 @@ The [offline visual reference](design-system/visual-reference.html) contains the
 
 Resolve SRS Section 19 decisions before production configuration; generic development follows the pre-opening exception. Windows 11 is the selected target; actual client hardware remains unverified. Use test data locally and keep production credentials and customer records out of source control.
 
-This folder is a separate Git repository on `main` with an `origin` remote. Reviewed P05 (`5748303`), P06.1 (`4a99b7d`) and P06.2 (`a3fa776`) are local checkpoints. Phase 6 development is complete for review, with actual financial/kitchen integration acceptance conditional on the later producer phases. P07 has not started. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).
+This folder is a separate Git repository on `main` with an `origin` remote. Phase 6 (`5df0515`) is reviewed for development progression; Phase 7 development is complete for review, with full kitchen/financial acceptance conditional on P08/P10–P14. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).

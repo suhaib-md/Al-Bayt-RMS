@@ -221,4 +221,26 @@ export const migrations = [{
     CREATE TRIGGER session_work_no_update BEFORE UPDATE ON session_work_revisions BEGIN SELECT RAISE(ABORT,'Work snapshots are immutable'); END;
     CREATE TRIGGER session_work_no_delete BEFORE DELETE ON session_work_revisions BEGIN SELECT RAISE(ABORT,'Work snapshots are retained'); END;
   `,
+}, {
+  version: 9,
+  name: 'durable_order_snapshots_and_dependency_contract',
+  sql: `
+    CREATE TABLE orders (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, reference TEXT NOT NULL UNIQUE, day_id TEXT NOT NULL REFERENCES business_days(id), day_sequence INTEGER NOT NULL CHECK(day_sequence BETWEEN 1 AND 999999), session_id TEXT REFERENCES table_sessions(id), kind TEXT NOT NULL CHECK(kind IN ('dine-in','takeaway')), source TEXT NOT NULL CHECK(source IN ('counter','whatsapp')), source_reference TEXT, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), actor_name TEXT NOT NULL, origin TEXT NOT NULL CHECK(origin='test'), UNIQUE(day_id,day_sequence)) STRICT;
+    CREATE INDEX idx_orders_day ON orders(day_id,ordinal);
+    CREATE INDEX idx_orders_session ON orders(session_id);
+    CREATE TABLE order_lines (id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id), intent_id TEXT NOT NULL, position INTEGER NOT NULL CHECK(position>=0), snapshot_json TEXT NOT NULL CHECK(json_valid(snapshot_json)), created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), UNIQUE(order_id,intent_id), UNIQUE(order_id,position)) STRICT;
+    CREATE TABLE order_revisions (order_id TEXT NOT NULL REFERENCES orders(id), version INTEGER NOT NULL CHECK(version>0), created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), action TEXT NOT NULL, reason TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), PRIMARY KEY(order_id,version)) STRICT;
+    CREATE TABLE order_events (seq INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT NOT NULL REFERENCES orders(id), version INTEGER NOT NULL, created_at TEXT NOT NULL) STRICT;
+    CREATE TABLE order_dependency_revisions (order_id TEXT NOT NULL REFERENCES orders(id), version INTEGER NOT NULL CHECK(version>0), created_at TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), PRIMARY KEY(order_id,version)) STRICT;
+    CREATE TRIGGER orders_no_update BEFORE UPDATE ON orders BEGIN SELECT RAISE(ABORT,'Order identities are immutable'); END;
+    CREATE TRIGGER orders_no_delete BEFORE DELETE ON orders BEGIN SELECT RAISE(ABORT,'Orders are retained'); END;
+    CREATE TRIGGER order_lines_no_update BEFORE UPDATE ON order_lines BEGIN SELECT RAISE(ABORT,'Accepted line snapshots are immutable'); END;
+    CREATE TRIGGER order_lines_no_delete BEFORE DELETE ON order_lines BEGIN SELECT RAISE(ABORT,'Accepted lines are retained'); END;
+    CREATE TRIGGER order_revisions_no_update BEFORE UPDATE ON order_revisions BEGIN SELECT RAISE(ABORT,'Order history is immutable'); END;
+    CREATE TRIGGER order_revisions_no_delete BEFORE DELETE ON order_revisions BEGIN SELECT RAISE(ABORT,'Order history is retained'); END;
+    CREATE TRIGGER order_events_no_update BEFORE UPDATE ON order_events BEGIN SELECT RAISE(ABORT,'Order events are immutable'); END;
+    CREATE TRIGGER order_events_no_delete BEFORE DELETE ON order_events BEGIN SELECT RAISE(ABORT,'Order events are retained'); END;
+    CREATE TRIGGER order_dependencies_no_update BEFORE UPDATE ON order_dependency_revisions BEGIN SELECT RAISE(ABORT,'Order dependencies are immutable'); END;
+    CREATE TRIGGER order_dependencies_no_delete BEFORE DELETE ON order_dependency_revisions BEGIN SELECT RAISE(ABORT,'Order dependencies are retained'); END;
+  `,
 }] as const;

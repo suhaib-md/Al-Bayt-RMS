@@ -59,6 +59,7 @@ export function App() {
     socket.on('disconnect', revalidate);
     socket.on('connect_error', revalidate);
     socket.on('tables.changed', () => window.dispatchEvent(new Event('rms:tables-changed')));
+    socket.on('orders.changed', () => window.dispatchEvent(new Event('rms:orders-changed')));
     socket.connect();
     return () => { socket.disconnect(); };
   }, [refreshSession, session?.sessionId, session?.locked]);

@@ -5,6 +5,7 @@ import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../shared
 import type { BusinessDay, BusinessDayView, OpenBusinessDayInput } from '../shared/business-day-contracts';
 import type { TableGridView } from '../shared/table-contracts';
 import type { SessionDetail, SessionMutationResult, SessionPreview } from '../shared/session-contracts';
+import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '../shared/order-contracts';
 
 interface Envelope<T> { data: T }
 interface ErrorEnvelope { error?: { code?: string; message?: string; fieldErrors?: Record<string, string> } }
@@ -29,6 +30,11 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
 }
 
 export const api = {
+  orders: (filter = 'active', before?: number) => request<OrderList>(`/api/v1/orders?filter=${encodeURIComponent(filter)}${before ? `&beforeOrdinal=${before}` : ''}`),
+  order: (id: string, before?: number) => request<OrderDetail>(`/api/v1/orders/${encodeURIComponent(id)}${before ? `?beforeVersion=${before}` : ''}`),
+  orderWrite: (operation: string, payload: unknown, approvalToken: string | null, csrf: string, key: string) => request<OrderResult>(`/api/v1/orders/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey: key }),
+  orderOutcome: (key: string) => request<OrderResult | null>(`/api/v1/orders/operations/${encodeURIComponent(key)}`),
+  orderCancelPreview: (operation: string, payload: unknown, csrf: string) => request<CancellationPreview>('/api/v1/orders/cancel-preview', { method: 'POST', body: { operation, payload }, csrf }),
   sessionPreview: (body: unknown, csrf: string) => request<SessionPreview>('/api/v1/tables/sessions/preview', { method: 'POST', body, csrf }),
   sessionWrite: (operation: string, payload: unknown, approvalToken: string | null, csrf: string, requestKey: string) => request<SessionMutationResult>(`/api/v1/tables/sessions/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey }),
   sessionDetail: (id: string, before?: number) => request<SessionDetail & { beforeVersion: number | null }>(`/api/v1/tables/sessions/${encodeURIComponent(id)}${before ? `?beforeVersion=${before}` : ''}`),

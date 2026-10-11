@@ -39,11 +39,11 @@ export const availabilitySchema = z.object({ expectedVersion: z.number().int().p
 export const overrideSchema = z.object({ expectedVersion: z.number().int().positive().safe(), variantId: id, pricePaise: money.nullable(), expiresAt: z.iso.datetime({ precision: 3 }).nullable(), reason: text(500).min(3) }).strict().superRefine((v, ctx) => {
   if ((v.pricePaise === null) !== (v.expiresAt === null)) ctx.addIssue({ code: 'custom', path: ['expiresAt'], message: 'A price override needs an expiry; removal has no price or expiry.' });
 });
-export const selectionSchema = z.object({ expectedVersion: z.number().int().positive().safe(), expectedSettingsVersion: z.number().int().min(0).safe(), itemId: id, variantId: id, expectedUnitPricePaise: money, quantity: z.number().int().min(1).max(99), optionIds: z.array(id).max(600), chargeIds: z.array(id).max(100), note: z.string().max(200).regex(/^[\x20-\x7e]*$/, 'Use printable English characters for the preparation note (maximum 200).') }).strict();
+export const selectionSchema = z.object({ expectedVersion: z.number().int().positive().safe(), expectedSettingsVersion: z.number().int().min(0).safe(), itemId: id, variantId: id, expectedUnitPricePaise: money, quantity: z.number().int().min(1).max(999), optionIds: z.array(id).max(600), chargeIds: z.array(id).max(100), note: z.string().max(200).regex(/^[\x20-\x7e]*$/, 'Use printable English characters for the preparation note (maximum 200).') }).strict();
 export type Selection = z.infer<typeof selectionSchema>;
 export interface PriceOverride { id: string; pricePaise: number; expiresAt: string; reason: string; actorId: string; approverId: string }
 export interface CatalogueState { catalogue: Catalogue; availability: Record<string, boolean>; overrides: Record<string, PriceOverride> }
-export interface CatalogueView { version: number; settingsVersion: number; catalogue: Catalogue | null; availability: Record<string, boolean>; overrides: Record<string, PriceOverride>; serverTime: string; canManage: boolean; canSetAvailability: boolean; taxReady: boolean; taxProfileIds: string[]; publication: 'not-connected'; }
+export interface CatalogueView { version: number; settingsVersion: number; catalogue: Catalogue | null; availability: Record<string, boolean>; overrides: Record<string, PriceOverride>; serverTime: string; canManage: boolean; canSetAvailability: boolean; taxReady: boolean; taxProfileIds: string[]; maxLineQuantity?: number; canWriteOrders?: boolean; publication: 'not-connected'; }
 export interface CatalogueValidation { valid: boolean; errors: Record<string, string>; warnings: string[] }
 export interface LineSnapshot {
   catalogueVersion: number; sourceRevision: string; settingsVersion: number; origin: 'test' | 'configured';

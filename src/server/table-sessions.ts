@@ -163,6 +163,7 @@ export function sessionHistory(db: DatabaseSync, config: Config, token: string, 
 }
 // Called only by future order/kitchen/financial commands inside their own atomic transaction.
 function root(db: DatabaseSync, sessionId: string): SessionRecord { const seen = new Set<string>(); let record = sessionRecord(db, sessionId); while (record.mergedInto) { if (seen.has(record.id)) throw new AppError('TABLE_STATE_INCONSISTENT', 503, 'Session lineage needs review.'); seen.add(record.id); record = sessionRecord(db, record.mergedInto); } return record; }
+export const currentSessionRoot = root;
 export function linkSessionOrderInTransaction(db: DatabaseSync, sessionId: string, orderId: string, expectedVersion: number, command: CommandContext) {
   if (!db.isTransaction) throw new Error('Order/session linking requires a transaction.'); z.string().min(1).max(64).parse(orderId);
   const record = root(db, sessionId); if (record.status !== 'open' || record.version !== expectedVersion || record.dayId !== dayId(db)) throw new AppError('VERSION_CONFLICT', 409, 'The session or active day changed before order linking.');

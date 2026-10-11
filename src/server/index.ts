@@ -44,6 +44,10 @@ executor.onTablesChanged(version => {
   for (const socket of staffNamespace.sockets.values()) void executor.session(String(socket.data.token ?? ''), { requestId: `table-hint-${socket.id}`, sourceHash: 'table-hint' }, false, false, false)
     .then(session => { if (session.capabilities.includes('tables.view')) socket.emit('tables.changed', { version }); }).catch(() => socket.disconnect(true));
 });
+executor.onOrdersChanged(cursor => {
+  for (const socket of staffNamespace.sockets.values()) void executor.session(String(socket.data.token ?? ''), { requestId: `order-hint-${socket.id}`, sourceHash: 'order-hint' }, false, false, false)
+    .then(session => { if (session.capabilities.includes('orders.manage')) socket.emit('orders.changed', { cursor }); }).catch(() => socket.disconnect(true));
+});
 const sessionTimer = setInterval(() => {
   for (const socket of staffNamespace.sockets.values()) {
     void executor.session(String(socket.data.token ?? ''), { requestId: `socket-check-${socket.id}`, sourceHash: 'socket-recheck' }, false, false, false)

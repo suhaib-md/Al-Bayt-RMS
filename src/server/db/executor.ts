@@ -10,11 +10,17 @@ import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../../sha
 import type { BusinessDay, BusinessDayView } from '../../shared/business-day-contracts.js';
 import type { TableGridView } from '../../shared/table-contracts.js';
 import type { SessionDetail, SessionMutationResult, SessionPreview } from '../../shared/session-contracts.js';
+import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '../../shared/order-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
+  orderOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<OrderResult | CancellationPreview>;
+  orderDetail(sessionToken: string, id: string, before: number | undefined, context: AuthContext): Promise<OrderDetail>;
+  orders(sessionToken: string, filter: string, before: number | undefined, context: AuthContext): Promise<OrderList>;
+  orderOutcome(sessionToken: string, key: string, context: AuthContext): Promise<OrderResult | null>;
+  onOrdersChanged(listener: (cursor: number) => void): () => void;
   sessionOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<SessionMutationResult | SessionPreview>;
   sessionDetail(sessionToken: string, id: string, before: number | undefined, context: AuthContext): Promise<SessionDetail & { beforeVersion: number | null }>;
   sessionHistory(sessionToken: string, before: number | undefined, context: AuthContext): Promise<{ entries: { seq: number; sessionId: string; action: string; at: string }[]; beforeSeq: number | null }>;
@@ -56,6 +62,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
   let closing = false;
   const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
   const tableListeners = new Set<(version: number) => void>();
+  const orderListeners = new Set<(cursor: number) => void>();
   function fail() {
     stopped = true;
     for (const p of pending.values()) p.reject(new AppError('DATABASE_UNAVAILABLE', 503, 'The local database is unavailable.', true));
@@ -65,6 +72,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
   worker.on('exit', fail);
   worker.on('message', ({ id, result, error, event, version }: { id: number; result?: unknown; error?: SerializedError; event?: string; version?: number }) => {
     if (event === 'tables.changed') { for (const listener of tableListeners) listener(version!); return; }
+    if (event === 'orders.changed') { for (const listener of orderListeners) listener(version!); return; }
     const p = pending.get(id); pending.delete(id);
     if (error) p?.reject(new AppError(error.code, error.status, error.message, Boolean(error.retryable), error.retryAfterSeconds, error.fieldErrors));
     else p?.resolve(result);
@@ -76,6 +84,11 @@ export function createExecutor(config: Config): DatabaseExecutor {
     return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
+    onOrdersChanged: listener => { orderListeners.add(listener); return () => { orderListeners.delete(listener); }; },
+    orderOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'orderOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    orderDetail: (sessionToken, orderId, before, context) => request({ type: 'orderDetail', sessionToken, orderId, before, context }),
+    orders: (sessionToken, filter, before, context) => request({ type: 'orders', sessionToken, filter, before, context }),
+    orderOutcome: (sessionToken, requestKey, context) => request({ type: 'orderOutcome', sessionToken, requestKey, context }),
     onTablesChanged: listener => { tableListeners.add(listener); return () => { tableListeners.delete(listener); }; },
     sessionOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'sessionOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
     sessionDetail: (sessionToken, sessionId, before, context) => request({ type: 'sessionDetail', sessionToken, sessionId, before, context }),

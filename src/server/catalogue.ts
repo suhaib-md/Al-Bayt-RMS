@@ -41,7 +41,7 @@ function recordExpirations(db: DatabaseSync, state: CatalogueState | null, ctx: 
 }
 export function readCatalogue(db: DatabaseSync, config: Config, token: string, ctx: AuthContext): CatalogueView {
   const s = session(db, config, token, ctx); const current = latest(db); recordExpirations(db, current.state, ctx);
-  return { version: current.version, settingsVersion: settings(db, now(ctx))?.version ?? 0, catalogue: current.state?.catalogue ?? null, availability: current.state?.availability ?? {}, overrides: current.state?.overrides ?? {}, serverTime: now(ctx), canManage: s.staff.role === 'owner', canSetAvailability: canAvailability(s.staff.role, db, now(ctx)), taxReady: taxReady(db, config, now(ctx)), taxProfileIds: settings(db, now(ctx))?.value.financial.profiles.map(p => p.id) ?? [], publication: 'not-connected' };
+  return { version: current.version, settingsVersion: settings(db, now(ctx))?.version ?? 0, catalogue: current.state?.catalogue ?? null, availability: current.state?.availability ?? {}, overrides: current.state?.overrides ?? {}, serverTime: now(ctx), canManage: s.staff.role === 'owner', canSetAvailability: canAvailability(s.staff.role, db, now(ctx)), taxReady: taxReady(db, config, now(ctx)), taxProfileIds: settings(db, now(ctx))?.value.financial.profiles.map(p => p.id) ?? [], maxLineQuantity: settings(db, now(ctx))?.value.orders?.maxLineQuantity ?? 99, canWriteOrders: config.environment !== 'production' && (s.staff.role === 'owner' || settings(db, now(ctx))?.value.limits.orderWriter === 'operator'), publication: 'not-connected' };
 }
 function bindings(c: Catalogue) {
   const result = new Map<string, string>();
@@ -127,6 +127,7 @@ export function snapshotSelection(db: DatabaseSync, config: Config, raw: unknown
   const o = c.state!.overrides[variant.id]; const override = o && o.expiresAt > at ? o : null; const price = override?.pricePaise ?? variant.pricePaise;
   if (price !== p.expectedUnitPricePaise) throw new AppError('PRICE_CHANGED', 409, 'The price changed. Review the current portion price.');
   const s = settings(db, at);
+  if (p.quantity > (s?.value.orders?.maxLineQuantity ?? 99)) throw new AppError('QUANTITY_LIMIT', 422, 'Quantity exceeds the current maximum per line.');
   if (s && s.version !== p.expectedSettingsVersion) throw new AppError('CONFIGURATION_CHANGED', 409, 'Restaurant settings changed. Reload and review the current tax configuration.');
   if (!s || !taxReady(db, config, at) || (config.environment === 'production' && cat!.origin === 'test')) throw new AppError('TAX_UNCONFIGURED', 422, 'Validated tax configuration is required before accepting a selection.');
   const profile = (id: string | null) => { const found = s.value.financial.profiles.find(t => t.id === id); if (!found) throw new AppError('TAX_UNCONFIGURED', 422, 'Choose an explicit current tax profile for each portion, extra and charge.'); return found; };
@@ -149,4 +150,18 @@ export function previewSelection(db: DatabaseSync, config: Config, token: string
 export function catalogueHistory(db: DatabaseSync, config: Config, token: string, before: number | undefined, ctx: AuthContext) {
   session(db, config, token, ctx, true); const rows = db.prepare('SELECT version,created_at,action,reason FROM catalogue_revisions WHERE (? IS NULL OR version<?) ORDER BY version DESC LIMIT 21').all(before ?? null, before ?? null);
   return { revisions: rows.slice(0, 20).map(r => ({ version: Number(r.version), createdAt: String(r.created_at), action: String(r.action), reason: String(r.reason) })), beforeVersion: rows.length > 20 ? Number(rows[19].version) : null };
+}
+
+/** P07 calls only inside the order command; order charges are snapshotted once, independently of line quantities. */
+export function snapshotOrderCharges(db: DatabaseSync, config: Config, ids: string[], catalogueVersion: number, settingsVersion: number, at: string) {
+  if (!ids.length) return [];
+  const c = version(db, catalogueVersion), s = settings(db, at);
+  if (!s || s.version !== settingsVersion || !taxReady(db, config, at) || (config.environment === 'production' && c.state?.catalogue.origin === 'test')) throw new AppError('TAX_UNCONFIGURED', 422, 'Review the current tax configuration before adding charges.');
+  const { status, registration, priceBasis, rounding, roundingTie } = s.value.financial;
+  return ids.map(id => {
+    const charge = c.state?.catalogue.charges.find(ch => ch.id === id && ch.scope === 'order' && ch.active);
+    const profile = s.value.financial.profiles.find(p => p.id === charge?.taxProfileId);
+    if (!charge || !profile) throw new AppError('INVALID_SELECTION', 422, 'Choose an active order charge with a current tax profile.');
+    return structuredClone({ id: charge.id, name: charge.name, scope: 'order' as const, pricePaise: charge.pricePaise, taxProfile: profile, catalogueVersion, settingsVersion, financial: { status, registration, priceBasis, rounding, roundingTie }, origin: c.state!.catalogue.origin });
+  });
 }

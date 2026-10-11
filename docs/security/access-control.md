@@ -56,3 +56,13 @@ Relevant implementation and tests:
 - `src/server/auth.ts`, `src/server/app.ts`, `src/server/index.ts`
 - `src/server/db/migrations.ts`, `src/server/db/executor.ts`, `src/server/db/worker.ts`
 - `tests/auth.test.ts`, `tests/auth-api.test.ts`, `tests/browser/shell.spec.ts`
+
+## Phase 7 order access — 11 October 2026
+
+Owner/operator order reads require an unlocked active identity with `orders.manage`, trusted-origin checks and no-store responses without extending idle time. Kitchen is denied. Lists and committed socket hints omit contact details; hints are freshly reauthorised cursor values, with authoritative API refetch/version checks. Outcome lookup returns only the current actor's original order result.
+
+Order writes additionally require CSRF/origin, UUID intent key, current effective writer policy and TEST environment. Missing/pending writer is owner-only; replay still rechecks current permission. Production writes reject. A denied retry after an unconfirmed save cannot establish that the original save failed, so the POS preserves the original request until acknowledgement or actor outcome lookup confirms it.
+
+Unsent cancellation previews bind exact operation, line identities/quantities, reason, versions, dependencies, policy and provisional reduction. Missing/pending policy requires fresh owner approval even for an owner requester. Consumption, mutation, immutable history, audit and replay commit together. Grants/credentials are excluded from durable order data/audit/result; UI approval passwords are masked. Sent/allocated/money guards cannot be overridden by approval. There is no browser dependency-injection or generic completion endpoint.
+
+The pending request cache is in-memory and actor-scoped to one browser tab; another account cannot resume it. Contacts and approval secrets are not written to local/session storage. Saved metadata/history remains TEST server data until Q40/DEC-11 retention/anonymisation is implemented and validated; no production privacy acceptance is inferred. The [P07 report](../testing/p07-completion.md) records direct role/CSRF/origin/lock/replay, approval mismatch/atomicity and browser uncertainty evidence. Final DEC-05 staff policies, owner recovery, LAN HTTPS and full P19/AT-21 verification remain pending.
