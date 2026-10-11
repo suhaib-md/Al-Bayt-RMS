@@ -39,6 +39,8 @@ export const settingsSchema = z.object({
     unsentCancellationApproval: z.enum(['pending', 'owner', 'none']).optional(),
   }).strict(),
     orders: z.object({ maxLineQuantity: z.number().int().min(1).max(999) }).strict().optional(),
+    // Omitted until the owner decides; the service then uses its labelled development proposal.
+    backup: z.object({ intervalMinutes: z.number().int().min(5).max(60), hourly: z.number().int().min(1).max(168), daily: z.number().int().min(0).max(366), monthly: z.number().int().min(0).max(120) }).strict().optional(),
     financial: z.object({
     status: z.enum(['pending', 'test', 'approved']), registration: z.enum(['pending', 'registered', 'unregistered']),
     registrationNumber: optionalText(40), priceBasis: z.enum(['pending', 'inclusive', 'exclusive']),

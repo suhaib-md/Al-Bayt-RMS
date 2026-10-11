@@ -74,3 +74,11 @@ Owner/operator kitchen reads require an unlocked active identity with `orders.ma
 Dispatch and sent amendments additionally require CSRF/origin, a UUID intent key, the current effective order-writer policy and the TEST environment; replay rechecks current permission and production writes reject. Sent amendments bind an exact preview and consume a fresh owner approval in the same transaction as the amendment, audit and result. Acknowledgement is available to kitchen, operator and owner. Test prints, duplicate reprints and manual resolution are owner-only and check the current print request and settings versions.
 
 Kitchen documents and saved print output exclude selling prices and customer contact details at the server, not only in the screen. Print history shows the staff ID rather than internal identifiers. Approval passwords are masked and never stored in documents, audit or results. The [P08 report](../testing/p08-completion.md) records role, CSRF/origin, replay, approval and operator-denial evidence; final dispatch, amendment and recovery authority remain Q26/DEC-05.
+
+## Phase 9 backup access — 11 October 2026
+
+Viewing backup status and history and creating a manual backup require the owner-only `backups.manage` capability with an unlocked session; operators and kitchen staff are refused at the server. Creation also requires CSRF, a trusted origin and a UUID idempotency key, is audited, and returns the same run on replay. Reads use trusted-origin checks and no-store responses.
+
+No filesystem path is accepted from or returned to a browser. The local and separate backup locations are machine configuration; the health view and the owner view describe conditions in words only. The public health sentence reveals backup times and the destination condition, not locations or errors.
+
+Restore is a command on the RMS computer, not a web action. It writes only to a new empty location, signs out every session in the restored copy and marks unfinished print requests for review. Backup folders hold the full database, including credential hashes and any saved customer contact fields, and are not encrypted; the folders must be protected by operating-system permissions and physical custody until Q38/DEC-08 decides otherwise. The [P09 report](../testing/p09-completion.md) records role, CSRF/origin, replay and path-exposure evidence.

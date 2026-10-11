@@ -13,7 +13,8 @@ export type Capability =
   | 'orders.manage'
   | 'kitchen.manage'
   | 'billing.manage'
-  | 'reports.view';
+  | 'reports.view'
+  | 'backups.manage';
 
 export interface StaffSummary {
   id: string;

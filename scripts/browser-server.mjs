@@ -8,12 +8,16 @@ const catalogueFixture = process.argv.includes('--catalogue');
 const businessDayFixture = process.argv.includes('--business-day');
 const tablesFixture = process.argv.includes('--tables');
 const sessionsFixture = process.argv.includes('--sessions');
-const kitchenFixture = process.argv.includes('--kitchen');
+const backupFixture = process.argv.includes('--backup');
+const kitchenFixture = process.argv.includes('--kitchen') || backupFixture;
 const ordersFixture = process.argv.includes('--orders') || kitchenFixture;
 const orderEvidence = {};
-process.env.RMS_PORT = kitchenFixture ? '14317' : ordersFixture ? '14316' : sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
+process.env.RMS_PORT = backupFixture ? '14318' : kitchenFixture ? '14317' : ordersFixture ? '14316' : sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
 process.env.RMS_DATABASE_PATH = join(directory, 'training.sqlite');
 process.env.RMS_MAINTENANCE = 'false';
+// The separate destination folder is deliberately absent at start so the suite can connect and disconnect it.
+const backupEvidence = backupFixture ? { backupPath: directory + '-backups', externalPath: directory + '-separate', isolatedPath: join(directory + '-isolated', 'training.sqlite') } : {};
+if (backupFixture) { process.env.RMS_BACKUP_PATH = backupEvidence.backupPath; process.env.RMS_BACKUP_EXTERNAL_PATH = backupEvidence.externalPath; }
 const [{ readConfig }, { openDatabase, migrate }, { bootstrapOwner, createStaff, logout, grantApproval }] = await Promise.all([
   import('../dist/server/src/server/config.js'),
   import('../dist/server/src/server/db/database.js'),
@@ -80,5 +84,5 @@ try {
   }
   logout(db, owner.sessionToken, fixtureContext('fixture-signout'));
 } finally { db.close(); }
-writeFileSync(resolve(`data/browser-checks/${kitchenFixture ? 'kitchen-' : ordersFixture ? 'orders-' : sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential, ...orderEvidence }) + '\n', { mode: 0o600 });
+writeFileSync(resolve(`data/browser-checks/${backupFixture ? 'backup-' : kitchenFixture ? 'kitchen-' : ordersFixture ? 'orders-' : sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential, ...orderEvidence, ...backupEvidence }) + '\n', { mode: 0o600 });
 await import('../dist/server/src/server/index.js');

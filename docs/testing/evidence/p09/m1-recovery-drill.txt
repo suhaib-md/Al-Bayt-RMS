@@ -1,0 +1,42 @@
+Restored the backup into the isolated location.
+Recovery point 11 Oct 2026, 10:02:34 pm IST · restored 11 Oct 2026, 10:02:34 pm IST · schema 11 -> 11
+Record group                      Backup  Restored  Result
+active_business_day                    1         1  match
+approval_grants                        3         3  match
+audit_events                          22        22  match
+auth_attempts                         15        15  match
+auth_sessions                         13        13  match
+backup_revisions                      16        16  match
+backup_runs                            4         4  match
+business_days                          1         1  match
+catalogue_override_expirations         0         0  match
+catalogue_revisions                    1         1  match
+command_results                       15        15  match
+installation                           1         1  match
+kitchen_acknowledgements               0         0  match
+kitchen_documents                      2         2  match
+menu_items                             0         0  match
+menu_variants                          0         0  match
+order_dependency_revisions             3         3  match
+order_events                           8         8  match
+order_lines                            5         5  match
+order_revisions                        8         8  match
+orders                                 4         4  match
+print_events                           8         8  match
+print_jobs                             2         2  match
+print_revisions                        6         6  match
+restaurant_tables                      0         0  match
+restore_events                         0         0  match
+schema_migrations                     11        11  match
+session_order_refs                     0         0  match
+session_work_revisions                 0         0  match
+settings_revisions                     2         2  match
+staff                                  3         3  match
+table_assignments                      1         1  match
+table_session_events                   1         1  match
+table_session_merges                   0         0  match
+table_session_revisions                1         1  match
+table_sessions                         1         1  match
+All record counts match the backup manifest.
+0 unfinished print request(s) marked for review and not sent automatically. 1 unfinished backup record(s) closed. 12 staff session(s) signed out.
+Work recorded after the recovery point is not in this copy. Reconcile it from paper tickets and payment evidence before relying on totals.

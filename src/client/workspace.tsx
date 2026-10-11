@@ -20,7 +20,7 @@ const setupNotes = [
   ['Payments', 'Cash and manually verified UPI are selected for the baseline. Operational details remain a handover item.'],
   ['Tax and billing', 'Registration, tax profiles, invoice series and wording await owner and accountant review.'],
   ['Operating policies', 'Staff approval limits, day closing and table clearance remain configurable and unapproved.'],
-  ['Backup and recovery', 'Destination, retention, owner recovery identity and drill responsibilities await confirmation.'],
+  ['Backup and recovery', 'Verified local backups run automatically. The separate destination, retention, owner recovery identity and drill responsibilities await confirmation.'],
   ['Menu and privacy', 'Catalogue, customer-data needs and retention await client review.'],
   ['Scope and support', 'Baseline scope is selected. Optional modules are excluded; commercial terms remain separate.'],
 ];
@@ -58,6 +58,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
   const [kitchenVisited,setKitchenVisited]=useState(page==='kitchen');
   const [kitchenActivity,setKitchenActivity]=useState({dirty:false,busy:false});
   const [posActivity, setPosActivity] = useState({ dirty: false, busy: false });
+  const [backupRequest, setBackupRequest] = useState(0);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -187,13 +188,17 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
           <strong>{page === 'pos' ? 'TEST order entry' : 'Pre-opening setup · not ready for trading'}</strong>
           <span>{page === 'pos' ? 'TEST dispatch and print simulation only. Billing and payments are unavailable.' : 'TEST order entry, kitchen dispatch and print simulation are available. Billing, payments and production activation remain pending.'}</span>
         </div>
+        {page === 'overview' && system.fresh && !system.failed && system.health?.checks.backup.state === 'unavailable' && <div className="ab-banner notice notice-banner backup-alert" role="alert">
+          <strong>Backup needs attention</strong><span>{system.health.checks.backup.detail}</span>
+          {session.capabilities.includes('backups.manage') && canManageSettings ? <button type="button" className="ab-btn" onClick={() => { setBackupRequest(count => count + 1); navigate('configuration'); }}>Review backups</button> : <span>Tell the owner; backups are reviewed in Settings.</span>}
+        </div>}
         {session.capabilities.includes('business-day.view') && <div hidden={page !== 'overview'}><BusinessDayScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} onDayChanged={setBusinessDate} /></div>}
         {page === 'overview' && <Overview health={system.health} fresh={system.fresh} failed={system.failed} onSetup={() => navigate('settings')} />}
         {page === 'staff' && canManageStaff && <StaffAccess session={session} onSessionChanged={onSessionChanged} />}
         {tablesVisited && session.capabilities.includes('tables.view') && <div hidden={page !== 'tables'}><TablesScreen session={session} connected={system.fresh && !system.failed} visible={page === 'tables'} onSessionChanged={onSessionChanged} onConfigure={() => navigate('configuration')} /></div>}
         {kitchenVisited&&<div hidden={page!=='kitchen'}><Suspense fallback={<p role="status">Loading kitchen workspace...</p>}><KitchenScreen session={session} connected={system.fresh && !system.failed} visible={page==='kitchen'} onSessionChanged={onSessionChanged} onActivity={setKitchenActivity}/></Suspense></div>}
         {posVisited && session.capabilities.includes('orders.manage') && <div hidden={page !== 'pos'}><Suspense fallback={<p role="status">Loading order entry…</p>}><PosScreen session={session} connected={system.fresh && !system.failed} visible={page === 'pos'} onSessionChanged={onSessionChanged} onActivity={setPosActivity} /></Suspense></div>}
-        {settingsVisited && canManageSettings && <div hidden={page !== 'configuration'}><SettingsScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} /></div>}
+        {settingsVisited && canManageSettings && <div hidden={page !== 'configuration'}><SettingsScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} openBackup={backupRequest} /></div>}
         {catalogueVisited && session.staff.role !== 'kitchen' && <div hidden={page !== 'catalogue'}><CatalogueScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} /></div>}
         {page === 'settings' && <section className="setup-grid" aria-label="Setup notes">{setupNotes.map(([title, detail]) => <article className="ab-panel" key={title}><h2 className="ab-panel-title">{title}</h2><p>{detail}</p></article>)}</section>}
         <footer>Al Bayt Restaurant <span>{system.health ? `v${system.health.version}` : 'Version pending'} · Pre-opening only</span></footer>
@@ -220,7 +225,7 @@ function Overview({ health, fresh, failed, onSetup }: { health: SystemHealth | n
     </section>
     <section className="ab-panel opening-note">
       <h2 className="ab-panel-title">No service activity yet</h2>
-      <p>Staff access, test-day opening, TEST orders and kitchen dispatch are available. Billing, payments and verified hardware remain pending.</p>
+      <p>Staff access, test-day opening, TEST orders, kitchen dispatch and verified local backups are available. Billing, payments and verified hardware remain pending.</p>
       <button type="button" className="ab-btn ab-btn--primary" onClick={onSetup}>Review setup notes</button>
     </section>
   </>;

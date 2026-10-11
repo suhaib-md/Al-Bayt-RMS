@@ -7,6 +7,9 @@ import type { Config } from '../config.js';
 
 export const schemaVersion = migrations.at(-1)!.version;
 const checksum = (sql: string) => createHash('sha256').update(sql).digest('hex');
+/** Identifies an applied schema history so a backup can be matched to a compatible release. */
+export const digestMigrations = (applied: readonly Record<string, unknown>[]) => checksum(applied.map(row => `${row.version}:${row.checksum}`).join('|'));
+export const knownMigrationDigest = (through: number) => digestMigrations(migrations.filter(m => m.version <= through).map(m => ({ version: m.version, checksum: checksum(m.sql) })));
 
 export function transaction<T>(db: DatabaseSync, work: () => T): T {
   if (work.constructor.name === 'AsyncFunction') throw new Error('Transaction callbacks must be synchronous.');

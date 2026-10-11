@@ -61,6 +61,13 @@ export function manuallyResolvePrintInTransaction(db: DatabaseSync, job: PrintJo
   if (job.state==='sending' || job.state==='manually-resolved') throw new AppError('PRINT_STATE_CONFLICT',409,'Review the current print state before resolving it.');
   append(db,job.id,job.version+1,'manually-resolved',at,actor,{attempts:job.attempts,detail:reason.replace(/[.\s]+$/,'')+'. Physical output remains unverified.',nextAttemptAt:null,attemptId:null});
 }
+/** After a restore, unfinished requests may already be on paper. They are never sent automatically again. */
+export function quarantinePrintsInTransaction(db: DatabaseSync, at: string, detail: string) {
+  if (!db.isTransaction) throw new Error('Print quarantine requires a transaction.');
+  const rows=db.prepare("SELECT j.id FROM print_jobs j JOIN print_revisions r ON r.job_id=j.id AND r.version=(SELECT MAX(v.version) FROM print_revisions v WHERE v.job_id=j.id) WHERE r.state IN ('pending','sending') OR (r.state='failed' AND json_extract(r.payload_json,'$.nextAttemptAt') IS NOT NULL)").all();
+  for (const row of rows) { const job=readPrintJob(db,String(row.id)); append(db,job.id,job.version+1,'uncertain',at,'recovery',{attempts:job.attempts,detail,nextAttemptAt:null,attemptId:null}); }
+  return rows.length;
+}
 export function recoverInterruptedPrints(db: DatabaseSync, at = new Date().toISOString()) {
   return transaction(db,()=>{
     const rows=db.prepare("SELECT j.id FROM print_jobs j JOIN print_revisions r ON r.job_id=j.id AND r.version=(SELECT MAX(v.version) FROM print_revisions v WHERE v.job_id=j.id) WHERE r.state='sending'").all();

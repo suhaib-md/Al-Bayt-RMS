@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 11 October 2026. Phase 7 checkpoint `5a0260b` is reviewed for development progression under the user's explicit whole-Phase-8 request. All P08.1–P08.5 development is implemented, code/render reviewed, verified and ready for user phase review. Verification: 85 backend tests, TypeScript/build/manifest and 92 browser scenarios; [Phase 8 evidence](../testing/p08-completion.md). Printing is verified against the labelled TEST simulator only; actual printer/encoding acceptance (DEC-02/13), the full KDS (P15) and financial disposition (P10–P14) remain pending. Client configuration, recovery, accountant/hardware/client acceptance, M1 and production activation remain pending. Next eligible after phase review: P09.1 only.
+Updated: 11 October 2026. Phase 8 checkpoint `becd87d` is reviewed for development progression under the user's explicit whole-Phase-9 request. All P09.1–P09.5 development is implemented, code/render reviewed, verified and ready for user phase review, with the [M1 review record](../testing/m1-review.md) prepared. Verification: 109 backend tests, TypeScript/build/manifest and 102 browser scenarios; [Phase 9 evidence](../testing/p09-completion.md). DEC-08 remains open: no separate backup destination, retention, encryption or recovery target is client-approved, and separate-copy evidence uses a same-drive TEST folder. In-place restore and reconciliation remain P18; printing is still simulator-only; billing and payments are not started. M1 is ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P10.1 only.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -51,7 +51,12 @@ Updated: 11 October 2026. Phase 7 checkpoint `5a0260b` is reviewed for developme
 | P08.3 Print job states | Implemented/verified with TEST simulator, ready for phase review | Durable pending/sending/adapter-accepted/failed/uncertain/manually-resolved revisions; bounded definite pre-send retry only; paper status unknown |
 | P08.4 English output/adapter | Simulator output implemented/verified; hardware adapter deferred under Section 1.5 | 32/42/48-column English KOT/amendment/TEST output without prices/contacts; actual model, encoding, cut and drawer remain DEC-02/13 |
 | P08.5 Print recovery | Implemented/verified, ready for phase review; device matrix remains P15 | Owner-only reviewed DUPLICATE reprint/manual resolution with reason; saved document and order remain viewable; no new KOT |
-| P09 onward | Not started | No backup/recovery, billing, payments, live trading or M1 approval |
+| P09.1 Consistent snapshot | Implemented/verified, ready for phase review | [Backup/recovery contract](../architecture/backup-recovery.md), [evidence](../testing/p09-completion.md); live online-backup copy, manifest with checksum and counts, read-back verification, incomplete output removed |
+| P09.2 Manual/scheduled backup | Implemented/verified, ready for phase review; close trigger is an interface only | Owner-only audited manual backup with exact replay; due/retry/catch-up schedule; durable intent for a later day close (P14) |
+| P09.3 Separate copy/retention | Implemented/verified with a same-drive TEST folder; real destination pending DEC-08 | Checksum-verified copies, pending work while disconnected, lost-copy detection, separate recovery times, hour/day/month retention that never removes the newest copy |
+| P09.4 Isolated restore | Implemented/verified, ready for phase review; in-place restore remains P18 | [Runbook](../operations/backup-restore.md); restores only into a new empty location, compares counts, quarantines unfinished printing, signs out sessions, records the event |
+| P09.5 M1 demonstration | Rehearsed with TEST data; **M1 ready for review, not accepted** | [M1 review record](../testing/m1-review.md); roles, menu, tables, saved/held orders, incremental tickets, verified backup and restore drill; simulator and developer-disk limits listed |
+| P10 onward | Not started | No tax calculation, billing, payments, close, live trading or M1 acceptance |
 
 ## Working process
 
@@ -490,3 +495,67 @@ The user's "finish phase 8 next" and "complete phase 8" requests authorise all f
 ### Phase 8 source checkpoint
 
 The local `main` checkpoint titled `feat(p08): complete kitchen dispatch and print recovery` contains the Phase 8 implementation, focused tests, safe evidence and these completion records. Databases, credentials, raw browser reports/traces and generated build output are excluded. No remote push or deployment is part of this checkpoint.
+
+## Phase 9 completion records — 11 October 2026
+
+The user's "complete phase 9" request authorises all five records below. Phase 8 checkpoint `becd87d` is reviewed for development progression. Shared prerequisite evidence: P03 single database owner, durable commands and audit; P04 owner identity; P05 versioned settings; P07/P08 orders, tickets and print requests as realistic data. DEC-08 and Q37–Q39 remain deferred under the pre-opening exception. [Backup/recovery contract](../architecture/backup-recovery.md), [runbook](../operations/backup-restore.md), [completion report](../testing/p09-completion.md) and [sanitized evidence](../testing/evidence/p09/verification-summary.json) record implementation, results and limits. Shared final gates: `npm run check` passes 109 backend tests plus TypeScript/build/manifest; `npm run test:browser` passes 102 scenarios across eight suites, including 10 backup scenarios. Environment: developer Windows, Node 24.18.0, Microsoft Edge and isolated TEST/TRAINING data in temporary folders. No client policy, destination, recovery target or milestone approval is inferred.
+
+### P09.1 — Consistent snapshot creation
+
+- Status: implemented, verified, ready for phase review. User-authorised scope: all P09.1–P09.5. SRS requirement IDs: BKP-01 live-method clause, BKP-02, DAT-06 version recording, SEC-03 and AT-18 validation subset.
+- Design-system files/sections and affected components/states: no user-facing change in this slice; its states (requested, running, verified, failed, missing) and English outcome sentences are consumed by the Backup section recorded under P09.3. Checked that API-provided labels contain no paths or internal identifiers beyond the backup reference.
+- Prerequisite decisions and evidence: DEC-08 open; nothing in a snapshot depends on the undecided destination. Changes/files: shared backup contracts, backup domain, additive migration 11, schema-history digest helper, configuration for the local backup folder.
+- Schema/configuration impact: `backup_runs`, append-only `backup_revisions` and `restore_events`; migrations 1–10 unchanged. `RMS_BACKUP_PATH` optional, local folders only. The manifest holds no path or secret.
+- Verification command/procedure and expected/actual result: shared gates pass. A copy taken while orders and tickets were being committed contains them whole; altered, truncated, manifest-less and mislabelled output is rejected; a failed or interrupted run leaves no partial output and keeps earlier copies. Populated schema 10 survives schema 11.
+- Evidence path/environment: shared report/summary; `tests/backup.test.ts`. Design verification evidence: no user-facing design change in this slice. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect. The database owner serves no other request during a copy; unmeasured at the agreed workload (P19). No encryption (Q38).
+- User review outcome: ready for phase review; no client acceptance claimed. Next eligible within authorised phase: P09.2, completed below.
+
+### P09.2 — Authorised manual and scheduled backup
+
+- Status: implemented, verified, ready for phase review; close-triggered backup is an interface only. User-authorised scope: whole Phase 9. SRS requirement IDs: BKP-01, SEC-03, DAY-06 trigger interface.
+- Design-system files/sections and affected components/states: README evidence labels; RMS handoff Settings backup and day close, persistent banner, save/connectivity feedback and accessibility; visual-spec typography/spacing/motion; components-and-interactions forms and buttons; audit-and-differences; brand/RMS/Tailwind/JSON tokens; qa/1440-settings.png. Back up now action, pending/unconfirmed/confirmed/failed states and the policy fields in Settings.
+- Prerequisite decisions and evidence: owner-only access follows the existing role model; the interval is a labelled 60-minute proposal until the owner saves a policy. Changes/files: owner capability, backup command and view, backup service, worker/executor/routes, optional settings policy and its Settings section.
+- Schema/configuration impact: optional `backup` policy in versioned settings (interval 5–60 minutes, hourly/daily/monthly counts); omission preserves old settings JSON and uses the labelled proposal.
+- Verification command/procedure and expected/actual result: shared gates pass. Operator, kitchen, wrong CSRF, untrusted origin, malformed key and extra fields are refused; replay returns the same run without a second copy; the schedule runs when due, waits after success or failure and catches up after a missed interval; a failure does not move the last-success time; an intent committed in another transaction is carried out and its failure stays visible.
+- Evidence path/environment: shared report/summary; `tests/backup.test.ts`, `tests/backup-api.test.ts`, `tests/browser/backup.spec.ts`; backup-unconfirmed.png, backup-manual-verified.png, backup-policy.png. Design verification evidence: recorded under P09.3. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect. Day close does not exist, so the post-close trigger is untested end to end (P14.4).
+- User review outcome: ready for phase review. Next eligible within authorised phase: P09.3, completed below.
+
+### P09.3 — Separate-destination copy and retention
+
+- Status: implemented and verified with a same-drive TEST folder; an actual separate destination is pending DEC-08. User-authorised scope: whole Phase 9. SRS requirement IDs: BKP-03, BKP-04, BKP-05 reporting subset, SEC-04 and AT-19 development scenario.
+- Design-system files/sections and affected components/states: P09.2 sources plus handoff Overview persistent backup alerts. Backup section in Settings (local and separate copy cards with separate times, policy summary, history list), Overview alert, health card; verified, failed, overdue, not configured, disconnected, pending, same drive, missing, removed-by-retention, loading, read-error and service-disconnected states.
+- Prerequisite decisions and evidence: destination, retention and custody are Q37/Q38. The destination is machine configuration and is reported as not configured until set; 24 hourly/30 daily/12 monthly is a labelled proposal. Changes/files: external work/finish domain functions, backup service copy and probe, retention, health, Backup panel, Overview alert, styles.
+- Schema/configuration impact: `RMS_BACKUP_EXTERNAL_PATH` optional and required to be outside the data and local backup folders; external outcomes are append-only revisions.
+- Verification command/procedure and expected/actual result: shared gates pass. Copies are verified by checksum before being named; a mismatch is discarded and retried; with the destination away copies stay pending and the separate time stays older than the local time; a copy missing from the destination stops counting; retention keeps hour/day/month tiers in India time, never removes the newest and never prunes after a failure; a same-drive destination is never healthy.
+- Evidence path/environment: shared report/summary; backup-1366/1024/768/390/683.png, backup-policy-form-*.png, backup-separate-verified.png, backup-separate-disconnected.png, overview-backup-alert.png, backup-loading.png, backup-read-error.png, backup-service-disconnected.png.
+- Design verification evidence: actual 1366×768, 1024, 768, 390 and 683px renders inspected against qa/1440-settings.png and the Overview reference. Focus, ≥44px controls, sampled ≥4.5:1 text contrast, no horizontal overflow, reduced motion and the listed states pass. Render review changed Back up now to the outline button used in the reference, moved the Overview alert directly under the page notice and made the alert name the last separate copy. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect. No real separate device, so no protection against loss of the computer exists yet; physical separation cannot be proved by software; copies at rest are checked by presence and size between full verifications.
+- User review outcome: ready for phase review; actual destination pending. Next eligible within authorised phase: P09.4, completed below.
+
+### P09.4 — Isolated restore
+
+- Status: implemented, verified, ready for phase review; in-place restore remains P18. User-authorised scope: whole Phase 9. SRS requirement IDs: BKP-06 isolated subset, BKP-08 print-replay subset, BKP-09 development drill, DAT-06 compatibility check and AT-18 development subset.
+- Design-system files/sections and affected components/states: handoff restore guidance (recovery consequences shown before use; no easy destructive reset). The restore itself is a command on the RMS computer; the only screen change is the restored-installation notice in the Backup section and the Recovery label in print history.
+- Prerequisite decisions and evidence: maintenance mode, pre-restore snapshot and sequence reconciliation are specified for P18 in the contract; no invoices exist yet. Changes/files: restore module, recovery command and npm scripts, print quarantine, operations runbook.
+- Schema/configuration impact: `restore_events` records each restore. No in-place overwrite path exists.
+- Verification command/procedure and expected/actual result: shared gates pass. Counts match the manifest and key rows equal the live records; work after the recovery point is absent; the live database is unchanged; occupied targets, another environment, damaged copies and newer schemas are refused; unfinished print requests become uncertain and cannot be claimed; sessions are signed out; a real service on the restored copy opens the order and ticket and prints nothing.
+- Evidence path/environment: shared report/summary; `tests/restore.test.ts`; m1-recovery-drill.txt. Design verification evidence: restored-installation notice uses the existing banner; no separate render beyond the Backup section evidence. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect. No labelled test print from a restored copy (no printer), no timed drill, no owner-guided demonstration; those are P18.6/P21.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P09.5, completed below.
+
+### P09.5 — M1 demonstration and review
+
+- Status: rehearsed with TEST data; M1 is ready for user review and is not accepted. User-authorised scope: whole Phase 9. SRS requirement IDs: M1 gate; AT-18/19 development subsets; OBJ/ENV offline-operation intent.
+- Design-system files/sections and affected components/states: all screens already recorded in P03–P09; no new surface.
+- Prerequisite decisions and evidence: M0 was never formally approved; development continues under Section 1.5. Changes/files: M1 browser scenario and the [M1 review record](../testing/m1-review.md).
+- Schema/configuration impact: none.
+- Verification command/procedure and expected/actual result: shared gates pass. One scenario shows three roles, menu, tables, held and open orders, two incremental tickets, role denial for kitchen, a verified backup and a matching restore drill, with every page request going to the local service.
+- Evidence path/environment: m1-backup-verified.png, m1-recovery-drill.txt and the review record. Design verification evidence: covered by the phase evidence above. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: printing is simulator-only; no separate backup destination; the computer was not physically disconnected from the internet; table-release and order-completion guards still await P11–P14; KDS is P15. These are listed in the review record and are not excused by M1.
+- User review outcome: pending. Complete Phase 9 development deliverable and M1 review record ready for user review; no client approval claimed. Next eligible subphase: P10.1 after phase review. Stop at the Phase 9 boundary.
+
+### Phase 9 source checkpoint
+
+The local `main` checkpoint titled `feat(p09): add verified backups and isolated restore` contains the Phase 9 implementation, focused tests, safe evidence, the runbook and these completion records. Databases, backup folders, credentials, raw browser reports/traces and generated build output are excluded. No remote push or deployment is part of this checkpoint.

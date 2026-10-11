@@ -8,7 +8,7 @@ type Intent={operation:string;payload:unknown;key:string;approvalToken:string|nu
 const pending=new Map<string,Intent>();
 const labels={pending:'Pending delivery',sending:'Sending', 'adapter-accepted':'Adapter accepted',failed:'Failed before transmission',uncertain:'Uncertain — review required','manually-resolved':'Manually resolved'};
 const when=(at:string)=>new Date(at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';
-const who=(actor:string)=>actor==='delivery-service'?'Print service':actor;
+const who=(actor:string)=>actor==='delivery-service'?'Print service':actor==='recovery'?'Recovery':actor;
 export function KitchenScreen({session,connected,visible,onSessionChanged,onActivity}:{session:SessionView;connected:boolean;visible:boolean;onSessionChanged:()=>void;onActivity:(v:{dirty:boolean;busy:boolean})=>void}) {
   const [view,setView]=useState<KitchenView|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [attempt,setAttempt]=useState<Intent|null>(pending.get(session.staff.id) ?? null),[job,setJob]=useState<PrintJob|null>(null),[ticket,setTicket]=useState<KitchenDocument|null>(null),[related,setRelated]=useState<OrderDetail|null>(null);

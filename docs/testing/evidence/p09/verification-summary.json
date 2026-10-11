@@ -1,0 +1,285 @@
+{
+  "phase": "P09.1-P09.5",
+  "reviewedOn": "2026-10-11",
+  "environment": "Developer Windows / Node 24.18.0 / Microsoft Edge / isolated TEST-TRAINING fixtures in temporary folders",
+  "schemaVersion": 11,
+  "commands": [
+    {
+      "command": "npm run check",
+      "result": "PASS",
+      "backendTestsPassed": 109,
+      "newBackendTests": {
+        "backup": 17,
+        "restore": 6,
+        "httpAndService": 1
+      },
+      "typecheckBuildManifest": "PASS",
+      "note": "Final run; initial main JS 498.57KB, gzip 144.52KB; CSS 83.02KB, gzip 17.54KB; local lazy Backup panel 8.95KB, Kitchen 16.96KB, POS 42.65KB."
+    },
+    {
+      "command": "npm run test:browser",
+      "result": "PASS",
+      "scenariosPassed": 102,
+      "note": "Final full eight-suite gate on the same client build, including 10 backup scenarios and the M1 rehearsal."
+    }
+  ],
+  "browserSuites": [
+    {
+      "report": "browser-results.json",
+      "startTime": "2026-10-11T16:24:44.486Z",
+      "duration": 77575.589,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "catalogue-browser-results.json",
+      "startTime": "2026-10-11T16:26:03.261Z",
+      "duration": 53727.067,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "business-day-browser-results.json",
+      "startTime": "2026-10-11T16:26:57.947Z",
+      "duration": 37449.037000000004,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "tables-browser-results.json",
+      "startTime": "2026-10-11T16:27:36.458Z",
+      "duration": 51347.933000000005,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "sessions-browser-results.json",
+      "startTime": "2026-10-11T16:28:29.043Z",
+      "duration": 49911.950000000004,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "orders-browser-results.json",
+      "startTime": "2026-10-11T16:29:19.904Z",
+      "duration": 74683.04800000001,
+      "expected": 16,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "kitchen-browser-results.json",
+      "startTime": "2026-10-11T16:30:35.761Z",
+      "duration": 44008.174,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "backup-browser-results.json",
+      "startTime": "2026-10-11T16:31:20.861Z",
+      "duration": 75176.921,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ],
+  "browserScenariosPassed": 102,
+  "screenshots": [
+    {
+      "path": "backup-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "d49d8fbd1483120ea9526834c83666ddc460e6b19c5fc763cd7ff7dc44d1c985"
+    },
+    {
+      "path": "backup-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "8f32c77166069ab9debb4b1d4163c57b2539a114a265fedaf29c9172c0f645aa"
+    },
+    {
+      "path": "backup-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "ef9ec85509ec24655081c5e3d7545b9a44029ff589d9e5899e4ef81da96dd7bd"
+    },
+    {
+      "path": "backup-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "fcee3905690aa48eab48ac39bf7227b0e41f975919809647b7287634c8a56514"
+    },
+    {
+      "path": "backup-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "7b9c9f03ae213f69cdadb2474880acc955ea0cd96167440ea533a2769ab4370c"
+    },
+    {
+      "path": "backup-loading.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "39869480b53824f0af4d4844dda1791c9d44ae1cd489f4d9c251d572ebf8dfc3"
+    },
+    {
+      "path": "backup-manual-verified.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "87f824f47403afe4649a270a75445b90f89c1056637a1a0fd487dc4d347453dc"
+    },
+    {
+      "path": "backup-policy-form-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "06607e4605b2c8c3041e0e1b4c22bbb81110152b2f93fa9367ab698c9183077c"
+    },
+    {
+      "path": "backup-policy-form-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "9efc1b8d94a792a65c567b48fbe1a42406f571997c7ad1cea5f2595d07ddb13a"
+    },
+    {
+      "path": "backup-policy-form-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "fd80821011844c461113420ed9a02e60d211bb9e97d4beea0f43b40172b20464"
+    },
+    {
+      "path": "backup-policy-form-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "a0b9ba0a8e5cbda8079ec4d054fec6c5a44a946485ad2a258d16bf719db5130d"
+    },
+    {
+      "path": "backup-policy-form-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "566da6c64a00d1f659bad3e25cef93a7fb9aa7b816b06867f373343444b1208e"
+    },
+    {
+      "path": "backup-policy.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "c037f4e8590de375c2a069e543e027187ae18dc51a41920470db6a3a1db3bd8f"
+    },
+    {
+      "path": "backup-read-error.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "ccf8ee243c840c964cd43f1497fcef60e70e7c0cc16d33a03c6a6f02edae5559"
+    },
+    {
+      "path": "backup-separate-disconnected.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "f6eacd5fe03feb4a86b7f4f7e0a6b184c4676a0449f3e34233e82f9f891c497d"
+    },
+    {
+      "path": "backup-separate-verified.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "318e89673f7c361676632b109a70e8caaedfd6679277207d69a224a6601df195"
+    },
+    {
+      "path": "backup-service-disconnected.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "80f61ec6942be93acd552f609eb586adb6816cad2ace0441d722c98e3a7c58fa"
+    },
+    {
+      "path": "backup-unconfirmed.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "689905d56f65a24533d5d1325cb03ca425bee249f422e3ce0a988ae17b2b2d2e"
+    },
+    {
+      "path": "m1-backup-verified.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "d909aa551e2eb2e86f68c067a5480d56a12946b542671355755ef0fcbbbb9e53"
+    },
+    {
+      "path": "overview-backup-alert.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "7adc7c1c4edb1d43d68770abdce56903fc0c3919598b74ab55ab35a5f5ab3805"
+    }
+  ],
+  "recoveryDrill": {
+    "file": "m1-recovery-drill.txt",
+    "lines": 42,
+    "result": "All record counts match the backup manifest",
+    "command": "recovery restore into a new isolated TRAINING location"
+  },
+  "visualReview": {
+    "references": [
+      "design-system/qa/1440-settings.png",
+      "design-system/qa/1440-overview.png"
+    ],
+    "viewports": [
+      {
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "width": 1024
+      },
+      {
+        "width": 768
+      },
+      {
+        "width": 390
+      },
+      {
+        "width": 683
+      }
+    ],
+    "checks": [
+      "Backup section, policy form, history and Overview alert visually inspected against supplied design conventions",
+      "Local and separate recovery times shown separately, each with status text beside colour",
+      "At least 44px operational controls, visible focus, sampled text contrast >=4.5:1",
+      "No horizontal overflow; reduced motion; loading/read-error/service-disconnected/unconfirmed/verified/disconnected/same-drive/pending/removed states",
+      "No machine path appears in the browser, the health view or the manifest"
+    ],
+    "renderReviewCorrections": [
+      "Back up now uses the outline button shown in the Settings reference instead of a primary button",
+      "Overview backup alert sits directly under the page notice instead of below the business-day panel",
+      "Alert names the last separate copy explicitly"
+    ],
+    "exceptions": []
+  },
+  "acceptanceLimits": [
+    "DEC-08 open: no separate destination, retention, encryption or recovery target is client-approved",
+    "Separate-copy evidence uses a TEST folder on the same drive; reported as same drive, never healthy",
+    "Restore is isolated only; in-place restore, maintenance mode, pre-restore snapshot, sequence reconciliation and back-entry remain P18",
+    "Close-triggered backup is an interface; business-day close is P14",
+    "Backups are unencrypted; copy at rest judged by presence and size between full verifications",
+    "Database owner serves no other request during a copy; unmeasured at the agreed workload (P19)",
+    "Computer not physically disconnected from the internet; printing remains simulator-only",
+    "M1 ready for review, not accepted; no client, accountant or hardware acceptance; no deployment or Phase 10 implementation"
+  ],
+  "documentationChecks": {
+    "result": "PASS",
+    "documentationFilesChecked": 15,
+    "localLinksChecked": 473,
+    "sourceAndMappedUniqueIds": 208,
+    "screenshotChecksumsPassed": 20,
+    "whitespace": "git diff --check passes",
+    "priorAppliedMigrationSql": "Versions 1-10 unchanged from HEAD"
+  }
+}

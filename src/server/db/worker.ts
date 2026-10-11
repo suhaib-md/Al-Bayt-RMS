@@ -13,6 +13,8 @@ import { readCatalogue, validateCatalogue, importCatalogue, setAvailability, set
 import { mutateOrder, previewOrderCancellation, readOrder, listOrders, orderCursor, orderOutcome } from '../orders.js';
 import { readKitchen, kitchenOperation, kitchenOutcome } from '../kitchen.js';
 import { recoverInterruptedPrints, claimPrintJob, finishPrintJob, printCursor, type AdapterResult } from '../printing.js';
+import { readBackups, backupOperation, backupTick, externalWork, finishExternalWork, recoverInterruptedBackups, type DestinationProbe } from '../backup.js';
+import type { ExternalResult } from '../../shared/backup-contracts.js';
 import {
   bootstrapOwner, createStaff, grantApproval, listStaff, lockSession, login, logout, readSession,
   resetStaffCredential, revokeStaffSessions, setStaffActive, setupStatus, unlockSession, unlockStaff, validateCsrf,
@@ -26,6 +28,7 @@ try {
   if (config.environment === 'production') assertSchema(db, config.environment);
   else migrate(db, config.environment);
   recoverInterruptedPrints(db);
+  recoverInterruptedBackups(db, config);
 } catch (error) { db.close(); release(); throw error; }
 let queue = Promise.resolve();
 
@@ -40,6 +43,11 @@ function protectedSession(message: Message) {
 
 async function execute(message: Message) {
   switch (message.type) {
+    case 'backups': return readBackups(db, config, token(message), message.before as number | undefined, context(message));
+    case 'backupOperation': return backupOperation(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message));
+    case 'backupTick': return backupTick(db, config);
+    case 'backupExternalWork': return externalWork(db, config, message.probe as DestinationProbe);
+    case 'finishBackupExternal': return finishExternalWork(db, message.result as ExternalResult);
     case 'kitchen': return readKitchen(db,config,token(message),message.before as number|undefined,message.jobsBefore as number|undefined,context(message));
     case 'kitchenOperation': return retryBusy(()=>kitchenOperation(db,config,token(message),csrf(message),String(message.requestKey ?? ''),String(message.operation),message.input,context(message)));
     case 'kitchenOutcome': return kitchenOutcome(db,config,token(message),String(message.requestKey),context(message));

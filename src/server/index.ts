@@ -6,6 +6,7 @@ import { createExecutor } from './db/executor.js';
 import { createApp } from './app.js';
 import { diagnosticLogger } from './diagnostics.js';
 import { startPrintService } from './print-service.js';
+import { startBackupService } from './backup-service.js';
 
 const config = readConfig();
 if (config.maintenance) throw new Error('Exit maintenance mode before starting the service.');
@@ -14,6 +15,7 @@ try { await executor.health(); }
 catch { await executor.close(); throw new Error('Database startup failed. Check environment, schema and ownership using the maintenance guide.'); }
 const server = createServer(createApp(executor, config, diagnosticLogger(join(dirname(config.databasePath), 'logs', 'service.log'))));
 const stopPrinting = startPrintService(executor);
+const backups = startBackupService(executor, config);
 const socketOrigins = new Set([`http://127.0.0.1:${config.port}`, `http://localhost:${config.port}`]);
 const socketHosts = new Set([`127.0.0.1:${config.port}`, `localhost:${config.port}`]);
 if (config.environment === 'development') socketOrigins.add('http://127.0.0.1:5173').add('http://localhost:5173');
@@ -68,7 +70,7 @@ let closing = false;
 function shutdown() {
   if (closing) return;
   closing = true; clearInterval(timer); clearInterval(sessionTimer);
-  io.close(() => { void stopPrinting().then(()=>executor.close()).catch(() => { process.exitCode = 1; }); });
+  io.close(() => { void Promise.all([stopPrinting(), backups.stop()]).then(()=>executor.close()).catch(() => { process.exitCode = 1; }); });
 }
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);

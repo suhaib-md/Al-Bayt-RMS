@@ -108,3 +108,13 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - A restored or copied installation could replay pending print work. Automatic delivery is suppressed by the print pause flag, production and maintenance modes, but the full restore procedure must prove this in P09/P18 before any recovery claim.
 - Sent-change authority and loss wording are development proposals: fresh owner approval for every sent amendment and an explicit prepared loss/waste reason. Q26/DEC-05 must confirm them; no stock or cost effect is recorded.
 - Production activation, accountant/tax policy, owner recovery, real printers/network, verified backup/recovery and M1 remain open. P08 introduces no deployment or permission to trade.
+
+## Phase 9 development update — 11 October 2026
+
+- R07 is reduced in software but remains open: verified hourly/manual backups, retention, checksum-verified separate copies and truthful disconnect/same-drive reporting pass 109 backend tests and 102 browser scenarios. [Evidence](../testing/p09-completion.md). No separate destination exists yet, so every current copy would be lost with the computer. DEC-08 is a go-live blocker.
+- R18 is addressed by a distinct mechanism: application backups and the recovery command are independent of Git, and the runbook says so. Source checkpoints still protect code only.
+- A backup pauses other requests while it is copied. This is immaterial at development volumes and unmeasured at the agreed workload; P19 must measure it against the latency targets before any claim.
+- Usable copies are judged by presence and recorded size between full checks; full checksum and integrity verification happens at creation, at each separate copy and at restore. Silent corruption of an old copy at rest would be detected only then. Periodic re-verification belongs to P18.1/P23.2.
+- Restored copies cannot replay printing: unfinished requests are marked for review and sessions are signed out. Financial sequence reuse after restore is not yet guarded because no invoices exist; P18.3 must block issuance until numbers are reconciled.
+- Backups are not encrypted. They contain staff credential hashes and any saved customer contact fields. Destination custody and encryption remain Q38/DEC-08 and must be settled before real data is stored.
+- Production activation, accountant/tax policy, owner recovery, real printers/network, the client recovery drill and M1 acceptance remain open. P09 introduces no deployment or permission to trade.

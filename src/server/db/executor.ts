@@ -13,11 +13,17 @@ import type { SessionDetail, SessionMutationResult, SessionPreview } from '../..
 import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '../../shared/order-contracts.js';
 import type { KitchenView, KitchenResult, AmendmentPreview, PrintJob } from '../../shared/kitchen-contracts.js';
 import type { AdapterResult } from '../printing.js';
+import type { BackupRun, BackupView, ExternalResult, ExternalWork } from '../../shared/backup-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
+  backups(sessionToken: string, before: number | undefined, context: AuthContext): Promise<BackupView>;
+  backupOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<BackupRun>;
+  backupTick(): Promise<void>;
+  backupExternalWork(probe: { available: boolean; device: number | null; present?: string[] }): Promise<ExternalWork>;
+  finishBackupExternal(result: ExternalResult): Promise<void>;
   kitchen(sessionToken: string, before: number | undefined, jobsBefore: number | undefined, context: AuthContext): Promise<KitchenView>;
   kitchenOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<KitchenResult | AmendmentPreview>;
   kitchenOutcome(sessionToken: string, key: string, context: AuthContext): Promise<KitchenResult | null>;
@@ -94,6 +100,11 @@ export function createExecutor(config: Config): DatabaseExecutor {
     return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
+    backups: (sessionToken, before, context) => request({ type: 'backups', sessionToken, before, context }),
+    backupOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'backupOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    backupTick: () => request({ type: 'backupTick' }),
+    backupExternalWork: probe => request({ type: 'backupExternalWork', probe }),
+    finishBackupExternal: result => request({ type: 'finishBackupExternal', result }),
     kitchen: (sessionToken, before, jobsBefore, context) => request({ type: 'kitchen', sessionToken, before, jobsBefore, context }),
     kitchenOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'kitchenOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
     kitchenOutcome: (sessionToken, requestKey, context) => request({ type: 'kitchenOutcome', sessionToken, requestKey, context }),

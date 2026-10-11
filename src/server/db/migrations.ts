@@ -265,4 +265,18 @@ export const migrations = [{
     CREATE TRIGGER print_events_no_update BEFORE UPDATE ON print_events BEGIN SELECT RAISE(ABORT,'Print events are immutable'); END;
     CREATE TRIGGER print_events_no_delete BEFORE DELETE ON print_events BEGIN SELECT RAISE(ABORT,'Print events are retained'); END;
   `,
+}, {
+  version: 11,
+  name: 'backup_runs_and_restore_events',
+  sql: `
+    CREATE TABLE backup_runs (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, trigger_kind TEXT NOT NULL CHECK(trigger_kind IN ('manual','scheduled','close')), reference TEXT NOT NULL UNIQUE, requested_at TEXT NOT NULL, actor_id TEXT REFERENCES staff(id)) STRICT;
+    CREATE TABLE backup_revisions (run_id TEXT NOT NULL REFERENCES backup_runs(id), version INTEGER NOT NULL CHECK(version>0), scope TEXT NOT NULL CHECK(scope IN ('local','external')), state TEXT NOT NULL CHECK(state IN ('requested','running','verified','failed','pruned')), created_at TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), PRIMARY KEY(run_id,version)) STRICT;
+    CREATE TABLE restore_events (id TEXT PRIMARY KEY, restored_at TEXT NOT NULL, backup_id TEXT NOT NULL, backup_reference TEXT NOT NULL, backup_created_at TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json))) STRICT;
+    CREATE TRIGGER backup_runs_no_update BEFORE UPDATE ON backup_runs BEGIN SELECT RAISE(ABORT,'Backup requests are immutable'); END;
+    CREATE TRIGGER backup_runs_no_delete BEFORE DELETE ON backup_runs BEGIN SELECT RAISE(ABORT,'Backup requests are retained'); END;
+    CREATE TRIGGER backup_revisions_no_update BEFORE UPDATE ON backup_revisions BEGIN SELECT RAISE(ABORT,'Backup outcomes are immutable'); END;
+    CREATE TRIGGER backup_revisions_no_delete BEFORE DELETE ON backup_revisions BEGIN SELECT RAISE(ABORT,'Backup outcomes are retained'); END;
+    CREATE TRIGGER restore_events_no_update BEFORE UPDATE ON restore_events BEGIN SELECT RAISE(ABORT,'Restore events are immutable'); END;
+    CREATE TRIGGER restore_events_no_delete BEFORE DELETE ON restore_events BEGIN SELECT RAISE(ABORT,'Restore events are retained'); END;
+  `,
 }] as const;
