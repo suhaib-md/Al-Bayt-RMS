@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 11 October 2026. Phase 6 checkpoint `5df0515` is reviewed for development progression under the user's explicit whole-Phase-7 request. All P07.1–P07.5 development is implemented, code/render reviewed, verified and ready for user phase review. Verification: 76 backend tests, TypeScript/build/manifest and 82 distinct browser scenarios; [Phase 7 evidence](../testing/p07-completion.md). Full kitchen/financial acceptance remains conditional on P08/P10–P14. Client configuration, recovery, accountant/hardware/client acceptance, M1 and production activation remain pending. Next eligible after phase review: P08.1 only.
+Updated: 11 October 2026. Phase 7 checkpoint `5a0260b` is reviewed for development progression under the user's explicit whole-Phase-8 request. All P08.1–P08.5 development is implemented, code/render reviewed, verified and ready for user phase review. Verification: 85 backend tests, TypeScript/build/manifest and 92 browser scenarios; [Phase 8 evidence](../testing/p08-completion.md). Printing is verified against the labelled TEST simulator only; actual printer/encoding acceptance (DEC-02/13), the full KDS (P15) and financial disposition (P10–P14) remain pending. Client configuration, recovery, accountant/hardware/client acceptance, M1 and production activation remain pending. Next eligible after phase review: P09.1 only.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -46,7 +46,12 @@ Updated: 11 October 2026. Phase 6 checkpoint `5df0515` is reviewed for developme
 | P07.3 Save/hold/resume | Implemented/verified, ready for phase review | Durable saved/held records survive refresh/restart; no dispatch; explicit unsaved/pending/confirmed/rejected/disconnected states |
 | P07.4 Concurrency/retry | Implemented/verified, ready for phase review | Actual two-device conflicts, current-versus-attempted review, atomic failure/replay and actor-scoped uncertain outcome recovery |
 | P07.5 Cancellation/history | Generic guards/history implemented/verified, ready for phase review; financial/kitchen acceptance conditional | Exact fresh approval and retained quantity/history/references; sent changes/corrections/completion remain P08/P11–P14 |
-| P08 onward | Not started | No dispatch, live trading or M1 approval |
+| P08.1 Incremental dispatch | Implemented/verified, ready for phase review | [Kitchen/print contract](../architecture/kitchen-printing.md), [evidence](../testing/p08-completion.md); permanent KOT identity, unsent-only batches, atomic ticket/quantity/print request and exact replay |
+| P08.2 Kitchen amendments | Implemented/verified, ready for phase review; KDS/financial acceptance conditional | Linked amendments retain the original KOT; fresh approval, prepared loss/waste reason and immutable acknowledgement; no stock deduction |
+| P08.3 Print job states | Implemented/verified with TEST simulator, ready for phase review | Durable pending/sending/adapter-accepted/failed/uncertain/manually-resolved revisions; bounded definite pre-send retry only; paper status unknown |
+| P08.4 English output/adapter | Simulator output implemented/verified; hardware adapter deferred under Section 1.5 | 32/42/48-column English KOT/amendment/TEST output without prices/contacts; actual model, encoding, cut and drawer remain DEC-02/13 |
+| P08.5 Print recovery | Implemented/verified, ready for phase review; device matrix remains P15 | Owner-only reviewed DUPLICATE reprint/manual resolution with reason; saved document and order remain viewable; no new KOT |
+| P09 onward | Not started | No backup/recovery, billing, payments, live trading or M1 approval |
 
 ## Working process
 
@@ -421,3 +426,67 @@ The user's whole-phase request and subsequent continuation authorise all five re
 ### Phase 7 source checkpoint
 
 The local `main` checkpoint titled `feat(p07): complete durable order entry` contains the Phase 7 implementation, focused tests, safe evidence and these completion records. Source review found no unresolved defect within the authorised generic scope; user/client acceptance remains as recorded above. Databases, credentials, raw browser reports/traces and generated build output are excluded. No remote push or deployment is part of this checkpoint.
+
+## Phase 8 completion records — 11 October 2026
+
+The user's "finish phase 8 next" and "complete phase 8" requests authorise all five records below. Phase 7 checkpoint `5a0260b` is reviewed for development progression. Shared prerequisite evidence: P03 durable worker/commands, P04 identity/approval, P05 immutable settings, P06 active day/sessions and P07 saved orders. DEC-02/05/13 and Q04–06/15/17–20/26/29 remain deferred under the pre-opening exception. [Kitchen/print contract](../architecture/kitchen-printing.md), [completion report](../testing/p08-completion.md) and [sanitized evidence](../testing/evidence/p08/verification-summary.json) record implementation, test results and limitations. Shared final gates: `npm run check` passes 85 backend tests plus TypeScript/build/manifest; `npm run test:browser` passes 92 scenarios across seven suites, including 10 kitchen scenarios. Environment: developer Windows, Node 24.18.0, Microsoft Edge and isolated TEST/TRAINING data. No client policy, hardware result or milestone approval is inferred.
+
+### P08.1 — Ticket identity and incremental dispatch
+
+- Status: implemented, verified, ready for phase review. User-authorised scope: all P08.1–P08.5. SRS requirement IDs: KIT-01–03, DAT-02/03 and AT-05/17 development subsets.
+- Design-system files/sections and affected components/states: README evidence labels; RMS handoff POS/Kitchen, dialog, save/connectivity feedback and independent kitchen/billing/payment actions; visual-spec typography/spacing/geometry/motion; components-and-interactions; audit-and-differences; brand/RMS/Tailwind/JSON tokens; qa/1440-kitchen.png and POS references. POS Send KOT review dialog, pending/unconfirmed/confirmed/disconnected states and Kitchen ticket cards.
+- Prerequisite decisions and evidence: shared prerequisites above; current configured order writer dispatches, with final authority Q26/DEC-05. Changes/files: shared kitchen contracts, kitchen domain, additive migration 10, order synchronisation, worker/API routes and POS dispatch review.
+- Schema/configuration impact: immutable kitchen documents with UUID plus unique per-day sequence/reference; migrations 1–9 unchanged. TEST KOT references are distinct from order and invoice numbering.
+- Verification command/procedure and expected/actual result: shared gates pass. Two accepted items then a later addition produce exactly two batches; competing HTTP dispatches give one success and one conflict; same actor/key/intent returns the original KOT; failure before the print request rolls back sequence, ticket, sent quantity, session work, audit and replay. Populated schema 9 survives schema 10 and restart.
+- Evidence path/environment: shared report/summary, `tests/kitchen.test.ts`, `tests/kitchen-api.test.ts`, `tests/browser/kitchen.spec.ts`; dispatch-unconfirmed.png and kitchen-1366/1024/768/390/683.png. Design verification evidence: recorded under P08.5. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect within this slice. Preparing/ready/served state and the full queue are P15; final dispatch authority is a client answer.
+- User review outcome: ready for phase review; no client acceptance claimed. Next eligible within authorised phase: P08.2, completed below.
+
+### P08.2 — Kitchen amendments
+
+- Status: implemented, verified, ready for phase review; KDS and financial acceptance conditional. User-authorised scope: whole Phase 8. SRS requirement IDs: KIT-04, ORD-07 and AT-06 amendment subset.
+- Design-system files/sections and affected components/states: P08.1 sources, especially explicit reasoned confirmation, masked fresh approval and accessible modal. Sent-amendment dialog, preview, invalid/disabled/pending states, awaiting-acknowledgement warning badge and prepared loss banner.
+- Prerequisite decisions and evidence: existing exact fresh approval; pending/owner sent-cancellation policy requires owner approval, including owner-initiated changes. Changes/files: amendment preview/commit, acknowledgement, kitchen screen dialog.
+- Schema/configuration impact: linked immutable amendment documents and acknowledgements; original tickets/items never updated or deleted. No stock or inventory record.
+- Verification command/procedure and expected/actual result: shared gates pass. Sent reduction and note-only change retain the original KOT and create a linked amendment; remaining-sent and invoice-allocation bounds reject; a prepared reduction requires a loss/waste reason; a failed amendment restores grant, quantity, history, queue and result; a changed note cannot reuse its preview or grant.
+- Evidence path/environment: shared report/summary; amendment-approved-preview.png and amendment-awaiting-ack.png. Design verification evidence: recorded under P08.5. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect within slice. Partial readiness, KDS addition/cancellation distinction and dismissal are P15; issued-document correction is P13. Approval limits and loss wording remain Q26/DEC-05.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P08.3, completed below.
+
+### P08.3 — Durable print job states
+
+- Status: implemented, verified with the TEST simulator, ready for phase review. User-authorised scope: whole Phase 8. SRS requirement IDs: PRN-03, PRN-04 generic policy, DAT-02/03 and AT-13/17 subsets.
+- Design-system files/sections and affected components/states: P08.1 sources plus handoff recovery and printing sections. Print request rows, danger/info badges for failed/uncertain/other states and the truthful "paper status unknown" wording.
+- Prerequisite decisions and evidence: DEC-02 open, so only labelled simulator routes deliver. Changes/files: printing domain, print service, worker/executor hooks, configuration pause flag.
+- Schema/configuration impact: immutable print jobs with append-only revisions for pending, sending, adapter-accepted, failed, uncertain and manually-resolved. `RMS_PRINT_PAUSED` suppresses automatic delivery; production and maintenance never deliver.
+- Verification command/procedure and expected/actual result: shared gates pass. Definite pre-transmission failure retries at most three attempts with persisted spacing; possible-send timeout and restart-while-sending become uncertain with no blind retry; late callbacks cannot overwrite a newer state; a printer failure never rolls back the saved order or KOT.
+- Evidence path/environment: shared report/summary; print-uncertain-review.png. Design verification evidence: recorded under P08.5. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect within slice. Simulator acceptance is not paper evidence; restore-time queue suppression must be proven in P09/P18.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P08.4, completed below.
+
+### P08.4 — English kitchen output and test adapter
+
+- Status: simulator output implemented and verified; the single verified hardware adapter is explicitly deferred under AGENTS Section 1.5 because no printer is selected. User-authorised scope: whole Phase 8. SRS requirement IDs: KIT-02, KIT-09 routing contribution, PRN-01 and PRN-02 generic contribution.
+- Design-system files/sections and affected components/states: handoff printing section and visual-spec identity as far as plain-text output allows; Settings printing fields. Raw saved output preview in the print review dialog.
+- Prerequisite decisions and evidence: DEC-02/13 open; width and copies are adjustable TEST proposals. Changes/files: renderer, simulator adapter, settings contracts/screen.
+- Schema/configuration impact: optional printing width 32/42/48 (omission keeps old settings JSON and uses the labelled 42-column proposal), role references and copies.
+- Verification command/procedure and expected/actual result: shared gates pass. Long names/modifiers and 999 quantities wrap at each width; unsupported characters reject before dispatch commit; output carries KOT/amendment/NOTE CHANGE/TEST/DUPLICATE labels and no prices or unnecessary contacts.
+- Evidence path/environment: shared report/summary; print-review-1366/1024/768/390/683.png. Design verification evidence: recorded under P08.5. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: actual model, interface, encoding, font, 80mm legibility, cut and drawer cannot be accepted without equipment. Station routing stays outside baseline.
+- User review outcome: ready for phase review; hardware acceptance pending. Next eligible within authorised phase: P08.5, completed below.
+
+### P08.5 — Print recovery controls
+
+- Status: implemented, verified, ready for phase review; comprehensive device matrix remains P15. User-authorised scope: whole Phase 8. SRS requirement IDs: PRN-05, PRN-06 generic contribution, KIT-03 reprint identity, SEC-01/07 and AT-13 subset.
+- Design-system files/sections and affected components/states: P08.1 sources. Print review dialog, saved-order view, reason/confirmation fields, danger confirm, duplicate and manually-resolved rows, loading/read-error/disconnected states.
+- Prerequisite decisions and evidence: owner-only recovery under the pending policy; permitted redirect remains a DEC-02 answer. Changes/files: reprint/resolve/test-print commands and kitchen screen.
+- Schema/configuration impact: duplicate requests reference the same document and number; job and effective-settings versions are checked before recovery.
+- Verification command/procedure and expected/actual result: shared gates pass. An uncertain request shows the saved output and order, then queues a DUPLICATE for the same KOT without a new ticket or changed sent quantity; operators can inspect but cannot resolve, reprint or test; stale job/settings versions and changed routing reject.
+- Evidence path/environment: shared report/summary; print-duplicate-queued.png, kitchen-loading.png, kitchen-read-error.png and kitchen-disconnected.png.
+- Design verification evidence: actual 1366×768, 1024, 768, 390 and 683px renders inspected against qa/1440-kitchen.png and the POS/Settings references. Focus trap/Escape/return, ≥44px controls, sampled ≥4.5:1 text contrast, no horizontal overflow, reduced motion and loading/empty/error/disabled/pending/disconnected states pass. Close-out render review corrected five presentation defects: full-width status badges now match the compact reference badge; print history shows the staff ID and IST time instead of an internal identifier and UTC text; an unconfirmed dispatch is named as a dispatch rather than a save; a failed kitchen read shows plain English instead of the browser's raw error; a manual-resolution note is punctuated. Evidence screenshots wait for the settled confirm-button colour. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no identified unresolved defect within the generic slice. Physical status is always unknown; paper-out/disconnection detection and real redirect compatibility need actual equipment.
+- User review outcome: complete Phase 8 development deliverable ready for user phase review; no client approval claimed. Next eligible subphase: P09.1 after phase review. Stop at the Phase 8 boundary.
+
+### Phase 8 source checkpoint
+
+The local `main` checkpoint titled `feat(p08): complete kitchen dispatch and print recovery` contains the Phase 8 implementation, focused tests, safe evidence and these completion records. Databases, credentials, raw browser reports/traces and generated build output are excluded. No remote push or deployment is part of this checkpoint.

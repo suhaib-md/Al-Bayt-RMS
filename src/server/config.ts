@@ -10,6 +10,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     RMS_AUTH_IDLE_MINUTES: z.coerce.number().int().min(1).max(240).default(10),
     RMS_AUTH_LOCKOUT_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
     RMS_AUTH_SESSION_HOURS: z.coerce.number().int().min(1).max(24).default(8),
+    RMS_PRINT_PAUSED: z.enum(['true', 'false']).default('false'),
   }).safeParse(env);
   if (!result.success) throw new Error('Invalid server configuration. Check the documented RMS environment values.');
   const parsed = result.data;
@@ -27,6 +28,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     host: '127.0.0.1',
     databasePath,
     maintenance: parsed.RMS_MAINTENANCE === 'true',
+    printPaused: parsed.RMS_PRINT_PAUSED === 'true',
     auth: {
       idleMinutes: parsed.RMS_AUTH_IDLE_MINUTES,
       lockoutMinutes: parsed.RMS_AUTH_LOCKOUT_MINUTES,

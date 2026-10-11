@@ -11,6 +11,8 @@ import { readTableGrid } from '../tables.js';
 import { mutateSession, previewSession, readSessionDetail, sessionHistory, tableGridVersion } from '../table-sessions.js';
 import { readCatalogue, validateCatalogue, importCatalogue, setAvailability, setOverride, previewSelection, catalogueHistory } from '../catalogue.js';
 import { mutateOrder, previewOrderCancellation, readOrder, listOrders, orderCursor, orderOutcome } from '../orders.js';
+import { readKitchen, kitchenOperation, kitchenOutcome } from '../kitchen.js';
+import { recoverInterruptedPrints, claimPrintJob, finishPrintJob, printCursor, type AdapterResult } from '../printing.js';
 import {
   bootstrapOwner, createStaff, grantApproval, listStaff, lockSession, login, logout, readSession,
   resetStaffCredential, revokeStaffSessions, setStaffActive, setupStatus, unlockSession, unlockStaff, validateCsrf,
@@ -23,6 +25,7 @@ const db = (() => { try { return openDatabase(config.databasePath); } catch (err
 try {
   if (config.environment === 'production') assertSchema(db, config.environment);
   else migrate(db, config.environment);
+  recoverInterruptedPrints(db);
 } catch (error) { db.close(); release(); throw error; }
 let queue = Promise.resolve();
 
@@ -37,6 +40,11 @@ function protectedSession(message: Message) {
 
 async function execute(message: Message) {
   switch (message.type) {
+    case 'kitchen': return readKitchen(db,config,token(message),message.before as number|undefined,message.jobsBefore as number|undefined,context(message));
+    case 'kitchenOperation': return retryBusy(()=>kitchenOperation(db,config,token(message),csrf(message),String(message.requestKey ?? ''),String(message.operation),message.input,context(message)));
+    case 'kitchenOutcome': return kitchenOutcome(db,config,token(message),String(message.requestKey),context(message));
+    case 'claimPrint': return retryBusy(()=>claimPrintJob(db,config));
+    case 'finishPrint': return retryBusy(()=>finishPrintJob(db,String(message.jobId),String(message.attemptId),message.adapterResult as AdapterResult));
     case 'orderDetail': return readOrder(db, config, token(message), String(message.orderId), message.before as number | undefined, context(message));
     case 'orders': return listOrders(db, config, token(message), String(message.filter), message.before as number | undefined, context(message));
     case 'orderOutcome': return orderOutcome(db, config, token(message), String(message.requestKey), context(message));
@@ -94,9 +102,11 @@ parentPort!.on('message', (message: Message) => { queue = queue.then(async () =>
   try {
     const before = message.type === 'close' ? 0 : tableGridVersion(db);
     const beforeOrder = message.type === 'close' ? 0 : orderCursor(db);
+    const beforeKitchen = message.type === 'close' ? 0 : printCursor(db);
     const result = await execute(message);
     if (message.type !== 'close') { const version = tableGridVersion(db); if (version !== before) parentPort!.postMessage({ event: 'tables.changed', version }); }
     if (message.type !== 'close') { const version = orderCursor(db); if (version !== beforeOrder) parentPort!.postMessage({ event: 'orders.changed', version }); }
+    if (message.type !== 'close') { const version = printCursor(db); if (version !== beforeKitchen) parentPort!.postMessage({ event: 'kitchen.changed', version }); }
     parentPort!.postMessage({ id: message.id, result });
     if (message.type === 'close') parentPort!.close();
   }

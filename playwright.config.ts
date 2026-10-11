@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/browser',
-  testIgnore: ['**/catalogue.spec.ts', '**/business-day.spec.ts', '**/tables.spec.ts', '**/sessions.spec.ts', '**/orders.spec.ts'],
+  testIgnore: ['**/catalogue.spec.ts', '**/business-day.spec.ts', '**/tables.spec.ts', '**/sessions.spec.ts', '**/orders.spec.ts', '**/kitchen.spec.ts'],
   workers: 1,
   outputDir: 'test-results/core',
   reporter: [['list'], ['json', { outputFile: 'test-results/browser-results.json' }]],

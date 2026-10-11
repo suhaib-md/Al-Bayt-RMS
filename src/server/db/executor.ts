@@ -11,11 +11,19 @@ import type { BusinessDay, BusinessDayView } from '../../shared/business-day-con
 import type { TableGridView } from '../../shared/table-contracts.js';
 import type { SessionDetail, SessionMutationResult, SessionPreview } from '../../shared/session-contracts.js';
 import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '../../shared/order-contracts.js';
+import type { KitchenView, KitchenResult, AmendmentPreview, PrintJob } from '../../shared/kitchen-contracts.js';
+import type { AdapterResult } from '../printing.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
+  kitchen(sessionToken: string, before: number | undefined, jobsBefore: number | undefined, context: AuthContext): Promise<KitchenView>;
+  kitchenOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<KitchenResult | AmendmentPreview>;
+  kitchenOutcome(sessionToken: string, key: string, context: AuthContext): Promise<KitchenResult | null>;
+  claimPrint(): Promise<{job: PrintJob; attemptId: string} | null>;
+  finishPrint(id: string, attemptId: string, result: AdapterResult): Promise<PrintJob>;
+  onKitchenChanged(listener: (cursor: number) => void): () => void;
   orderOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<OrderResult | CancellationPreview>;
   orderDetail(sessionToken: string, id: string, before: number | undefined, context: AuthContext): Promise<OrderDetail>;
   orders(sessionToken: string, filter: string, before: number | undefined, context: AuthContext): Promise<OrderList>;
@@ -63,6 +71,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
   const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
   const tableListeners = new Set<(version: number) => void>();
   const orderListeners = new Set<(cursor: number) => void>();
+  const kitchenListeners = new Set<(cursor: number) => void>();
   function fail() {
     stopped = true;
     for (const p of pending.values()) p.reject(new AppError('DATABASE_UNAVAILABLE', 503, 'The local database is unavailable.', true));
@@ -73,6 +82,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
   worker.on('message', ({ id, result, error, event, version }: { id: number; result?: unknown; error?: SerializedError; event?: string; version?: number }) => {
     if (event === 'tables.changed') { for (const listener of tableListeners) listener(version!); return; }
     if (event === 'orders.changed') { for (const listener of orderListeners) listener(version!); return; }
+    if (event === 'kitchen.changed') { for (const listener of kitchenListeners) listener(version!); return; }
     const p = pending.get(id); pending.delete(id);
     if (error) p?.reject(new AppError(error.code, error.status, error.message, Boolean(error.retryable), error.retryAfterSeconds, error.fieldErrors));
     else p?.resolve(result);
@@ -84,6 +94,12 @@ export function createExecutor(config: Config): DatabaseExecutor {
     return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
+    kitchen: (sessionToken, before, jobsBefore, context) => request({ type: 'kitchen', sessionToken, before, jobsBefore, context }),
+    kitchenOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'kitchenOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    kitchenOutcome: (sessionToken, requestKey, context) => request({ type: 'kitchenOutcome', sessionToken, requestKey, context }),
+    claimPrint: () => request({ type: 'claimPrint' }),
+    finishPrint: (jobId, attemptId, result) => request({ type: 'finishPrint', jobId, attemptId, adapterResult: result }),
+    onKitchenChanged: listener => { kitchenListeners.add(listener); return () => { kitchenListeners.delete(listener); }; },
     onOrdersChanged: listener => { orderListeners.add(listener); return () => { orderListeners.delete(listener); }; },
     orderOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'orderOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
     orderDetail: (sessionToken, orderId, before, context) => request({ type: 'orderDetail', sessionToken, orderId, before, context }),

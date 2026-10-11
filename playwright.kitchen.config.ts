@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./tests/browser',testMatch:'**/kitchen.spec.ts',workers:1,outputDir:'test-results/kitchen',reporter:[['list'],['json',{outputFile:'test-results/kitchen-browser-results.json'}]],use:{baseURL:'http://127.0.0.1:14317',channel:'msedge',viewport:{width:1366,height:768},screenshot:'only-on-failure',trace:'retain-on-failure'},webServer:{command:'node scripts/browser-server.mjs --kitchen',url:'http://127.0.0.1:14317/api/health',reuseExistingServer:false,timeout:30000}});

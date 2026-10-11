@@ -20,6 +20,8 @@ export const settingsSchema = z.object({
   printing: z.object({
     counter: optionalText(120), kitchen: optionalText(120), mode: z.enum(['pending', 'simulated', 'device-pending-verification']),
     kotCopies: z.number().int().min(1).max(5), billCopies: z.number().int().min(1).max(5),
+    paperColumns: z.union([z.literal(32), z.literal(42), z.literal(48)]).optional(),
+    simulatedOutcome: z.enum(['accepted', 'definite-failure', 'uncertain']).optional(),
   }).strict(),
   day: z.object({
     cutoffReminder: time.nullable(), clearance: z.enum(['pending', 'staff-confirmed', 'departure-confirmed']),

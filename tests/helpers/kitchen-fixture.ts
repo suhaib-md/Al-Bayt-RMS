@@ -1,0 +1,38 @@
+import { randomUUID } from 'node:crypto';
+import { readConfig } from '../../src/server/config.js';
+import { openDatabase, migrate } from '../../src/server/db/database.js';
+import { migrations } from '../../src/server/db/migrations.js';
+import { bootstrapOwner, grantApproval, createStaff, login } from '../../src/server/auth.js';
+import { emptySettings, type RestaurantSettings } from '../../src/shared/settings-contracts.js';
+import { sampleCatalogue } from '../../src/shared/catalogue-contracts.js';
+import { emptyOrderMeta } from '../../src/shared/order-contracts.js';
+import { saveSettings } from '../../src/server/settings.js';
+import { importCatalogue } from '../../src/server/catalogue.js';
+import { openBusinessDay } from '../../src/server/business-day.js';
+import { mutateOrder, readOrder } from '../../src/server/orders.js';
+import { currentSessionRoot } from '../../src/server/table-sessions.js';
+import { kitchenOperation, readKitchen } from '../../src/server/kitchen.js';
+export const kitchenCredential='TEST-Kitchen-Fixture-42!';
+export function kitchenFixture(path=':memory:', schema=10, initialAt='2026-10-11T10:00:00.000Z') {
+  const db=openDatabase(path); migrate(db,'test',migrations.filter(m=>m.version<=schema));
+  const config=readConfig({RMS_ENV:'test',RMS_DATABASE_PATH:path}); let clock=initialAt;
+  const ctx={requestId:randomUUID(),sourceHash:'TEST-kitchen',now:()=>clock};
+  const owner=bootstrapOwner(db,config,{loginId:'test.kot-owner',displayName:'TEST KOT Owner',credential:kitchenCredential,deviceLabel:'TEST kitchen'},ctx);
+  const settings=emptySettings(); settings.tables=[{id:'a',label:'TEST Table A',capacity:4,zone:null,active:true}]; settings.limits.orderWriter='operator'; settings.limits.unsentCancellationApproval='none'; settings.printing={counter:'TEST counter simulator',kitchen:'TEST kitchen simulator',mode:'simulated',kotCopies:1,billCopies:1,paperColumns:32,simulatedOutcome:'accepted'};
+  settings.financial={...settings.financial,status:'test',registration:'unregistered',priceBasis:'exclusive',rounding:'nearest-paise',roundingTie:'half-up',profiles:[{id:'test-zero',label:'TEST zero',components:[{label:'TEST zero',rateBps:0}]}]};
+  const grant=(binding: Parameters<typeof grantApproval>[5])=>grantApproval(db,config,owner,owner.staff.loginId,kitchenCredential,binding,ctx).approvalToken;
+  const save=(value:RestaurantSettings,expectedVersion:number)=>{ const reason='TEST kitchen configuration'; return saveSettings(db,config,owner.sessionToken,owner.csrfToken,randomUUID(),{expectedVersion,effectiveAt:null,reason,settings:value,approvalToken:grant({action:'settings.update',entityId:'restaurant-settings',entityVersion:expectedVersion+1,reason})},ctx);};
+  save(settings,0);
+  const day=openBusinessDay(db,config,owner.sessionToken,owner.csrfToken,randomUUID(),{tradingDate:new Date(Date.parse(clock)+19800000).toISOString().slice(0,10),openingFloatPaise:0,expectedVersion:0,expectedSettingsVersion:1,expectedEffectiveSettingsVersion:1,confirmed:true},ctx);
+  const catalogue=sampleCatalogue(); catalogue.items.forEach(i=>{i.variants.forEach(v=>{v.taxProfileId='test-zero';});i.groups.forEach(g=>g.options.forEach(o=>{o.taxProfileId='test-zero';}));});catalogue.charges.forEach(c=>{c.taxProfileId='test-zero';});
+  const reason='TEST kitchen menu'; importCatalogue(db,config,owner.sessionToken,owner.csrfToken,randomUUID(),{catalogue,expectedVersion:0,reason,approvalToken:grant({action:'catalogue.import',entityId:'catalogue',entityVersion:1,reason})},ctx);
+  const addition=(quantity=2)=>({intentId:randomUUID(),selection:{expectedVersion:1,expectedSettingsVersion:1,itemId:'test-biryani',variantId:'test-full',expectedUnitPricePaise:18000,quantity,optionIds:['test-mild','test-egg'],chargeIds:[],note:'TEST original note'}});
+  const write=(op:string,payload:unknown,key=randomUUID())=>mutateOrder(db,config,owner.sessionToken,owner.csrfToken,key,op,{payload,approvalToken:null},ctx);
+  const create=(hold=false,sessionId:string|null=null)=>write('create',{dayId:day.id,expectedSettingsVersion:1,expectedSessionId:sessionId,expectedSessionVersion:sessionId?currentSessionRoot(db,sessionId).version:null,kind:sessionId?'dine-in':'takeaway',source:'whatsapp',sourceReference:'TEST manual request',meta:{...emptyOrderMeta(),customerName:'TEST PRIVATE NAME',phone:'9999999999',note:'TEST order note',packing:'parcel',packingNote:'TEST separate sauce'},additions:[addition()],orderChargeIds:[],expectedCatalogueVersion:1,hold,confirmed:true});
+  const detail=(id:string)=>readOrder(db,config,owner.sessionToken,id,undefined,ctx);
+  const base=(id:string)=>{const d=detail(id);return {orderId:id,expectedVersion:d.order.version,expectedSettingsVersion:d.settingsVersion,expectedSessionId:d.session?.id ?? null,expectedSessionVersion:d.session?.version ?? null,confirmed:true as const};};
+  const op=(operation:string,payload:unknown,key=randomUUID(),approvalToken:string|null=null)=>kitchenOperation(db,config,owner.sessionToken,owner.csrfToken,key,operation,{payload,approvalToken},ctx);
+  const view=()=>readKitchen(db,config,owner.sessionToken,undefined,undefined,ctx);
+  const staff=(role:'operator'|'kitchen')=>{const row=createStaff(db,owner,{loginId:'test.kot-'+role,displayName:'TEST '+role,role,credentialKind:'pin',credential:'246810'},ctx);return login(db,config,{loginId:row.loginId,credential:'246810',deviceLabel:'TEST other'},ctx);};
+  return {db,config,ctx,owner,settings,save,grant,create,addition,write,detail,base,op,view,staff,setClock:(value:string)=>{clock=value;}};
+}

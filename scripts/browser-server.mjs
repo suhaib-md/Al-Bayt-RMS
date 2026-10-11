@@ -8,9 +8,10 @@ const catalogueFixture = process.argv.includes('--catalogue');
 const businessDayFixture = process.argv.includes('--business-day');
 const tablesFixture = process.argv.includes('--tables');
 const sessionsFixture = process.argv.includes('--sessions');
-const ordersFixture = process.argv.includes('--orders');
+const kitchenFixture = process.argv.includes('--kitchen');
+const ordersFixture = process.argv.includes('--orders') || kitchenFixture;
 const orderEvidence = {};
-process.env.RMS_PORT = ordersFixture ? '14316' : sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
+process.env.RMS_PORT = kitchenFixture ? '14317' : ordersFixture ? '14316' : sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
 process.env.RMS_DATABASE_PATH = join(directory, 'training.sqlite');
 process.env.RMS_MAINTENANCE = 'false';
 const [{ readConfig }, { openDatabase, migrate }, { bootstrapOwner, createStaff, logout, grantApproval }] = await Promise.all([
@@ -34,6 +35,7 @@ try {
     if (businessDayFixture) { settings.limits.businessDayOpener = 'operator'; settings.day.openingDateWindowDays = 3; settings.day.cutoffReminder = '04:00'; settings.day.openingFloatPaise = 200000; }
     if (sessionsFixture) { settings.limits.tableSessionWriter = 'operator'; settings.limits.tableReleaseException = 'owner'; settings.day.clearance = 'staff-confirmed'; settings.tables = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id, label: `TEST ${id.toUpperCase()}`, capacity: 4, zone: 'TEST Dining', active: true })); }
     if (ordersFixture) { settings.limits.orderWriter = 'operator'; settings.limits.unsentCancellationApproval = 'owner'; settings.limits.tableSessionWriter = 'operator'; settings.orders = { maxLineQuantity: 3 }; settings.tables = ['a','b'].map(id => ({ id, label: `TEST ${id.toUpperCase()}`, capacity: 4, zone: 'TEST Dining', active: true })); }
+    if(kitchenFixture)settings.printing={counter:'TEST counter simulator',kitchen:'TEST kitchen simulator',mode:'simulated',kotCopies:1,billCopies:1,paperColumns:32,simulatedOutcome:'uncertain'};
     settings.financial = { ...settings.financial, status: 'test', registration: 'unregistered', priceBasis: 'exclusive', rounding: 'nearest-paise', roundingTie: 'half-up', profiles: [{ id: 'test-zero', label: 'TEST explicit zero', components: [{ label: 'TEST zero', rateBps: 0 }] }] };
     const context = fixtureContext('catalogue-settings'); const reason = 'TEST catalogue browser tax profile';
     const grant = grantApproval(db, config, owner, owner.staff.loginId, ownerCredential, { action: 'settings.update', entityId: 'restaurant-settings', entityVersion: 1, reason }, context);
@@ -78,5 +80,5 @@ try {
   }
   logout(db, owner.sessionToken, fixtureContext('fixture-signout'));
 } finally { db.close(); }
-writeFileSync(resolve(`data/browser-checks/${ordersFixture ? 'orders-' : sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential, ...orderEvidence }) + '\n', { mode: 0o600 });
+writeFileSync(resolve(`data/browser-checks/${kitchenFixture ? 'kitchen-' : ordersFixture ? 'orders-' : sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential, ...orderEvidence }) + '\n', { mode: 0o600 });
 await import('../dist/server/src/server/index.js');

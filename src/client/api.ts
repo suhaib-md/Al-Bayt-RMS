@@ -6,6 +6,7 @@ import type { BusinessDay, BusinessDayView, OpenBusinessDayInput } from '../shar
 import type { TableGridView } from '../shared/table-contracts';
 import type { SessionDetail, SessionMutationResult, SessionPreview } from '../shared/session-contracts';
 import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '../shared/order-contracts';
+import type { KitchenView, KitchenResult, AmendmentPreview } from '../shared/kitchen-contracts';
 
 interface Envelope<T> { data: T }
 interface ErrorEnvelope { error?: { code?: string; message?: string; fieldErrors?: Record<string, string> } }
@@ -30,6 +31,10 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
 }
 
 export const api = {
+  kitchen: (before?: number, jobsBefore?: number) => request<KitchenView>(`/api/v1/kitchen?${new URLSearchParams({ ...(before ? {beforeOrdinal:String(before)}:{}),...(jobsBefore ? {jobsBeforeOrdinal:String(jobsBefore)}:{}) })}`),
+  kitchenWrite: (operation: string, payload: unknown, approvalToken: string | null, csrf: string, requestKey: string) => request<KitchenResult>(`/api/v1/kitchen/${operation}`,{method:'POST',body:{payload,approvalToken},csrf,requestKey}),
+  amendmentPreview: (payload: unknown, csrf: string) => request<AmendmentPreview>('/api/v1/kitchen/amend-preview',{method:'POST',body:{payload,approvalToken:null},csrf}),
+  kitchenOutcome: (key: string) => request<KitchenResult | null>(`/api/v1/kitchen/operations/${key}`),
   orders: (filter = 'active', before?: number) => request<OrderList>(`/api/v1/orders?filter=${encodeURIComponent(filter)}${before ? `&beforeOrdinal=${before}` : ''}`),
   order: (id: string, before?: number) => request<OrderDetail>(`/api/v1/orders/${encodeURIComponent(id)}${before ? `?beforeVersion=${before}` : ''}`),
   orderWrite: (operation: string, payload: unknown, approvalToken: string | null, csrf: string, key: string) => request<OrderResult>(`/api/v1/orders/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey: key }),

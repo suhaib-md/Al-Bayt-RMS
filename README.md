@@ -4,7 +4,7 @@ Local-first RMS development foundation based on **AB-RMS-SRS-002 v2.0**. This re
 
 ## Development plan
 
-Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03–P06 are reviewed for development progression; Phase 6 is checkpointed as `5df0515`. All P07.1–P07.5 development is implemented, verified and ready for review; see [progress](docs/planning/progress.md), [order contract](docs/architecture/orders.md) and [Phase 7 evidence](docs/testing/p07-completion.md). Next eligible after review is P08.1. Final client configuration, owner recovery, hardware, recovery and production activation remain pending; client milestones remain unaccepted.
+Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03–P07 are reviewed for development progression; Phase 7 is checkpointed as `5a0260b`. All P08.1–P08.5 development is implemented, verified and ready for review; see [progress](docs/planning/progress.md), [kitchen/print contract](docs/architecture/kitchen-printing.md) and [Phase 8 evidence](docs/testing/p08-completion.md). Next eligible after review is P09.1. Final client configuration, owner recovery, hardware, recovery and production activation remain pending; client milestones remain unaccepted.
 
 ## Quick start
 
@@ -45,6 +45,7 @@ Production-mode validation requires `RMS_ENV=production`, an explicit separate `
 - Local catalogue with stable portions, validated modifiers and explicit charges, staged atomic imports, approved expiring local price overrides, permission-controlled availability and responsive owner/operator menu screens. [P05 evidence](docs/testing/p05-completion.md) records verification; selection review does not save an order.
 - Explicit day opening and durable attributed table sessions, grouped transfer, reviewed atomic merge, bill request and explicit guarded departure/clearance. [Phase 6 evidence](docs/testing/p06-completion.md) records development verification; actual kitchen/financial producer acceptance remains conditional on later phases.
 - Durable TEST order references and immutable accepted prices/choices, optional anonymous takeaway/manual WhatsApp/parcel details, configured quantity bounds, save/hold/resume, exact retry/outcome recovery, explicit concurrent-edit review and reasoned approved unsent cancellation/history. [Phase 7 evidence](docs/testing/p07-completion.md) records 76 backend tests and 82 distinct browser scenarios; totals remain provisional menu-price sums.
+- Incremental TEST kitchen tickets for unsent quantities only, linked approved amendments with acknowledgement, durable print requests with honest failed/uncertain states and owner-reviewed DUPLICATE reprints. [Phase 8 evidence](docs/testing/p08-completion.md) records 85 backend tests and 92 browser scenarios; delivery uses a labelled simulator and paper status is always unknown until a real printer is selected and tested.
 - Development/training labelled fixtures, environment validation, tests and reproducible build commands.
 - Explicit unconfigured status for printers, backups and Sanity.
 
@@ -85,4 +86,4 @@ The [offline visual reference](design-system/visual-reference.html) contains the
 
 Resolve SRS Section 19 decisions before production configuration; generic development follows the pre-opening exception. Windows 11 is the selected target; actual client hardware remains unverified. Use test data locally and keep production credentials and customer records out of source control.
 
-This folder is a separate Git repository on `main` with an `origin` remote. Phase 6 (`5df0515`) is reviewed for development progression; Phase 7 development is complete for review, with full kitchen/financial acceptance conditional on P08/P10–P14. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).
+This folder is a separate Git repository on `main` with an `origin` remote. Phase 7 (`5a0260b`) is reviewed for development progression; Phase 8 development is complete for review, with actual printer acceptance, the full KDS (P15) and financial acceptance (P10–P14) still conditional. No push, release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).

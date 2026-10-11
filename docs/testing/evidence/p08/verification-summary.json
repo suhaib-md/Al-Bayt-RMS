@@ -1,0 +1,254 @@
+{
+  "phase": "P08.1-P08.5",
+  "reviewedOn": "2026-10-11",
+  "environment": "Developer Windows / Node 24.18.0 / Microsoft Edge / isolated TEST-TRAINING fixtures",
+  "schemaVersion": 10,
+  "commands": [
+    {
+      "command": "npm run check",
+      "result": "PASS",
+      "backendTestsPassed": 85,
+      "typecheckBuildManifest": "PASS",
+      "note": "Final run after close-out corrections; initial main JS 495.12KB, gzip 143.53KB; CSS 81.69KB, gzip 17.37KB; local lazy Kitchen chunk 16.94KB and POS chunk 42.65KB."
+    },
+    {
+      "command": "npm run test:browser",
+      "result": "PASS",
+      "scenariosPassed": 92,
+      "note": "Final full seven-suite gate after close-out corrections, including 10 kitchen scenarios."
+    }
+  ],
+  "browserSuites": [
+    {
+      "report": "browser-results.json",
+      "startTime": "2026-10-11T15:35:56.243Z",
+      "duration": 91646.196,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "catalogue-browser-results.json",
+      "startTime": "2026-10-11T15:37:28.971Z",
+      "duration": 47128.687999999995,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "business-day-browser-results.json",
+      "startTime": "2026-10-11T15:38:16.911Z",
+      "duration": 33895.095,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "tables-browser-results.json",
+      "startTime": "2026-10-11T15:38:51.647Z",
+      "duration": 44603.837,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "sessions-browser-results.json",
+      "startTime": "2026-10-11T15:39:37.506Z",
+      "duration": 46241.539000000004,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "orders-browser-results.json",
+      "startTime": "2026-10-11T15:40:24.667Z",
+      "duration": 63316.456,
+      "expected": 16,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "kitchen-browser-results.json",
+      "startTime": "2026-10-11T15:41:28.882Z",
+      "duration": 42880.259,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ],
+  "browserScenariosPassed": 92,
+  "screenshots": [
+    {
+      "path": "amendment-approved-preview.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "20c133d37087c31acea579969f100ee7407a2570aecd41956ad9b1a6ffccb613"
+    },
+    {
+      "path": "amendment-awaiting-ack.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "75c34cdb84a739d2ff54c0dfea72889fb959cd2b1e16df4686fbd624bc584e11"
+    },
+    {
+      "path": "dispatch-unconfirmed.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "f1422b23bf780ccd7a7384f98da5df9ce4260761f9f5ba7c3962084bafb49889"
+    },
+    {
+      "path": "kitchen-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "84ef173d646541bcaf74779b760accd1a6245dc5df133e0f41a58c1d5484240f"
+    },
+    {
+      "path": "kitchen-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "528dfb2209a85e681d47bf325793803dc32947e1674d883ae1398f5c7c14b13d"
+    },
+    {
+      "path": "kitchen-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "953f2437f8547b71ad996983c6bb58b3a4517c26d36327a830a8b3fcbbcf9096"
+    },
+    {
+      "path": "kitchen-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "4edcfb5f2c2a4b99d70564f69de910368748d48e2eccda128ae58c0b8c6b6f1d"
+    },
+    {
+      "path": "kitchen-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "389cf6728080978737a4eb5cc89c1d51977aa73b25ffa08b80180225f8199afc"
+    },
+    {
+      "path": "kitchen-disconnected.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "9d784417b429560c5901038f15be39c1e999eb85ff5f88888c8c56aa5959c985"
+    },
+    {
+      "path": "kitchen-loading.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "38fc61695578d69937f99956b537c7d9db7a2ebdbfcb2028b0e8690495c0309b"
+    },
+    {
+      "path": "kitchen-read-error.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "81c3dad65e6a20438eb082a0030d61992268976517fa18b3f5459d591c95e899"
+    },
+    {
+      "path": "print-duplicate-queued.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "344d6261632e94e52116d40323beebeadb27170c6eeeb1a31cbb637966d4cc95"
+    },
+    {
+      "path": "print-review-1024.png",
+      "width": 1024,
+      "height": 768,
+      "sha256": "d4d5741706c26721cf988f1a1a313783a13d3c96f448ae7f050328bf51f07637"
+    },
+    {
+      "path": "print-review-1366.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "dbd26ebf6c2534638c29380d8e158df856d179ca686ca43bbcd8d3d817f0852e"
+    },
+    {
+      "path": "print-review-390.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "5ea08e4420768c2c85061713f3e2586134b27f8e72e286b02e85949275c3545a"
+    },
+    {
+      "path": "print-review-683.png",
+      "width": 683,
+      "height": 768,
+      "sha256": "a0e95f1f6483603265ce3878e1c5f17fc603087c00278c7e89469549c8a45ee2"
+    },
+    {
+      "path": "print-review-768.png",
+      "width": 768,
+      "height": 768,
+      "sha256": "ca327d2b9d30a48989443a927bf3da52b7138757e45befb38200d4f54c3a3d74"
+    },
+    {
+      "path": "print-uncertain-review.png",
+      "width": 1366,
+      "height": 768,
+      "sha256": "47752e3627bfc22c0e0c24405b0340461dbb8bdc418206a0dc96380c22385168"
+    }
+  ],
+  "visualReview": {
+    "references": [
+      "design-system/qa/1440-kitchen.png",
+      "design-system/qa/1440-pos.png",
+      "design-system/qa/1440-settings.png"
+    ],
+    "viewports": [
+      {
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "width": 1024
+      },
+      {
+        "width": 768
+      },
+      {
+        "width": 390
+      },
+      {
+        "width": 683
+      }
+    ],
+    "checks": [
+      "Kitchen ticket cards, print recovery rows and review dialogs visually inspected against supplied design conventions",
+      "Native modal focus/trap/Escape/return, linked invalid inputs and masked approval credential",
+      "At least 44px operational controls, visible focus, sampled text contrast >=4.5:1",
+      "No horizontal overflow; reduced motion; loading/empty/error/disabled/pending/unconfirmed/disconnected states",
+      "Status text accompanies colour; physical paper status always shown as unknown"
+    ],
+    "closeOutCorrections": [
+      "Status badges use the compact reference badge instead of stretching across the card",
+      "Print history shows staff ID, Print service and IST time instead of an internal identifier and UTC text",
+      "Unconfirmed dispatch in POS is worded as a dispatch, not a save",
+      "Failed kitchen read shows plain English instead of the raw browser error",
+      "Manual-resolution note is punctuated before the unverified-output statement"
+    ],
+    "exceptions": []
+  },
+  "acceptanceLimits": [
+    "Printing verified against the labelled TEST simulator only; no real printer, encoding, cut, drawer or paper output",
+    "No selected hardware adapter (P08.4) - deferred under AGENTS Section 1.5 with DEC-02/13",
+    "KIT-05-08, partial readiness/AT-06, AT-07 and comprehensive device recovery/AT-13 remain P15",
+    "Issued invoices, payments, refunds and financial completion remain P10-P14",
+    "Client configuration, hardware/accountant/client acceptance, backup/recovery, M1 and production activation pending",
+    "No deployment, remote publication, installed data reset or Phase 9 implementation"
+  ],
+  "documentationChecks": {
+    "result": "PASS",
+    "documentationFilesChecked": 12,
+    "localLinksChecked": 378,
+    "sourceAndMappedUniqueIds": 208,
+    "screenshotChecksumsPassed": 18,
+    "whitespace": "git diff --check passes",
+    "priorAppliedMigrationSql": "Versions 1-9 unchanged from HEAD"
+  }
+}

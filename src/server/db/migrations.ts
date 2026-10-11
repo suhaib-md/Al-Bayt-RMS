@@ -243,4 +243,26 @@ export const migrations = [{
     CREATE TRIGGER order_dependencies_no_update BEFORE UPDATE ON order_dependency_revisions BEGIN SELECT RAISE(ABORT,'Order dependencies are immutable'); END;
     CREATE TRIGGER order_dependencies_no_delete BEFORE DELETE ON order_dependency_revisions BEGIN SELECT RAISE(ABORT,'Order dependencies are retained'); END;
   `,
+}, {
+  version: 10,
+  name: 'kitchen_documents_and_durable_print_attempts',
+  sql: `
+    CREATE TABLE kitchen_documents (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, kind TEXT NOT NULL CHECK(kind IN ('dispatch','amendment','test')), day_id TEXT REFERENCES business_days(id), day_sequence INTEGER, order_id TEXT REFERENCES orders(id), original_ticket_id TEXT REFERENCES kitchen_documents(id), reference TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(day_id,day_sequence)) STRICT;
+    CREATE INDEX idx_kitchen_order ON kitchen_documents(order_id,ordinal);
+    CREATE TABLE kitchen_acknowledgements (ticket_id TEXT PRIMARY KEY REFERENCES kitchen_documents(id), actor_id TEXT NOT NULL REFERENCES staff(id), created_at TEXT NOT NULL) STRICT;
+    CREATE TABLE print_jobs (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, document_id TEXT NOT NULL REFERENCES kitchen_documents(id), created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json))) STRICT;
+    CREATE INDEX idx_print_document ON print_jobs(document_id,ordinal);
+    CREATE TABLE print_revisions (job_id TEXT NOT NULL REFERENCES print_jobs(id), version INTEGER NOT NULL CHECK(version>0), state TEXT NOT NULL CHECK(state IN ('pending','sending','adapter-accepted','failed','uncertain','manually-resolved')), created_at TEXT NOT NULL, actor TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), PRIMARY KEY(job_id,version)) STRICT;
+    CREATE TABLE print_events (seq INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL) STRICT;
+    CREATE TRIGGER kitchen_documents_no_update BEFORE UPDATE ON kitchen_documents BEGIN SELECT RAISE(ABORT,'Kitchen documents are immutable'); END;
+    CREATE TRIGGER kitchen_documents_no_delete BEFORE DELETE ON kitchen_documents BEGIN SELECT RAISE(ABORT,'Kitchen documents are retained'); END;
+    CREATE TRIGGER kitchen_ack_no_update BEFORE UPDATE ON kitchen_acknowledgements BEGIN SELECT RAISE(ABORT,'Acknowledgements are immutable'); END;
+    CREATE TRIGGER kitchen_ack_no_delete BEFORE DELETE ON kitchen_acknowledgements BEGIN SELECT RAISE(ABORT,'Acknowledgements are retained'); END;
+    CREATE TRIGGER print_jobs_no_update BEFORE UPDATE ON print_jobs BEGIN SELECT RAISE(ABORT,'Print requests are immutable'); END;
+    CREATE TRIGGER print_jobs_no_delete BEFORE DELETE ON print_jobs BEGIN SELECT RAISE(ABORT,'Print requests are retained'); END;
+    CREATE TRIGGER print_revisions_no_update BEFORE UPDATE ON print_revisions BEGIN SELECT RAISE(ABORT,'Print attempts are immutable'); END;
+    CREATE TRIGGER print_revisions_no_delete BEFORE DELETE ON print_revisions BEGIN SELECT RAISE(ABORT,'Print attempts are retained'); END;
+    CREATE TRIGGER print_events_no_update BEFORE UPDATE ON print_events BEGIN SELECT RAISE(ABORT,'Print events are immutable'); END;
+    CREATE TRIGGER print_events_no_delete BEFORE DELETE ON print_events BEGIN SELECT RAISE(ABORT,'Print events are retained'); END;
+  `,
 }] as const;

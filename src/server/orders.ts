@@ -145,7 +145,7 @@ export function mutateOrder(db: DatabaseSync, config: Config, token: string, csr
 export function readOrder(db: DatabaseSync, config: Config, token: string, id: string, before: number | undefined, ctx: AuthContext): OrderDetail {
   access(db, config, token, ctx); parse(z.string().uuid(), id); const order = orderRecord(db, id), work = dependencies(db, id), current = settings(db, at(ctx));
   const rows = db.prepare("SELECT r.*,s.display_name,ap.display_name approver,a.details_json approval_json FROM order_revisions r JOIN staff s ON s.id=r.actor_id LEFT JOIN audit_events a ON a.entity_id=r.order_id AND a.action='order.'||r.action AND json_extract(a.details_json,'$.approval.entityVersion')=r.version LEFT JOIN staff ap ON ap.id=a.approver_id WHERE order_id=? AND (? IS NULL OR version<?) ORDER BY version DESC LIMIT 21").all(id, before ?? null, before ?? null);
-  return { order, session: order.sessionId ? currentSessionRoot(db, order.sessionId) : null, dependencies: work.work, dependencyVersion: work.version, maxLineQuantity: current.value?.orders?.maxLineQuantity ?? 99, settingsVersion: current.version, revisions: rows.slice(0, 20).map(row => { const approval = row.approval_json ? JSON.parse(String(row.approval_json)).approval as { action: string; amountPaise: number | null } : null; return { version: Number(row.version), at: String(row.created_at), actor: String(row.display_name), action: String(row.action), reason: String(row.reason), lines: (JSON.parse(String(row.payload_json)) as State).lines, approval: approval ? { approver: String(row.approver), action: approval.action, amountPaise: approval.amountPaise } : null }; }), beforeVersion: rows.length > 20 ? Number(rows[19].version) : null, financialWorkflowAvailable: false, kitchenWorkflowAvailable: false };
+  return { order, session: order.sessionId ? currentSessionRoot(db, order.sessionId) : null, dependencies: work.work, dependencyVersion: work.version, maxLineQuantity: current.value?.orders?.maxLineQuantity ?? 99, settingsVersion: current.version, revisions: rows.slice(0, 20).map(row => { const approval = row.approval_json ? JSON.parse(String(row.approval_json)).approval as { action: string; amountPaise: number | null } : null; return { version: Number(row.version), at: String(row.created_at), actor: String(row.display_name), action: String(row.action), reason: String(row.reason), lines: (JSON.parse(String(row.payload_json)) as State).lines, approval: approval ? { approver: String(row.approver), action: approval.action, amountPaise: approval.amountPaise } : null }; }), beforeVersion: rows.length > 20 ? Number(rows[19].version) : null, financialWorkflowAvailable: false, kitchenWorkflowAvailable: config.environment!=='production' && work.work.verified && work.work.evidence==='authoritative' };
 }
 export function listOrders(db: DatabaseSync, config: Config, token: string, filter: string, before: number | undefined, ctx: AuthContext): OrderList {
   access(db, config, token, ctx); parse(z.enum(['active', 'held', 'history']), filter);
@@ -176,4 +176,21 @@ export function orderOutcome(db: DatabaseSync, config: Config, token: string, ke
   if (!row) return null;
   const result = z.object({ orderId: z.string().uuid(), reference: z.string(), version: z.number().int().positive() }).strict().safeParse(JSON.parse(String(row.result_json)));
   return result.success && db.prepare('SELECT 1 FROM orders WHERE id=?').get(result.data.orderId) ? result.data : null;
+}
+
+/** Only a newly inserted immutable kitchen document can change sent counts or reduce a sent line. */
+export function synchronizeKitchenOrderInTransaction(db: DatabaseSync, config: Config, documentId: string, expectedVersion: number, command: CommandContext) {
+  if (!db.isTransaction) throw new Error('Kitchen updates require a transaction.');
+  const row=db.prepare('SELECT order_id,payload_json FROM kitchen_documents WHERE id=?').get(documentId);
+  if (!row?.order_id) throw new Error('An authoritative kitchen document is required.');
+  const order=current(db,String(row.order_id),expectedVersion), previous=dependencies(db,order.id);
+  if (!previous.work.verified || previous.work.evidence!=='authoritative' || previous.work.kots.includes(documentId)) throw new AppError('KITCHEN_COVERAGE',409,'Review authoritative kitchen coverage before changing this order.');
+  const documents=db.prepare("SELECT payload_json FROM kitchen_documents WHERE order_id=? AND kind IN ('dispatch','amendment') ORDER BY ordinal").all(order.id).map(r=>JSON.parse(String(r.payload_json)) as import('../shared/kitchen-contracts.js').KitchenDocument);
+  if (previous.work.kots.some(id=>!documents.some(d=>d.id===id))) throw new AppError('KITCHEN_COVERAGE',409,'Existing kitchen links must be verified by their producer.');
+  const added=JSON.parse(String(row.payload_json)) as import('../shared/kitchen-contracts.js').KitchenDocument;
+  if (added.kind==='amendment') for (const change of added.items) { const line=order.lines.find(l=>l.id===change.lineId)!; line.quantity-=change.quantity; line.note=change.note; }
+  const facts=order.lines.map(line=>{ const sent=documents.reduce((sum,d)=>sum+d.items.filter(i=>i.lineId===line.id).reduce((n,i)=>n+(d.kind==='dispatch'?i.quantity:-i.quantity),0),0); if (sent<0 || sent>line.quantity || line.quantity<line.allocatedQuantity) throw new AppError('KITCHEN_QUANTITY_CONFLICT',409,'Kitchen quantities conflict with accepted or invoiced lines.'); line.sentQuantity=sent; return {lineId:line.id,sentQuantity:sent,allocatedQuantity:line.allocatedQuantity}; });
+  const work={...previous.work,kots:documents.map(d=>d.id),lineFacts:facts,unresolvedKitchen:integerSum(facts.map(f=>f.sentQuantity))};
+  db.prepare('INSERT INTO order_dependency_revisions VALUES (?,?,?,?)').run(order.id,previous.version+1,command.now!(),JSON.stringify(work));
+  return revision(db,config,{...order,version:order.version+1,updatedAt:command.now!()},command,'kitchen-'+added.kind,added.reason);
 }
