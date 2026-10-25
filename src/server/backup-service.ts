@@ -52,9 +52,8 @@ export async function copyBackupToDestination(task: ExternalCopyTask, destinatio
 
 /** Schedules backups and maintains separate copies. File work on the destination runs outside the database worker. */
 export function startBackupService(executor: DatabaseExecutor, config: Config, intervalMs = 5000) {
-  let stopped = false, running: Promise<void> | null = null;
-  async function cycle() {
-    await executor.backupTick();
+  let stopped = false, local: Promise<void> | null = null, separate: Promise<void> | null = null;
+  async function copyCycle() {
     if (!config.backupExternalPath) return;
     const work = await executor.backupExternalWork(await probeDestination(config.backupExternalPath));
     if (!work.copies.length && !work.prune.length) return;
@@ -66,8 +65,17 @@ export function startBackupService(executor: DatabaseExecutor, config: Config, i
     }
     await executor.finishBackupExternal(result);
   }
-  const tick = () => running ?? (running = cycle().catch(() => { /* Durable records and the health view show the outcome; the next cycle retries. */ }).finally(() => { running = null; }));
+  // Separate latches: a stalled drive or share must never hold up local backups. Failures are durable records; the next cycle retries.
+  const tick = () => {
+    local ??= executor.backupTick().catch(() => {}).finally(() => { local = null; });
+    if (config.backupExternalPath) separate ??= copyCycle().catch(() => {}).finally(() => { separate = null; });
+    return Promise.all([local, separate]).then(() => {});
+  };
   const timer = setInterval(() => { if (!stopped) void tick(); }, intervalMs);
   void tick();
-  return { tick, stop: async () => { stopped = true; clearInterval(timer); await running; } };
+  return { tick, stop: async () => {
+    stopped = true; clearInterval(timer); await local;
+    // A copy blocked inside the operating system cannot be cancelled; do not let it hold shutdown.
+    await Promise.race([separate, new Promise(resolve => { setTimeout(resolve, 5000).unref(); })]);
+  } };
 }

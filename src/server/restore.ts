@@ -1,10 +1,10 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { constants, copyFileSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Config } from './config.js';
 import type { RestoreReport } from '../shared/backup-contracts.js';
-import { tableCounts, verifyBackupDirectory } from './backup.js';
-import { assertSchema, knownMigrationDigest, migrate, openDatabase, schemaVersion, transaction } from './db/database.js';
+import { sha256File, tableCounts, verifyBackupDirectory } from './backup.js';
+import { knownMigrationDigest, migrate, openDatabase, schemaVersion, transaction } from './db/database.js';
 import { acquireOwnership } from './db/ownership.js';
 import { AppError } from './errors.js';
 import { quarantinePrintsInTransaction } from './printing.js';
@@ -17,6 +17,7 @@ const incompatible = (message: string) => new AppError('INCOMPATIBLE_BACKUP', 42
  * maintenance procedure (P18) with a pre-restore snapshot and sequence reconciliation.
  */
 export function restoreBackup(directory: string, target: Config, at: () => string = () => new Date().toISOString()): RestoreReport {
+  if (target.environment === 'production') throw new AppError('RESTORE_UNAVAILABLE', 409, 'Production data is never replaced by this tool. Use the guarded maintenance recovery procedure.');
   if (['', '-wal', '-shm', '.owner-lock', '.restoring'].some(suffix => existsSync(target.databasePath + suffix))) {
     throw new AppError('RESTORE_TARGET_EXISTS', 409, 'Choose an empty, separate database location. Existing data is never overwritten by this tool.');
   }
@@ -24,13 +25,12 @@ export function restoreBackup(directory: string, target: Config, at: () => strin
   if (manifest.environment !== target.environment) throw incompatible('This backup belongs to a different environment.');
   if (manifest.schemaVersion > schemaVersion) throw incompatible('This backup was created by a newer application release. Use a compatible release.');
   if (manifest.migrationDigest !== knownMigrationDigest(manifest.schemaVersion)) throw incompatible('This backup uses an unknown or modified schema history.');
-  if (target.environment === 'production' && !target.maintenance) throw incompatible('Production recovery requires maintenance mode and a stopped service.');
 
   mkdirSync(dirname(target.databasePath), { recursive: true });
   const partial = target.databasePath + '.restoring';
   try {
     copyFileSync(join(directory, manifest.database.file), partial, constants.COPYFILE_EXCL);
-    if (createHash('sha256').update(readFileSync(partial)).digest('hex') !== manifest.database.sha256) throw new AppError('BACKUP_INVALID', 422, 'The restored copy did not match the recorded checksum and was discarded.');
+    if (sha256File(partial) !== manifest.database.sha256) throw new AppError('BACKUP_INVALID', 422, 'The restored copy did not match the recorded checksum and was discarded.');
     renameSync(partial, target.databasePath);
   } catch (error) { rmSync(partial, { force: true }); throw error; }
 
@@ -40,7 +40,7 @@ export function restoreBackup(directory: string, target: Config, at: () => strin
     try {
       const restoredCounts = tableCounts(db);
       const counts = Object.fromEntries(Object.entries(manifest.counts).map(([table, backup]) => [table, { backup, restored: restoredCounts[table] ?? -1 }]));
-      if (target.environment === 'production') assertSchema(db, target.environment); else migrate(db, target.environment);
+      migrate(db, target.environment);
       const restoredAt = at();
       const effects = transaction(db, () => {
         // Paper and kitchen work may have continued after this recovery point, so nothing is replayed automatically.

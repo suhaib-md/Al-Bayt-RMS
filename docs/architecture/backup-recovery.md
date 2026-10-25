@@ -15,13 +15,13 @@ A backup is recorded as **verified** only after the finished folder is read back
 
 ## Run records
 
-Additive migration 11 preserves migrations 1–10. `backup_runs` holds the immutable request (trigger `manual`, `scheduled` or `close`, requester, reference). `backup_revisions` is an append-only history per run and scope: local `requested → running → verified | failed → pruned`, and external `verified | failed | pruned`. `restore_events` records each restore. Updates and deletes are rejected by triggers.
+Additive migration 11 preserves migrations 1–10; additive migration 12 (Phase 9 review) indexes outcomes by scope and state so current state is read without scanning every run's history. `backup_runs` holds the immutable request (trigger `manual`, `scheduled` or `close`, requester, reference). `backup_revisions` is an append-only history per run and scope: local `requested → running → verified | failed → pruned`, and external `verified | failed | pruned`. `restore_events` records each restore. Updates and deletes are rejected by triggers.
 
 Derived facts are never stored as claims. A local copy counts as usable only while its file is present at the recorded size; otherwise it shows as missing. A separate copy stops counting when the destination no longer contains it. The recovery point shown for either location is the time the data was taken, not when a file was copied.
 
 ## Triggers
 
-- **Scheduled.** The backup service asks every few seconds whether a copy is due: no usable local copy within the interval, and no attempt in the last five minutes. A missed interval after a restart is therefore caught up at once, and a failing backup is retried every five minutes rather than every few seconds. Runs never overlap: the database owner processes one request at a time.
+- **Scheduled.** The backup service asks every few seconds whether a copy is due: no usable local copy within the interval, and no attempt in the last five minutes. A missed interval after a restart is therefore caught up at once, and a failing backup is retried every five minutes rather than every few seconds. Runs never overlap: the database owner processes one request at a time. Local backups and separate-destination copies run on independent cycles, so a stalled drive or share never holds up local backups or shutdown.
 - **Manual.** Owner only, with CSRF, trusted origin and an idempotency key. The request and its audit entry commit together; repeating the same request returns the same run and never a second copy.
 - **Close (interface only).** `requestBackupInTransaction` lets a later business-day close (P14) commit a durable backup intent with its own records. The service carries it out; a failure stays visible and never undoes the caller's transaction. Close itself is not implemented.
 
@@ -47,7 +47,7 @@ The public health view carries one plain sentence with no paths. It is healthy o
 
 ## Isolated restore
 
-`npm run backup:verify -- <folder>` re-verifies a backup folder. `npm run backup:restore -- <folder>` restores into a **new, empty** database location given by `RMS_DATABASE_PATH` and `RMS_ENV`; it refuses an existing database, a different environment, a damaged copy, an unknown schema history and a backup from a newer release. It never overwrites data.
+`npm run backup:verify -- <folder>` re-verifies a backup folder. `npm run backup:restore -- <folder>` restores into a **new, empty** database location given by `RMS_DATABASE_PATH` and `RMS_ENV`; it refuses any production target, an existing database, a different environment, a damaged copy, an unknown schema history and a backup from a newer release. It never overwrites data.
 
 After copying and re-checking the checksum the tool opens the copy, compares every table's row count with the manifest, applies any additive migrations, and in one transaction:
 

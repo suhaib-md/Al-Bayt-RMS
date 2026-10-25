@@ -9,7 +9,7 @@ import { kitchenFixture } from './kitchen-fixture.js';
 /** A populated TEST installation with its own data, local backup and (optionally) separate destination folders. */
 export function backupFixture(at = '2026-10-11T10:00:00.000Z', external = false) {
   const dir = mkdtempSync(join(tmpdir(), 'rms-backup-'));
-  const f = kitchenFixture(join(dir, 'live', 'test.sqlite'), 11, at);
+  const f = kitchenFixture(join(dir, 'live', 'test.sqlite'), Number.MAX_SAFE_INTEGER, at);
   const externalPath = join(dir, 'separate');
   const config = readConfig({ RMS_ENV: 'test', RMS_DATABASE_PATH: f.config.databasePath, RMS_BACKUP_PATH: join(dir, 'backups'), ...(external ? { RMS_BACKUP_EXTERNAL_PATH: externalPath } : {}) });
   let clock = at;

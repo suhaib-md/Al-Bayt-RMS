@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { readConfig } from '../src/server/config.js';
-import { openDatabase } from '../src/server/db/database.js';
+import { openDatabase, schemaVersion } from '../src/server/db/database.js';
 import { readSession } from '../src/server/auth.js';
 import { backupRuns, readBackups, backupTick } from '../src/server/backup.js';
 import { claimPrintJob, readPrintJob } from '../src/server/printing.js';
@@ -27,7 +27,7 @@ test('a backup restores into an isolated installation with matching counts and c
     s.plus(10); const later = s.f.create();
     const target = isolated(s), report = restoreBackup(join(s.config.backupPath, run.reference), target, () => s.plus(5));
     assert.equal(report.matches, true); assert.equal(report.backupId, run.id); assert.equal(report.backupCreatedAt, backedUpAt); assert.equal(report.restoredAt, s.now());
-    assert.deepEqual(report.schemaVersion, { backup: 11, restored: 11 });
+    assert.deepEqual(report.schemaVersion, { backup: schemaVersion, restored: schemaVersion });
     for (const [table, expected] of Object.entries(before)) assert.deepEqual(report.counts[table], { backup: expected, restored: expected }, table);
     const restored = openDatabase(target.databasePath); try {
       for (const [table, key] of [['orders', 'id'], ['order_lines', 'id'], ['kitchen_documents', 'ordinal'], ['settings_revisions', 'version'], ['catalogue_revisions', 'version']]) {
@@ -86,14 +86,17 @@ test('restore refuses an occupied target, another environment, a damaged copy an
     const occupied = isolated(s, 'occupied'); mkdirSync(dirname(occupied.databasePath), { recursive: true }); writeFileSync(occupied.databasePath, 'existing data');
     assert.throws(() => restoreBackup(source, occupied, s.now), code('RESTORE_TARGET_EXISTS')); assert.equal(readFileSync(occupied.databasePath, 'utf8'), 'existing data');
     assert.throws(() => restoreBackup(source, isolated(s, 'training', 'training'), s.now), code('INCOMPATIBLE_BACKUP'));
+    // Replacing production data is the guarded maintenance procedure (P18), never this tool.
+    const production = readConfig({ RMS_ENV: 'production', RMS_DATABASE_PATH: join(s.dir, 'production', 'live.sqlite'), RMS_MAINTENANCE: 'true' });
+    assert.throws(() => restoreBackup(source, production, s.now), code('RESTORE_UNAVAILABLE')); assert(!existsSync(dirname(production.databasePath)));
     assert(!existsSync(isolated(s, 'training', 'training').databasePath));
 
     // A backup whose schema history goes beyond this release.
     s.plus(61); const newer = await s.backup(), newerFolder = join(s.config.backupPath, newer.reference), newerFile = join(newerFolder, 'database.sqlite');
-    const copy = new DatabaseSync(newerFile); copy.prepare("INSERT INTO schema_migrations(version,name,checksum) VALUES (12,'from_a_newer_release','unknown')").run(); copy.close();
+    const copy = new DatabaseSync(newerFile); copy.prepare("INSERT INTO schema_migrations(version,name,checksum) VALUES (?,'from_a_newer_release','unknown')").run(schemaVersion + 1); copy.close();
     const manifestPath = join(newerFolder, 'manifest.json'), manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     const applied = (() => { const db = new DatabaseSync(newerFile, { readOnly: true }); try { return db.prepare('SELECT version,checksum FROM schema_migrations ORDER BY version').all(); } finally { db.close(); } })();
-    writeFileSync(manifestPath, JSON.stringify({ ...manifest, schemaVersion: 12, migrationDigest: createHash('sha256').update(applied.map(row => `${row.version}:${row.checksum}`).join('|')).digest('hex'), database: { ...manifest.database, sizeBytes: statSync(newerFile).size, sha256: createHash('sha256').update(readFileSync(newerFile)).digest('hex') } }));
+    writeFileSync(manifestPath, JSON.stringify({ ...manifest, schemaVersion: schemaVersion + 1, migrationDigest: createHash('sha256').update(applied.map(row => `${row.version}:${row.checksum}`).join('|')).digest('hex'), database: { ...manifest.database, sizeBytes: statSync(newerFile).size, sha256: createHash('sha256').update(readFileSync(newerFile)).digest('hex') } }));
     assert.throws(() => restoreBackup(newerFolder, isolated(s, 'newer'), s.now), code('INCOMPATIBLE_BACKUP')); assert(!existsSync(isolated(s, 'newer').databasePath));
 
     const bytes = readFileSync(file); bytes[bytes.length - 20] ^= 0xff; writeFileSync(file, bytes);

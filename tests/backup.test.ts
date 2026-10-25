@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { APP_VERSION } from '../src/shared/contracts.js';
 import { readConfig } from '../src/server/config.js';
-import { openDatabase, migrate, transaction } from '../src/server/db/database.js';
+import { openDatabase, migrate, schemaVersion, transaction } from '../src/server/db/database.js';
 import { migrations } from '../src/server/db/migrations.js';
 import { getHealth } from '../src/server/health.js';
 import {
@@ -28,7 +28,7 @@ test('a live snapshot is one verified database copy with a manifest, checksum an
     assert.deepEqual(readdirSync(s.config.backupPath), [run.reference]);
     assert.deepEqual(readdirSync(folder(s, run.reference)).sort(), ['database.sqlite', 'manifest.json']);
     const manifest = verifyBackupDirectory(folder(s, run.reference)), file = join(folder(s, run.reference), 'database.sqlite');
-    assert.equal(manifest.backupId, run.id); assert.equal(manifest.schemaVersion, 11); assert.equal(manifest.environment, 'test'); assert.equal(manifest.appVersion, APP_VERSION);
+    assert.equal(manifest.backupId, run.id); assert.equal(manifest.schemaVersion, schemaVersion); assert.equal(manifest.environment, 'test'); assert.equal(manifest.appVersion, APP_VERSION);
     assert.equal(manifest.database.sha256, createHash('sha256').update(readFileSync(file)).digest('hex'));
     assert.equal(manifest.database.sizeBytes, statSync(file).size); assert.equal(run.local.sizeBytes, statSync(file).size);
     assert.equal(manifest.counts.orders, 1); assert.equal(manifest.counts.audit_events, s.count('audit_events')); assert.equal(manifest.secrets, 'none-outside-database');
@@ -173,6 +173,20 @@ test('a restart marks an interrupted backup failed and removes only its own inco
     assert.deepEqual(readdirSync(s.config.backupPath).sort(), [kept.reference, 'owner-note.txt'].sort());
     assert.equal(recoveryStatus(s.db, s.config, s.now()).localCopyAt, kept.local.at);
     assert.equal(recoverInterruptedBackups(s.db, s.config, s.now()), 0);
+  } finally { s.close(); }
+});
+
+test('a restart also removes a finished-looking folder whose backup was never recorded as verified', async () => {
+  const s = backupFixture(); try {
+    const kept = await s.backup(); s.plus(61);
+    const id = transaction(s.db, () => requestBackupInTransaction(s.db, 'scheduled', null, s.now()));
+    const reference = String(s.db.prepare('SELECT reference FROM backup_runs WHERE id=?').get(id)!.reference);
+    s.db.prepare("INSERT INTO backup_revisions VALUES (?,2,'local','running',?,?)").run(id, s.now(), JSON.stringify({ detail: 'Creating a consistent copy.' }));
+    // The service stopped after naming the folder but before recording the outcome.
+    mkdirSync(join(s.config.backupPath, reference)); writeFileSync(join(s.config.backupPath, reference, 'database.sqlite'), 'unrecorded');
+    assert.equal(recoverInterruptedBackups(s.db, s.config, s.plus(1)), 1);
+    assert.deepEqual(readdirSync(s.config.backupPath), [kept.reference]);
+    assert.equal(backupRuns(s.db, s.config).runs.find(run => run.id === id)!.local.state, 'failed');
   } finally { s.close(); }
 });
 

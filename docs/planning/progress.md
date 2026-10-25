@@ -559,3 +559,7 @@ The user's "complete phase 9" request authorises all five records below. Phase 8
 ### Phase 9 source checkpoint
 
 The local `main` checkpoint titled `feat(p09): add verified backups and isolated restore` contains the Phase 9 implementation, focused tests, safe evidence, the runbook and these completion records. Databases, backup folders, credentials, raw browser reports/traces and generated build output are excluded. No remote push or deployment is part of this checkpoint.
+
+## Phase 9 review — 25 October 2026
+
+The user asked for a review and commit of Phase 9 before the next phase. A fresh code review of checkpoint `fcab812` found four defects, each reproduced by a failing test before its fix: a stalled separate destination could stop local backups and shutdown; a crash after naming a backup folder left an unrecorded orphan; the restore tool accepted a production target in maintenance mode; and backup-state lookups grew with every run ever taken (244 ms per health check with a year of hourly history, now 30 ms) while restore read the whole database into memory. Fixes add additive migration 12 (an index only). Gates after the fixes: 111 backend tests, build/manifest (schema 12) and 102 browser scenarios pass. [Review record](../testing/p09-review.md). Phase 9 limits are unchanged; M1 remains ready for review, not accepted. The review checkpoint is `fix(p09): address review findings in backups and restore`. Next: Phase 10 under the user's same request.

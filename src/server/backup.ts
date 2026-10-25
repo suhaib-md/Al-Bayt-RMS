@@ -42,7 +42,15 @@ function record(db: DatabaseSync, runId: string, scope: Scope, state: Stored, at
   const version = Number(db.prepare('SELECT COALESCE(MAX(version),0)+1 n FROM backup_revisions WHERE run_id=?').get(runId)!.n);
   db.prepare('INSERT INTO backup_revisions VALUES (?,?,?,?,?,?)').run(runId, version, scope, state, at, JSON.stringify(outcome));
 }
-const withLocalState = (state: Stored) => `(SELECT v.state FROM backup_revisions v WHERE v.run_id=r.id AND v.scope='local' ORDER BY v.version DESC LIMIT 1)='${state}'`;
+// Outcomes only move forward: local requested -> running -> verified | failed, verified -> pruned; external pruned is final.
+// Current state is therefore answered from the state index, without reading every run's history on each health check.
+const having = (scope: Scope, states: Stored[], present = true) => `r.id ${present ? 'IN' : 'NOT IN'} (SELECT run_id FROM backup_revisions WHERE scope='${scope}' AND state IN (${states.map(state => `'${state}'`).join(',')}))`;
+const currently = {
+  requested: having('local', ['running', 'verified', 'failed', 'pruned'], false),
+  running: `${having('local', ['running'])} AND ${having('local', ['verified', 'failed', 'pruned'], false)}`,
+  verified: `${having('local', ['verified'])} AND ${having('local', ['pruned'], false)}`,
+  unfinished: having('local', ['verified', 'failed', 'pruned'], false),
+};
 
 /** Durable intent. A caller such as business-day close commits this with its own records; the service does the copy. */
 export function requestBackupInTransaction(db: DatabaseSync, trigger: BackupTrigger, actorId: string | null, at: string, id: string = randomUUID()) {
@@ -53,7 +61,7 @@ export function requestBackupInTransaction(db: DatabaseSync, trigger: BackupTrig
   return id;
 }
 
-function sha256File(path: string) {
+export function sha256File(path: string) {
   const hash = createHash('sha256'), buffer = Buffer.allocUnsafe(1024 * 1024), file = openSync(path, 'r');
   try { for (let read = readSync(file, buffer, 0, buffer.length, null); read > 0; read = readSync(file, buffer, 0, buffer.length, null)) hash.update(buffer.subarray(0, read)); }
   finally { closeSync(file); }
@@ -98,7 +106,8 @@ export function verifyBackupDirectory(directory: string): BackupManifest {
 async function createSnapshot(db: DatabaseSync, config: Config, run: { id: string; reference: string; trigger: BackupTrigger }, at: () => string, options: BackupOptions) {
   const snapshotAt = at();
   transaction(db, () => record(db, run.id, 'local', 'running', snapshotAt, { detail: 'Creating a consistent copy.' }));
-  const work = join(config.backupPath, INCOMPLETE + run.reference), file = join(work, 'database.sqlite');
+  const work = join(config.backupPath, INCOMPLETE + run.reference), file = join(work, 'database.sqlite'), final = join(config.backupPath, run.reference);
+  let named = false;
   try {
     mkdirSync(work, { recursive: true });
     const size = Number(db.prepare('PRAGMA page_count').get()!.page_count) * Number(db.prepare('PRAGMA page_size').get()!.page_size);
@@ -120,10 +129,11 @@ async function createSnapshot(db: DatabaseSync, config: Config, run: { id: strin
     const descriptor = openSync(join(work, 'manifest.json'), 'wx');
     try { writeSync(descriptor, JSON.stringify(manifest, null, 2) + '\n'); fsyncSync(descriptor); } finally { closeSync(descriptor); }
     verifyBackupDirectory(work);
-    renameSync(work, join(config.backupPath, run.reference));
+    renameSync(work, final); named = true;
     transaction(db, () => record(db, run.id, 'local', 'verified', at(), { detail: 'Verified: readable, integrity check passed and checksum recorded.', snapshotAt, sizeBytes: manifest.database.sizeBytes, sha256: manifest.database.sha256 }));
   } catch (error) {
-    try { rmSync(work, { recursive: true, force: true }); } catch { /* Reported below; a later restart removes leftovers. */ }
+    // A folder that was named but never recorded as verified would otherwise be invisible and never pruned.
+    try { rmSync(work, { recursive: true, force: true }); if (named) rmSync(final, { recursive: true, force: true }); } catch { /* Reported below; a later restart removes leftovers. */ }
     const detail = error instanceof BackupFailure ? error.message : 'The backup could not be completed. Check the local backup storage, then back up again.';
     transaction(db, () => record(db, run.id, 'local', 'failed', at(), { detail }));
   }
@@ -132,15 +142,16 @@ async function createSnapshot(db: DatabaseSync, config: Config, run: { id: strin
 interface Usable { id: string; reference: string; at: string; sha256: string; sizeBytes: number }
 /** Verified copies whose file is still present at its recorded size, newest recovery point first. */
 function usableLocal(db: DatabaseSync, config: Config): Usable[] {
-  const rows = db.prepare(`SELECT r.id,r.reference FROM backup_runs r WHERE ${withLocalState('verified')} ORDER BY r.ordinal DESC`).all();
+  const rows = db.prepare(`SELECT r.id,r.reference FROM backup_runs r WHERE ${currently.verified} ORDER BY r.ordinal DESC`).all();
   return rows.flatMap(row => {
     const outcome = latest(db, String(row.id), 'local')!.outcome;
     try { if (statSync(join(config.backupPath, String(row.reference), 'database.sqlite')).size !== outcome.sizeBytes) return []; } catch { return []; }
     return [{ id: String(row.id), reference: String(row.reference), at: outcome.snapshotAt!, sha256: outcome.sha256!, sizeBytes: outcome.sizeBytes! }];
   }).sort((a, b) => b.at.localeCompare(a.at));
 }
+// Candidates come from the state index; a copy later found missing has a newer 'failed' outcome and is excluded.
 function externalVerified(db: DatabaseSync) {
-  return db.prepare('SELECT r.id,r.reference FROM backup_runs r ORDER BY r.ordinal DESC').all()
+  return db.prepare(`SELECT r.id,r.reference FROM backup_runs r WHERE ${having('external', ['verified'])} AND ${having('external', ['pruned'], false)} ORDER BY r.ordinal DESC`).all()
     .filter(row => latest(db, String(row.id), 'external')?.state === 'verified')
     .map(row => ({ id: String(row.id), reference: String(row.reference), at: db.prepare("SELECT payload_json FROM backup_revisions WHERE run_id=? AND scope='local' AND state='verified'").all(String(row.id)).map(v => (JSON.parse(String(v.payload_json)) as Outcome).snapshotAt!).at(-1)! }))
     .sort((a, b) => b.at.localeCompare(a.at));
@@ -174,7 +185,7 @@ export async function runRequestedBackups(db: DatabaseSync, config: Config, at: 
   if (active.has(db)) return 0;
   active.add(db);
   try {
-    const rows = db.prepare(`SELECT r.id,r.reference,r.trigger_kind FROM backup_runs r WHERE ${withLocalState('requested')} ORDER BY r.ordinal`).all();
+    const rows = db.prepare(`SELECT r.id,r.reference,r.trigger_kind FROM backup_runs r WHERE ${currently.requested} ORDER BY r.ordinal`).all();
     for (const row of rows) await createSnapshot(db, config, { id: String(row.id), reference: String(row.reference), trigger: String(row.trigger_kind) as BackupTrigger }, at, options);
     if (rows.length) applyLocalRetention(db, config, at());
     return rows.length;
@@ -193,9 +204,11 @@ export async function backupTick(db: DatabaseSync, config: Config, at: () => str
 }
 
 export function recoverInterruptedBackups(db: DatabaseSync, config: Config, at: string = now()) {
-  const rows = db.prepare(`SELECT r.id FROM backup_runs r WHERE ${withLocalState('running')}`).all();
+  const rows = db.prepare(`SELECT r.id,r.reference FROM backup_runs r WHERE ${currently.running}`).all();
   if (rows.length) transaction(db, () => { for (const row of rows) record(db, String(row.id), 'local', 'failed', at, { detail: 'The service stopped during this backup. Incomplete output was discarded.' }); });
-  try { for (const name of readdirSync(config.backupPath)) if (name.startsWith(INCOMPLETE) && backupReference.test(name.slice(INCOMPLETE.length))) rmSync(join(config.backupPath, name), { recursive: true, force: true }); }
+  try {
+    // The run never reached 'verified', so a folder already given its final name is unrecorded output.
+    for (const row of rows) if (backupReference.test(String(row.reference))) rmSync(join(config.backupPath, String(row.reference)), { recursive: true, force: true }); for (const name of readdirSync(config.backupPath)) if (name.startsWith(INCOMPLETE) && backupReference.test(name.slice(INCOMPLETE.length))) rmSync(join(config.backupPath, name), { recursive: true, force: true }); }
   catch { /* No backup folder yet, or it is unavailable; the next backup reports that. */ }
   return rows.length;
 }
@@ -238,7 +251,7 @@ export function recoveryStatus(db: DatabaseSync, config: Config, at: string): Re
     localCopyAt: local?.at ?? null, externalCopyAt: externalVerified(db)[0]?.at ?? null,
     destination: !config.backupExternalPath ? 'not-configured' : !current ? 'unknown' : current.available ? 'connected' : 'disconnected',
     separateVolume: current?.available && current.device !== null && device !== null ? current.device !== device : null,
-    pendingExternal: pendingExternal(db, config), running: Boolean(db.prepare(`SELECT 1 FROM backup_runs r WHERE ${withLocalState('requested')} OR ${withLocalState('running')} LIMIT 1`).get()),
+    pendingExternal: pendingExternal(db, config), running: Boolean(db.prepare(`SELECT 1 FROM backup_runs r WHERE ${currently.unfinished} LIMIT 1`).get()),
     overdue: Boolean(local) && Date.parse(at) - Date.parse(local.at) >= (policy.intervalMinutes + RETRY_MINUTES) * 60_000,
     lastFailure: last?.state === 'failed' ? { at: last.at, detail: last.outcome.detail } : null,
   };

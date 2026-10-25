@@ -72,7 +72,7 @@ This procedure never changes the live installation. It creates a second, separat
 3. Read the report. Every line should end in **match**, followed by **All record counts match the backup manifest**. If any line says DIFFERENT, do not rely on the copy.
 4. To look at the restored copy, start a second service using the same two values and a different port (`RMS_PORT`). Everyone must sign in again.
 
-The tool refuses to continue if the chosen location already contains a database, if the backup is damaged, if it belongs to a different environment, or if it was made by a newer release.
+The tool refuses to continue if the target is a production installation, if the chosen location already contains a database, if the backup is damaged, if it belongs to a different environment, or if it was made by a newer release.
 
 ## After any restore
 

@@ -279,4 +279,10 @@ export const migrations = [{
     CREATE TRIGGER restore_events_no_update BEFORE UPDATE ON restore_events BEGIN SELECT RAISE(ABORT,'Restore events are immutable'); END;
     CREATE TRIGGER restore_events_no_delete BEFORE DELETE ON restore_events BEGIN SELECT RAISE(ABORT,'Restore events are retained'); END;
   `,
+}, {
+  version: 12,
+  name: 'backup_outcome_state_index',
+  sql: `
+    CREATE INDEX idx_backup_revisions_state ON backup_revisions(scope,state,run_id);
+  `,
 }] as const;
