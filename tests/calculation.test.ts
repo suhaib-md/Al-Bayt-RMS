@@ -69,6 +69,15 @@ test('calculation refuses inconsistent or unsafe inputs instead of guessing', ()
   assert.equal(calculateBill({ ...base, financial: { ...base.financial, status: 'approved' } }).origin, 'configured');
 });
 
+test('an unregistered restaurant may use a tax profile with no components; registered billing may not', () => {
+  const base = input(byCase('F17')), none = { id: 'test-none', label: 'TEST no tax', components: [] };
+  const unregistered = calculateBill({ ...base, lines: [{ ...base.lines[0], parts: [{ ...base.lines[0].parts[0], profile: none }] }], orderCharges: [{ ...base.orderCharges[0], profile: none }] });
+  assert.deepEqual(totals(unregistered), [26000, 0, 26000, 0, 26000, 0, 26000]); assert.deepEqual(unregistered.taxSummary, []);
+  assert.deepEqual(unregistered.lines[0].groups[0].components, []);
+  for (const priceBasis of ['inclusive', 'exclusive'] as const) assert.equal(calculateBill({ ...base, financial: { ...base.financial, priceBasis }, lines: [{ ...base.lines[0], parts: [{ ...base.lines[0].parts[0], profile: none }] }], orderCharges: [] }).totals.payablePaise, 25000);
+  assert.throws(() => calculateBill({ ...base, financial: { ...base.financial, registration: 'registered' }, lines: [{ ...base.lines[0], parts: [{ ...base.lines[0].parts[0], profile: none }] }] }), code('TAX_PROFILE_INVALID'));
+});
+
 test('the calculation token changes with any input that affects money and stays stable otherwise', () => {
   const base = input(byCase('F01')), token = calculateBill(base).token;
   assert.match(token, /^[0-9a-f]{64}$/);

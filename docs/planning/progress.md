@@ -631,3 +631,7 @@ The user's "review and commit this then complete the next phase" request authori
 ### Phase 10 source checkpoint
 
 The local `main` checkpoint titled `feat(p10): add exact money and tax calculation engine` contains the Phase 10 implementation, tests, fixtures, report and these records. No database, credential, raw report or build output is included. No remote push or deployment is part of this checkpoint.
+
+## Phase 10 review — 25 October 2026
+
+The user asked for a review and commit of Phase 10 before Phase 11. A fresh review of `e0fe4b4` found one defect, reproduced by a failing test before its fix: the engine refused tax profiles with no components, which Settings allow for unregistered billing, so such a restaurant could never be billed. Registered billing still requires components. Gates after the fix: 151 backend tests, build/manifest and 26 of 26 calculation cases. [Review record](../testing/p10-review.md). The review checkpoint is `fix(p10): accept component-free tax profiles for unregistered billing`. Next: Phase 11 under the same request.

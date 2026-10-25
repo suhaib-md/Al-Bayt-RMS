@@ -13,7 +13,7 @@ The machine-readable cases are in [`tests/fixtures/financial-cases.json`](../../
 | Price basis | tax-exclusive, tax-inclusive | Applies to every price on the bill. |
 | Final rounding | nearest paisa, nearest rupee | Shown as its own amount. |
 | Ties | round halves up, round halves to even | Used at every rounding step. |
-| Tax profiles | up to four named components, each a rate in basis points | Snapshotted on each accepted line. |
+| Tax profiles | up to four named components, each a rate in basis points; an unregistered restaurant may use a profile with no components | Snapshotted on each accepted line. |
 | Operator discount limits | amount in paise, percentage in basis points, either or both | Settings › Permissions. Both unset means every discount needs fresh owner approval. |
 
 Lines accepted under different values of the first five settings are not combined: the bill is refused until the order is reviewed.

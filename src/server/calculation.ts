@@ -35,7 +35,8 @@ function checkFinancial(financial: FinancialBasis): asserts financial is Financi
 }
 function checkProfile(profile: TaxProfile, financial: FinancialBasis) {
   const rates = profile.components.map(c => c.rateBps);
-  if (!profile.components.length || profile.components.length > 4 || rates.some(rate => !Number.isInteger(rate) || rate < 0 || rate > 10_000) || rates.reduce((a, b) => a + b, 0) > 10_000) throw fail('TAX_PROFILE_INVALID', `Tax profile ${profile.label} is not valid for calculation.`);
+  // Unregistered billing may use a profile with no components (no tax). Registered profiles always name their components.
+  if ((!profile.components.length && financial.registration !== 'unregistered') || profile.components.length > 4 || rates.some(rate => !Number.isInteger(rate) || rate < 0 || rate > 10_000) || rates.reduce((a, b) => a + b, 0) > 10_000) throw fail('TAX_PROFILE_INVALID', `Tax profile ${profile.label} is not valid for calculation.`);
   if (financial.registration === 'unregistered' && rates.some(rate => rate > 0)) throw fail('TAX_PROFILE_INVALID', 'Unregistered billing cannot collect tax.');
 }
 
