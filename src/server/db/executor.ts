@@ -14,11 +14,13 @@ import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '.
 import type { KitchenView, KitchenResult, AmendmentPreview, PrintJob } from '../../shared/kitchen-contracts.js';
 import type { AdapterResult } from '../printing.js';
 import type { BackupRun, BackupView, ExternalResult, ExternalWork } from '../../shared/backup-contracts.js';
+import type { BillingPreview } from '../../shared/billing-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
+  billingPreview(sessionToken: string, csrfToken: string, input: unknown, context: AuthContext): Promise<BillingPreview>;
   backups(sessionToken: string, before: number | undefined, context: AuthContext): Promise<BackupView>;
   backupOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<BackupRun>;
   backupTick(): Promise<void>;
@@ -100,6 +102,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
     return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
+    billingPreview: (sessionToken, csrfToken, input, context) => request({ type: 'billingPreview', sessionToken, csrfToken, input, context }),
     backups: (sessionToken, before, context) => request({ type: 'backups', sessionToken, before, context }),
     backupOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'backupOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
     backupTick: () => request({ type: 'backupTick' }),

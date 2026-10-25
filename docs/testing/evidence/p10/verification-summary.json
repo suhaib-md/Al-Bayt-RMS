@@ -1,0 +1,149 @@
+{
+  "phase": "P10.1-P10.5",
+  "reviewedOn": "2026-10-25",
+  "environment": "Developer Windows / Node 24.18.0 / Microsoft Edge / TEST data only",
+  "schemaVersion": 12,
+  "calculationRules": "AB-CALC-1",
+  "priorCheckpoints": {
+    "phase9": "fcab812",
+    "phase9Review": "82e99a4"
+  },
+  "commands": [
+    {
+      "command": "npm run check",
+      "result": "PASS",
+      "backendTestsPassed": 150,
+      "newBackendTests": {
+        "calculation": 32,
+        "billing": 6,
+        "http": 1
+      },
+      "typecheckBuildManifest": "PASS"
+    },
+    {
+      "command": "npm run report:calculations",
+      "result": "PASS",
+      "casesMatched": 26,
+      "casesTotal": 26
+    },
+    {
+      "command": "npm run test:browser",
+      "result": "PASS",
+      "scenariosPassed": 102,
+      "note": "Final build; no screen changed in this phase."
+    }
+  ],
+  "ruleBreakageCheck": [
+    {
+      "change": "largest-remainder ties to the later share",
+      "failures": 4
+    },
+    {
+      "change": "exclusive tax before discount",
+      "failures": 3
+    },
+    {
+      "change": "inclusive tax added again",
+      "failures": 5
+    },
+    {
+      "change": "half-even tie ignored",
+      "failures": 1
+    }
+  ],
+  "browserSuites": [
+    {
+      "report": "browser-results.json",
+      "startTime": "2026-10-25T15:12:00.737Z",
+      "duration": 48058.226,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "catalogue-browser-results.json",
+      "startTime": "2026-10-25T15:12:49.354Z",
+      "duration": 28799.895,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "business-day-browser-results.json",
+      "startTime": "2026-10-25T15:13:18.719Z",
+      "duration": 30190.125,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "tables-browser-results.json",
+      "startTime": "2026-10-25T15:13:49.540Z",
+      "duration": 28557.748,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "sessions-browser-results.json",
+      "startTime": "2026-10-25T15:14:18.672Z",
+      "duration": 29195.417,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "orders-browser-results.json",
+      "startTime": "2026-10-25T15:14:48.465Z",
+      "duration": 41665.472,
+      "expected": 16,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "kitchen-browser-results.json",
+      "startTime": "2026-10-25T15:15:30.860Z",
+      "duration": 32394.634,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "backup-browser-results.json",
+      "startTime": "2026-10-25T15:16:03.876Z",
+      "duration": 52030.35,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ],
+  "design": {
+    "userFacingChange": false,
+    "reason": "Phase 10 adds no screen; draft bill and discount screens are P11. API labels, refusal text, TEST origin and separate rounding checked.",
+    "exceptions": []
+  },
+  "acceptanceLimits": [
+    "DEC-04 open: every rule, profile and figure is a TEST development proposal; nothing is accountant-approved",
+    "Pending tax configuration is refused; results are labelled TEST",
+    "No invoice, number, receipt, payment or stored financial document exists (P11-P13)",
+    "Discount approvals are bound and consumable but not yet used by a stored document",
+    "Line-level discounts, value-based credits and credit documents are not in this phase",
+    "M1 ready for review, not accepted; no client or accountant acceptance; no deployment or Phase 11 implementation"
+  ],
+  "documentationChecks": {
+    "result": "PASS",
+    "documentationFilesChecked": 16,
+    "localLinksChecked": 530,
+    "mappedUniqueIds": 208,
+    "whitespace": "git diff --check passes",
+    "appliedMigrations": "Unchanged in this phase"
+  }
+}

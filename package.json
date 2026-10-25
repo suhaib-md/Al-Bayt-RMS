@@ -17,6 +17,7 @@
     "db:seed": "tsx --env-file-if-exists=.env scripts/database.ts seed",
     "backup:verify": "tsx --env-file-if-exists=.env scripts/recovery.ts verify",
     "backup:restore": "tsx --env-file-if-exists=.env scripts/recovery.ts restore",
+    "report:calculations": "tsx scripts/calculation-report.ts",
     "test": "tsx --test tests/*.test.ts",
     "check": "npm run test && npm run build",
     "test:browser": "playwright test && playwright test -c playwright.catalogue.config.ts && playwright test -c playwright.business-day.config.ts && playwright test -c playwright.tables.config.ts && playwright test -c playwright.sessions.config.ts && playwright test -c playwright.orders.config.ts && playwright test -c playwright.kitchen.config.ts && playwright test -c playwright.backup.config.ts",

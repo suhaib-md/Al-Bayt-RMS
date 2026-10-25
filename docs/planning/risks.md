@@ -118,3 +118,11 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - Restored copies cannot replay printing: unfinished requests are marked for review and sessions are signed out. Financial sequence reuse after restore is not yet guarded because no invoices exist; P18.3 must block issuance until numbers are reconciled.
 - Backups are not encrypted. They contain staff credential hashes and any saved customer contact fields. Destination custody and encryption remain Q38/DEC-08 and must be settled before real data is stored.
 - Production activation, accountant/tax policy, owner recovery, real printers/network, the client recovery drill and M1 acceptance remain open. P09 introduces no deployment or permission to trade.
+
+## Phase 10 development update — 25 October 2026
+
+- Wrong totals from floating-point or inconsistent rounding are mitigated in software: integer paise, one rounding module, reconciliation checks in every test and 26 hand-derived cases pass (150 backend tests). Four deliberate rule breakages were each caught by the tests.
+- The tax rules themselves are unapproved. The rounding stage, inclusive extraction, charge discountability and final rounding could all differ from the accountant’s requirements. Pending configuration is refused and every result is labelled TEST, so no figure can pass as approved; DEC-04 remains a blocker for P11 issue and go-live.
+- Mixing lines priced under different tax or rounding settings is refused rather than silently combined; P11 needs an explicit, audited way to re-price or bill such orders.
+- Discount approvals are bound to the exact order version, calculation, amount and reason and are used once. They are not yet consumed by any stored document; P11 must call the binding inside its issue transaction.
+- Production activation, accountant/tax policy, invoice series, payments, real printers/network, the separate backup destination and M1 acceptance remain open. P10 introduces no deployment or permission to trade.

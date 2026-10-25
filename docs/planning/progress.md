@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 11 October 2026. Phase 8 checkpoint `becd87d` is reviewed for development progression under the user's explicit whole-Phase-9 request. All P09.1–P09.5 development is implemented, code/render reviewed, verified and ready for user phase review, with the [M1 review record](../testing/m1-review.md) prepared. Verification: 109 backend tests, TypeScript/build/manifest and 102 browser scenarios; [Phase 9 evidence](../testing/p09-completion.md). DEC-08 remains open: no separate backup destination, retention, encryption or recovery target is client-approved, and separate-copy evidence uses a same-drive TEST folder. In-place restore and reconciliation remain P18; printing is still simulator-only; billing and payments are not started. M1 is ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P10.1 only.
+Updated: 25 October 2026. Phase 9 (`fcab812`) is reviewed for development progression; its review fixed four defects in a separate checkpoint (`82e99a4`, additive schema 12). Under the user's request to review, commit and complete the next phase, all P10.1–P10.5 development is implemented, reviewed and verified, ready for user phase review. Verification: 150 backend tests, TypeScript/build/manifest, 102 browser scenarios with no screen changed, and 26 of 26 hand-derived fixture cases; [Phase 10 evidence](../testing/p10-completion.md). DEC-04 remains open: every calculation rule, profile and figure is a TEST development proposal, pending configuration is refused, and nothing is accountant-approved. No invoice, number, payment or stored financial document exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P11.1 only.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -56,7 +56,12 @@ Updated: 11 October 2026. Phase 8 checkpoint `becd87d` is reviewed for developme
 | P09.3 Separate copy/retention | Implemented/verified with a same-drive TEST folder; real destination pending DEC-08 | Checksum-verified copies, pending work while disconnected, lost-copy detection, separate recovery times, hour/day/month retention that never removes the newest copy |
 | P09.4 Isolated restore | Implemented/verified, ready for phase review; in-place restore remains P18 | [Runbook](../operations/backup-restore.md); restores only into a new empty location, compares counts, quarantines unfinished printing, signs out sessions, records the event |
 | P09.5 M1 demonstration | Rehearsed with TEST data; **M1 ready for review, not accepted** | [M1 review record](../testing/m1-review.md); roles, menu, tables, saved/held orders, incremental tickets, verified backup and restore drill; simulator and developer-disk limits listed |
-| P10 onward | Not started | No tax calculation, billing, payments, close, live trading or M1 acceptance |
+| P10.1 Financial rules and examples | Development rules and fixtures ready for review; **accountant approval pending (DEC-04)** | [Financial cases](../testing/financial-cases.md) with seven accountant questions; 26 hand-derived cases in `tests/fixtures/financial-cases.json` |
+| P10.2 Exact money primitives | Implemented/verified, ready for phase review | Integer paise with exact intermediates, one rounding module, INR 1,00,00,000.00 ceiling, exact text conversion |
+| P10.3 Line, tax and charge calculation | Implemented/verified with TEST profiles, ready for phase review | [Calculation contract](../architecture/billing-calculation.md); inclusive/exclusive components, explicit rounding, server-only input from accepted snapshots |
+| P10.4 Discount allocation and authority | Implemented/verified, ready for phase review; consumption in a document is P11 | Largest-remainder allocation, eligible-amount bound, operator limits and exact once-only approval binding |
+| P10.5 Split and adjustment arithmetic | Implemented/verified, ready for phase review | Quantity splits and partial credits conserve every paisa; equal shares; [calculation report](../testing/evidence/p10/calculation-report.md) |
+| P11 onward | Not started | No invoices, numbering, receipts, payments, refunds, close or live trading |
 
 ## Working process
 
@@ -563,3 +568,66 @@ The local `main` checkpoint titled `feat(p09): add verified backups and isolated
 ## Phase 9 review — 25 October 2026
 
 The user asked for a review and commit of Phase 9 before the next phase. A fresh code review of checkpoint `fcab812` found four defects, each reproduced by a failing test before its fix: a stalled separate destination could stop local backups and shutdown; a crash after naming a backup folder left an unrecorded orphan; the restore tool accepted a production target in maintenance mode; and backup-state lookups grew with every run ever taken (244 ms per health check with a year of hourly history, now 30 ms) while restore read the whole database into memory. Fixes add additive migration 12 (an index only). Gates after the fixes: 111 backend tests, build/manifest (schema 12) and 102 browser scenarios pass. [Review record](../testing/p09-review.md). Phase 9 limits are unchanged; M1 remains ready for review, not accepted. The review checkpoint is `fix(p09): address review findings in backups and restore`. Next: Phase 10 under the user's same request.
+
+## Phase 10 completion records — 25 October 2026
+
+The user's "review and commit this then complete the next phase" request authorises all five records below, after the Phase 9 review checkpoint `82e99a4`. Shared prerequisite evidence: P05 versioned financial settings and tax profiles, P07 immutable accepted line snapshots, P04 fresh owner approvals. M1 is ready for review but not accepted; DEC-04, DEC-05 and Q26/Q31–Q33 remain deferred under the pre-opening exception. [Calculation contract](../architecture/billing-calculation.md), [financial cases](../testing/financial-cases.md), [calculation report](../testing/evidence/p10/calculation-report.md), [completion report](../testing/p10-completion.md) and [sanitized evidence](../testing/evidence/p10/verification-summary.json) record implementation, results and limits. Shared final gates: `npm run check` passes 150 backend tests plus TypeScript/build/manifest; `npm run test:browser` passes 102 scenarios across eight suites; `npm run report:calculations` reports 26 of 26 cases matching. Environment: developer Windows, Node 24.18.0, Microsoft Edge and isolated TEST data. No accountant, client or milestone approval is inferred.
+
+### P10.1 — Financial rules turned into examples
+
+- Status: development rules and hand-derived fixtures ready for review; accountant approval pending. User-authorised scope: all P10.1–P10.5. SRS requirement IDs: BIL-07, BIL-10, MEN-08 and AT-08 development subset.
+- Design-system files/sections and affected components/states: no user-facing change; the report and fixtures are review documents. Bill labels will be checked against the design-system bill and payment handoff when P11 builds the screens.
+- Prerequisite decisions and evidence: DEC-04/Q31 open, so the rules are labelled AB-CALC-1 development proposals with seven explicit accountant questions. Changes/files: financial cases document, fixture file, calculation report script and generated report.
+- Schema/configuration impact: none; the rule-set identifier is carried in every result so a later approved profile can differ without changing earlier figures.
+- Verification command/procedure and expected/actual result: shared gates pass. Every expected figure was derived by hand before the engine ran; SRS BIL-10 gives 180.00 taxable, 9.00 tax and 189.00 payable as stated.
+- Evidence path/environment: `tests/fixtures/financial-cases.json`, docs/testing/evidence/p10/calculation-report.md. Design verification evidence: no user-facing design change. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: nothing is accountant-approved; real profiles and cases are required before any invoice is issued.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P10.2, completed below.
+
+### P10.2 — Exact monetary primitives
+
+- Status: implemented, verified, ready for phase review. User-authorised scope: whole Phase 10. SRS requirement IDs: MEN-04 and BIL-07 arithmetic.
+- Design-system files/sections and affected components/states: no user-facing change; amounts are formatted as plain two-decimal INR text for later screens.
+- Prerequisite decisions and evidence: none beyond the SRS integer-paise requirement. Changes/files: shared money module.
+- Schema/configuration impact: none.
+- Verification command/procedure and expected/actual result: shared gates pass. Half-up and half-even ties, largest-remainder sharing with stable ties, cumulative shares, equal shares, text round-trips and the amount ceiling behave as specified; no floating-point value takes part in a money decision.
+- Evidence path/environment: `tests/calculation.test.ts`. Design verification evidence: no user-facing design change. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: none identified.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P10.3, completed below.
+
+### P10.3 — Line, tax and charge calculations
+
+- Status: implemented and verified with TEST profiles, ready for phase review. User-authorised scope: whole Phase 10. SRS requirement IDs: MEN-04, MEN-07–09, BIL-07, BIL-09, DAT-02 read path.
+- Design-system files/sections and affected components/states: no screen; the read-only API returns English labels, plain refusal messages, TEST origin and separate rounding so P11 screens need not recalculate.
+- Prerequisite decisions and evidence: P07 accepted snapshots carry price, extras, charges, tax profile and financial basis. Changes/files: calculation engine, billing module, billing contracts, worker/executor/route.
+- Schema/configuration impact: none. POST `/api/v1/billing/preview` is read-only.
+- Verification command/procedure and expected/actual result: shared gates pass. Every bill case matches to the paisa and reconciles across lines, tax summary and totals; inclusive prices are never taxed again; pending configuration, mixed settings on one order, invalid profiles and over-limit amounts are refused; prices, rates or totals sent by the browser are rejected; four deliberate rule breakages were each detected.
+- Evidence path/environment: `tests/calculation.test.ts`, `tests/billing.test.ts`, `tests/billing-api.test.ts`, calculation report. Design verification evidence: no user-facing design change; API labels and refusal text checked. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: rules are TEST proposals; an order whose lines were accepted under different settings needs a P11 review path.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P10.4, completed below.
+
+### P10.4 — Discount allocation and approval limits
+
+- Status: implemented, verified, ready for phase review; consumption inside a stored document is P11. User-authorised scope: whole Phase 10. SRS requirement IDs: BIL-08, BIL-09.
+- Design-system files/sections and affected components/states: no screen; the authority result gives a plain reason for any approval needed.
+- Prerequisite decisions and evidence: Q26/DEC-05 open; operator limits are existing owner settings, and both unset means every discount needs fresh owner approval. Changes/files: discount authority and approval binding in the billing module.
+- Schema/configuration impact: none; existing `limits.operatorDiscountPaise` and `limits.operatorDiscountBps` are read.
+- Verification command/procedure and expected/actual result: shared gates pass. Allocations add up exactly; discounts above the discountable amount or without a reason are refused; amount and percentage limits are applied exactly at their boundaries; an approval fits only the exact order version, calculation, amount and reason and is used once.
+- Evidence path/environment: `tests/billing.test.ts`, `tests/calculation.test.ts`. Design verification evidence: no user-facing design change. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: line-level discounts are not part of AB-CALC-1; approvals are not yet consumed by a draft or invoice.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P10.5, completed below.
+
+### P10.5 — Split and adjustment arithmetic
+
+- Status: implemented, verified, ready for phase review. User-authorised scope: whole Phase 10. SRS requirement IDs: BIL-11, BIL-12 and BIL-14 arithmetic; AT-09 development subset.
+- Design-system files/sections and affected components/states: no user-facing change.
+- Prerequisite decisions and evidence: split and credit allocation hierarchy from the P02 test design. Changes/files: split, credit and equal-share functions; calculation report.
+- Schema/configuration impact: none.
+- Verification command/procedure and expected/actual result: shared gates pass. Splits place every quantity exactly once and conserve amount, discount, taxable and tax; final rounding is applied per bill; successive credits add up to the original line and over-credit is refused; equal shares differ by at most a paisa; 40-line generated bills reconcile under every price basis, tie rule and rounding.
+- Evidence path/environment: `tests/calculation.test.ts`, calculation report (26 of 26 cases). Design verification evidence: no user-facing design change. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: value-based credits, credit documents and posting periods are P13.
+- User review outcome: complete Phase 10 development deliverable ready for user phase review; no accountant or client approval claimed. Next eligible subphase: P11.1 after phase review. Stop at the Phase 10 boundary.
+
+### Phase 10 source checkpoint
+
+The local `main` checkpoint titled `feat(p10): add exact money and tax calculation engine` contains the Phase 10 implementation, tests, fixtures, report and these records. No database, credential, raw report or build output is included. No remote push or deployment is part of this checkpoint.
