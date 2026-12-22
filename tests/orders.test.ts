@@ -62,7 +62,7 @@ test('strict validation rejects price/state injection and supplied malformed con
 });
 
 test('dine-in order and session work commit together; transfer/merge retain the actual original order link', () => {
-  const f = fixture(); try {
+  const f = fixture(':memory:', Number.MAX_SAFE_INTEGER); try {
     const a = f.seat(); const b = f.seat('b'); const saved = f.write('create', f.input(a.sessionId)); const current = f.detail(saved.orderId); assert.equal(current.session!.version, 3); assert.equal(f.db.prepare('SELECT session_id FROM session_order_refs WHERE order_id=?').get(saved.orderId)!.session_id, a.sessionId);
     const common = { expectedGridVersion: tableGridVersion(f.db), expectedSettingsVersion: 1, expectedEffectiveSettingsVersion: 1, sessionId: a.sessionId, expectedSessionVersion: 3, targetSessionId: b.sessionId, expectedTargetVersion: 1 }; const preview = previewSession(f.db, config, f.owner.sessionToken, f.owner.csrfToken, { ...common, action: 'merge' }, f.ctx); mutateSession(f.db, config, f.owner.sessionToken, f.owner.csrfToken, randomUUID(), 'merge', { payload: { ...common, previewToken: preview.token, reason: 'TEST actual order merge', confirmed: true }, approvalToken: null }, f.ctx);
     assert.equal(f.detail(saved.orderId).order.sessionId, a.sessionId); assert.equal(f.detail(saved.orderId).session!.id, b.sessionId); assert.throws(() => f.write('save', { ...f.edit(saved.orderId), expectedSessionId: a.sessionId, expectedSessionVersion: 3 }), /session changed/);
@@ -97,7 +97,7 @@ test('cancellation approval binds exact reviewed quantities and rolls back token
 });
 
 test('sent/allocated quantities and retained financial identities block premature amendments or whole cancellation', () => {
-  const f = fixture(); try {
+  const f = fixture(':memory:', Number.MAX_SAFE_INTEGER); try {
     const saved = f.write('create', f.input()); const line = f.detail(saved.orderId).order.lines[0]; f.work(saved.orderId, { evidence: 'simulation', lineFacts: [{ lineId: line.id, sentQuantity: 1, allocatedQuantity: 1 }], unresolvedKitchen: 1, kots: ['TEST-kot'], invoices: [{ id: 'TEST-invoice', number: 'TEST/PAID', balancePaise: 0 }], payments: ['TEST-payment'] });
     assert.throws(() => f.write('save', { ...f.edit(saved.orderId), noteChanges: [{ lineId: line.id, note: 'Change sent note' }] }), /kitchen amendment/);
     const invalid = f.cancel(saved.orderId, [{ lineId: line.id, quantity: 2 }]); assert.ok(invalid.preview.blockers.length); assert.throws(() => f.write(invalid.operation, { ...invalid.payload, previewToken: invalid.preview.token }), /amendment/);

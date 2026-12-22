@@ -8,7 +8,7 @@ A bill covers what is on a saved order and not yet invoiced: the remaining quant
 
 - Items added after an invoice are billed on a new invoice. Earlier invoices never change.
 - An order charge is billed once, with the first invoice issued after it was accepted. A charge cannot be added to an order whose items are all invoiced (`CHARGE_NEEDS_ITEMS`), because it could never be billed on its own.
-- Invoiced quantities cannot be cancelled or reduced by a kitchen amendment; both are refused and need the P13 correction workflow.
+- Invoiced quantities cannot be cancelled or reduced by a kitchen amendment; both are refused until a credit note returns them to the order ([corrections](corrections.md)).
 - A cancelled order cannot be billed. An order with nothing left to bill is refused (`ORDER_NOT_BILLABLE`).
 
 ## Draft bills
@@ -93,4 +93,4 @@ POS › Preview bill opens the bill review: the draft (labelled DRAFT BILL · no
 
 ## Not in this phase
 
-Payments and balances (P12), correction and credit documents (P13), close (P14), restore sequence reconciliation (P18.3), an audited re-pricing path for orders accepted under different tax settings, accountant-approved series and wording, and actual printer output. Customer names and business particulars on invoices are retained in the snapshot; their retention is DEC-11.
+Payments and balances are in [payments](payments.md) and credit notes in [corrections](corrections.md). Close (P14), restore sequence reconciliation (P18.3), an audited re-pricing path for orders accepted under different tax settings, accountant-approved series and wording, and actual printer output. Customer names and business particulars on invoices are retained in the snapshot; their retention is DEC-11.

@@ -335,4 +335,48 @@ export const migrations = [{
     CREATE TRIGGER drawer_events_no_update BEFORE UPDATE ON drawer_events BEGIN SELECT RAISE(ABORT,'Drawer openings are immutable'); END;
     CREATE TRIGGER drawer_events_no_delete BEFORE DELETE ON drawer_events BEGIN SELECT RAISE(ABORT,'Drawer openings are retained'); END;
   `,
+}, {
+  version: 15,
+  name: 'credit_notes_and_refunds',
+  // Credit notes share the durable print queue, so the printable kinds widen once more through SQLite's table rebuild.
+  rebuild: true,
+  sql: `
+    CREATE TABLE kitchen_documents_v15 (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, kind TEXT NOT NULL CHECK(kind IN ('dispatch','amendment','test','draft-bill','invoice','credit-note')), day_id TEXT REFERENCES business_days(id), day_sequence INTEGER, order_id TEXT REFERENCES orders(id), original_ticket_id TEXT REFERENCES kitchen_documents(id), reference TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(day_id,day_sequence)) STRICT;
+    INSERT INTO kitchen_documents_v15 (ordinal,id,kind,day_id,day_sequence,order_id,original_ticket_id,reference,created_at,actor_id,payload_json) SELECT ordinal,id,kind,day_id,day_sequence,order_id,original_ticket_id,reference,created_at,actor_id,payload_json FROM kitchen_documents;
+    DROP TABLE kitchen_documents;
+    ALTER TABLE kitchen_documents_v15 RENAME TO kitchen_documents;
+    CREATE INDEX idx_kitchen_order ON kitchen_documents(order_id,ordinal);
+    CREATE TRIGGER kitchen_documents_no_update BEFORE UPDATE ON kitchen_documents BEGIN SELECT RAISE(ABORT,'Kitchen documents are immutable'); END;
+    CREATE TRIGGER kitchen_documents_no_delete BEFORE DELETE ON kitchen_documents BEGIN SELECT RAISE(ABORT,'Kitchen documents are retained'); END;
+    CREATE TABLE credit_notes (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, number TEXT NOT NULL UNIQUE CHECK(length(number) BETWEEN 1 AND 16), series TEXT NOT NULL, financial_year TEXT NOT NULL, sequence INTEGER NOT NULL CHECK(sequence>0), invoice_id TEXT NOT NULL REFERENCES invoices(id), order_id TEXT NOT NULL REFERENCES orders(id), day_id TEXT NOT NULL REFERENCES business_days(id), document_id TEXT NOT NULL UNIQUE REFERENCES kitchen_documents(id), issued_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), approver_id TEXT NOT NULL REFERENCES staff(id), total_paise INTEGER NOT NULL CHECK(total_paise>=0), reason TEXT NOT NULL, payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(series,financial_year,sequence)) STRICT;
+    CREATE INDEX idx_credit_notes_invoice ON credit_notes(invoice_id,ordinal);
+    CREATE INDEX idx_credit_notes_day ON credit_notes(day_id);
+    CREATE TABLE credit_lines (credit_id TEXT NOT NULL REFERENCES credit_notes(id), invoice_id TEXT NOT NULL REFERENCES invoices(id), order_id TEXT NOT NULL REFERENCES orders(id), line_ref TEXT NOT NULL, quantity INTEGER NOT NULL CHECK(quantity>=0), next TEXT NOT NULL CHECK(next IN ('final','release')), total_paise INTEGER NOT NULL CHECK(total_paise>=0), PRIMARY KEY(credit_id,line_ref)) STRICT;
+    CREATE INDEX idx_credit_lines_invoice ON credit_lines(invoice_id,line_ref);
+    CREATE INDEX idx_credit_lines_order ON credit_lines(order_id,line_ref);
+    CREATE TRIGGER credit_notes_within_invoice BEFORE INSERT ON credit_notes WHEN NEW.total_paise + (SELECT COALESCE(SUM(c.total_paise),0) FROM credit_notes c WHERE c.invoice_id=NEW.invoice_id) > (SELECT payable_paise FROM invoices WHERE id=NEW.invoice_id) BEGIN SELECT RAISE(ABORT,'Credits cannot exceed the invoice'); END;
+    CREATE TRIGGER credit_lines_within_invoice BEFORE INSERT ON credit_lines WHEN NEW.quantity + (SELECT COALESCE(SUM(l.quantity),0) FROM credit_lines l WHERE l.invoice_id=NEW.invoice_id AND l.line_ref=NEW.line_ref) > COALESCE((SELECT a.quantity FROM invoice_allocations a WHERE a.invoice_id=NEW.invoice_id AND a.line_ref=NEW.line_ref),0) BEGIN SELECT RAISE(ABORT,'Credits cannot exceed the billed quantity'); END;
+    CREATE TABLE refunds (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, payment_id TEXT NOT NULL REFERENCES payments(id), invoice_id TEXT NOT NULL REFERENCES invoices(id), order_id TEXT NOT NULL REFERENCES orders(id), day_id TEXT NOT NULL REFERENCES business_days(id), method TEXT NOT NULL CHECK(method IN ('cash','upi')), destination TEXT NOT NULL, amount_paise INTEGER NOT NULL CHECK(amount_paise>0), reason TEXT NOT NULL, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), CHECK((method='cash' AND destination='cash-in-hand') OR (method='upi' AND destination IN ('original-upi','other-upi')))) STRICT;
+    CREATE INDEX idx_refunds_payment ON refunds(payment_id);
+    CREATE INDEX idx_refunds_invoice ON refunds(invoice_id,ordinal);
+    CREATE INDEX idx_refunds_order ON refunds(order_id,ordinal);
+    CREATE TABLE refund_events (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, refund_id TEXT NOT NULL REFERENCES refunds(id), version INTEGER NOT NULL CHECK(version>0), state TEXT NOT NULL CHECK(state IN ('requested','approved','executing','failed','completed','withdrawn')), day_id TEXT NOT NULL REFERENCES business_days(id), reference TEXT, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(refund_id,version)) STRICT;
+    CREATE UNIQUE INDEX idx_refund_completed_once ON refund_events(refund_id) WHERE state='completed';
+    CREATE UNIQUE INDEX idx_refund_reference_once ON refund_events(reference) WHERE state='completed' AND reference IS NOT NULL;
+    CREATE INDEX idx_refund_events_day ON refund_events(day_id,state);
+    CREATE TRIGGER refunds_within_payment BEFORE INSERT ON refunds WHEN NEW.amount_paise + (SELECT COALESCE(SUM(r.amount_paise),0) FROM refunds r WHERE r.payment_id=NEW.payment_id AND COALESCE((SELECT e.state FROM refund_events e WHERE e.refund_id=r.id ORDER BY e.version DESC LIMIT 1),'requested')<>'withdrawn') > (SELECT p.amount_paise FROM payments p WHERE p.id=NEW.payment_id AND p.invoice_id=NEW.invoice_id) BEGIN SELECT RAISE(ABORT,'Refunds cannot exceed the payment'); END;
+    CREATE TRIGGER refunds_confirmed_money BEFORE INSERT ON refunds WHEN COALESCE((SELECT e.state FROM payment_events e WHERE e.payment_id=NEW.payment_id ORDER BY e.version DESC LIMIT 1),'none')<>'confirmed' BEGIN SELECT RAISE(ABORT,'Only received money can be refunded'); END;
+    CREATE TRIGGER refund_events_in_order BEFORE INSERT ON refund_events WHEN NOT COALESCE((NEW.version=1 AND NEW.state='requested' AND NOT EXISTS(SELECT 1 FROM refund_events WHERE refund_id=NEW.refund_id)) OR (SELECT e.version=NEW.version-1 AND ((e.state='requested' AND NEW.state IN ('approved','withdrawn')) OR (e.state IN ('approved','failed') AND NEW.state='withdrawn') OR (r.method='cash' AND e.state IN ('approved','failed') AND NEW.state IN ('failed','completed')) OR (r.method='upi' AND e.state IN ('approved','failed') AND NEW.state='executing') OR (r.method='upi' AND e.state='executing' AND NEW.state IN ('failed','completed'))) FROM refund_events e JOIN refunds r ON r.id=e.refund_id WHERE e.refund_id=NEW.refund_id ORDER BY e.version DESC LIMIT 1),0) BEGIN SELECT RAISE(ABORT,'Refund states must follow in order'); END;
+    CREATE TRIGGER payment_reversal_without_refund BEFORE INSERT ON payment_events WHEN NEW.state='reversed' AND EXISTS(SELECT 1 FROM refunds r WHERE r.payment_id=NEW.payment_id AND COALESCE((SELECT e.state FROM refund_events e WHERE e.refund_id=r.id ORDER BY e.version DESC LIMIT 1),'requested')<>'withdrawn') BEGIN SELECT RAISE(ABORT,'A payment with a refund cannot be reversed'); END;
+    DROP TRIGGER payments_within_invoice;
+    CREATE TRIGGER payments_within_invoice BEFORE INSERT ON payments WHEN NEW.amount_paise + (SELECT COALESCE(SUM(p.amount_paise),0) FROM payments p WHERE p.invoice_id=NEW.invoice_id AND (SELECT e.state FROM payment_events e WHERE e.payment_id=p.id ORDER BY e.version DESC LIMIT 1) IN ('pending','confirmed')) - (SELECT COALESCE(SUM(r.amount_paise),0) FROM refunds r JOIN refund_events e ON e.refund_id=r.id AND e.state='completed' WHERE r.invoice_id=NEW.invoice_id) + (SELECT COALESCE(SUM(c.total_paise),0) FROM credit_notes c WHERE c.invoice_id=NEW.invoice_id) > (SELECT payable_paise FROM invoices WHERE id=NEW.invoice_id) BEGIN SELECT RAISE(ABORT,'Payments cannot exceed the invoice'); END;
+    CREATE TRIGGER credit_notes_no_update BEFORE UPDATE ON credit_notes BEGIN SELECT RAISE(ABORT,'Credit notes are immutable'); END;
+    CREATE TRIGGER credit_notes_no_delete BEFORE DELETE ON credit_notes BEGIN SELECT RAISE(ABORT,'Credit notes are retained'); END;
+    CREATE TRIGGER credit_lines_no_update BEFORE UPDATE ON credit_lines BEGIN SELECT RAISE(ABORT,'Credit lines are immutable'); END;
+    CREATE TRIGGER credit_lines_no_delete BEFORE DELETE ON credit_lines BEGIN SELECT RAISE(ABORT,'Credit lines are retained'); END;
+    CREATE TRIGGER refunds_no_update BEFORE UPDATE ON refunds BEGIN SELECT RAISE(ABORT,'Refund requests are immutable'); END;
+    CREATE TRIGGER refunds_no_delete BEFORE DELETE ON refunds BEGIN SELECT RAISE(ABORT,'Refund requests are retained'); END;
+    CREATE TRIGGER refund_events_no_update BEFORE UPDATE ON refund_events BEGIN SELECT RAISE(ABORT,'Refund history is immutable'); END;
+    CREATE TRIGGER refund_events_no_delete BEFORE DELETE ON refund_events BEGIN SELECT RAISE(ABORT,'Refund history is retained'); END;
+  `,
 }] as const;

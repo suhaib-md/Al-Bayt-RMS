@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 22 December 2026. Phase 11 (`eac4d28`) is accepted for development progression and was pushed to GitHub at the user's request. Under the same request, all P12.1–P12.6 development is implemented and verified, ready for user phase review. Verification: 195 backend tests, TypeScript/build/manifest and 126 browser scenarios; [Phase 12 evidence](../testing/p12-completion.md). Schema 14. DEC-02, DEC-04, DEC-05 and Q11/Q34–Q36 remain open: every payment is TEST and nothing is client- or accountant-approved. No refund, credit document, day close or report exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P13.1 only.
+Updated: 22 December 2026. Phase 12 (`6330a6d`) is accepted for development progression and was pushed to GitHub at the user's request. Under the same request, all P13.1–P13.5 development is implemented and verified, ready for user phase review. Verification: 218 backend tests, TypeScript/build/manifest and 136 browser scenarios; [Phase 13 evidence](../testing/p13-completion.md). Schema 15. DEC-02, DEC-04, DEC-05, DEC-07 and Q11/Q26/Q32/Q34–Q36 remain open: every credit note and refund is TEST and nothing is client- or accountant-approved. No day close or report exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P14.1 only.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -73,7 +73,12 @@ Updated: 22 December 2026. Phase 11 (`eac4d28`) is accepted for development prog
 | P12.4 Split payments and equal shares | Implemented/verified, ready for phase review | Mixed cash/UPI; no card records (DEC-06) |
 | P12.5 Corrections and finance links | Implemented/verified, ready for phase review; order completion itself needs P15 | Linked reversal and replacement; money back is P13 |
 | P12.6 Payment exceptions | Implemented/verified, ready for phase review | Unresolved cases stay visible for the P14 close |
-| P13 onward | Not started | No refunds, credits, close, reports or live trading |
+| P13.1 Separate cancellation actions | Implemented/verified with TEST data, ready for phase review; **approval policy pending (DEC-05/Q26)** | [Corrections contract](../architecture/corrections.md), [evidence](../testing/p13-completion.md); cancelling needs kitchen, invoice and money settled |
+| P13.2 Credit documents | Implemented/verified with TEST series, ready for phase review; **accountant process and numbering pending (DEC-04/Q32)** | Bounded by remaining quantity and value; never says money was returned |
+| P13.3 Refund request and approval | Implemented/verified, ready for phase review | Exact fresh owner approval used once; limited by the original payment |
+| P13.4 Execution evidence and retries | Implemented/verified, ready for phase review; **no bank or drawer connected (DEC-02)** | A failed refund stays owed; one completion |
+| P13.5 Full correction journeys | Implemented/verified, ready for phase review | AT-12 passes as a development scenario |
+| P14 onward | Not started | No close, reports or live trading |
 
 ## Working process
 
@@ -799,3 +804,66 @@ The user requested “yes push it to github then complete the next phase” on 2
 ### Phase 12 source checkpoint
 
 The local `main` checkpoint titled `feat(p12): add payments and settlement` contains the Phase 12 implementation, tests, evidence and these records. No database, credential, backup or build output is included. Pushing it needs a separate request.
+
+## Phase 13 — Cancellations, credit notes and refunds
+
+The user again requested “yes push it to github then complete the next phase” on 22 December 2026. The push of `6330a6d` was checked against the remote. The phase request authorises P13.1–P13.5 only. Shared gates for every subphase are recorded in the [Phase 13 evidence](../testing/p13-completion.md); the contract is [cancellations, credit notes and refunds](../architecture/corrections.md). DEC-02, DEC-04, DEC-05, DEC-07 and Q11/Q26/Q32/Q34–Q36 remain open. Schema 15.
+
+### P13.1 — Separate cancellation action types
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 13. SRS requirement IDs: ORD-07, ORD-08, ORD-10.
+- Design-system files/sections and affected components/states: RMS handoff §4 reasoned confirmation and approval; numbered list of what cancelling needs; blocked and ready states.
+- Prerequisite decisions and evidence: P12 records; DEC-04/05 are open, so this is a pre-opening development proposal. Changes/files: `src/server/orders.ts`, `src/shared/order-contracts.ts`, `src/client/pos-screen.tsx`.
+- Schema/configuration impact: none beyond schema 15.
+- Verification command/procedure and expected/actual result: Shared gates pass. A sent, billed and paid order cannot be cancelled until the invoice is credited, the kitchen amendment is recorded and the refund is completed; every original record stays.
+- Evidence path/environment: `tests/corrections.test.ts` (AT-12), `tests/browser/corrections.spec.ts`, cancellation screenshots. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: an order from an earlier business day needs P14 before it can be amended or cancelled.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P13.2, completed below.
+
+### P13.2 — Credit documents
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 13. SRS requirement IDs: BIL-04, BIL-13, BIL-14.
+- Design-system files/sections and affected components/states: handoff §3 billing and §4 Dialog, Field, Status badge; preview, issued, held and refused states.
+- Prerequisite decisions and evidence: P12 records; DEC-04/05 are open, so this is a pre-opening development proposal. Changes/files: `src/server/corrections.ts`, `src/server/ledger.ts`, `src/server/calculation.ts`, `src/server/printing.ts`, `src/shared/correction-contracts.ts`, `src/client/correction-dialog.tsx`, Settings field.
+- Schema/configuration impact: additive schema 15; optional `invoicing.creditPrefix`; earlier records unchanged.
+- Verification command/procedure and expected/actual result: Shared gates pass. Three devices crediting the same items at once give one credit note and two conflicts; credits stop at the remaining quantity and value; the message says that no money was returned.
+- Evidence path/environment: `tests/corrections.test.ts`, `tests/corrections-api.test.ts`, `tests/correction-migration.test.ts`, credit screenshots at five widths. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: process, numbering and wording are not accountant-approved; a credit note issued without printing cannot be printed later.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P13.3, completed below.
+
+### P13.3 — Refund request and approval
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 13. SRS requirement IDs: PAY-07.
+- Design-system files/sections and affected components/states: handoff §4 approval; request, waiting, approved and withdrawn states.
+- Prerequisite decisions and evidence: P12 records; DEC-04/05 are open, so this is a pre-opening development proposal. Changes/files: refund operations and forms.
+- Schema/configuration impact: `refunds` and `refund_events` in schema 15.
+- Verification command/procedure and expected/actual result: Shared gates pass. Missing, reused or changed approvals are refused; requests together cannot exceed the payment, in the service and in the database.
+- Evidence path/environment: `tests/refunds.test.ts`, `tests/browser/corrections.spec.ts`. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: only the owner can approve (DEC-05).
+- User review outcome: ready for phase review. Next eligible within authorised phase: P13.4, completed below.
+
+### P13.4 — Execution evidence and retries
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 13. SRS requirement IDs: PAY-07, PAY-09.
+- Design-system files/sections and affected components/states: handoff §3 explicit verification; a sent or failed refund never uses the success style.
+- Prerequisite decisions and evidence: P12 records; DEC-04/05 are open, so this is a pre-opening development proposal. Changes/files: start, complete, fail and withdraw operations; Refunds to finish list.
+- Schema/configuration impact: none beyond schema 15.
+- Verification command/procedure and expected/actual result: Shared gates pass. Failure, retry and completion give one completed refund and nothing left owing; a reference already in use is refused; a lost response is found again without a second record.
+- Evidence path/environment: `tests/refunds.test.ts`, `tests/browser/corrections.spec.ts`, failed-refund and list screenshots. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: the RMS cannot see the bank or the drawer; confirmation is manual.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P13.5, completed below.
+
+### P13.5 — Full correction journeys
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 13. SRS requirement IDs: ORD-06, ORD-10, PAY-06, PAY-08, PAY-09.
+- Design-system files/sections and affected components/states: Bills list, filters, Payments to check and day totals; empty, error and disconnected states.
+- Prerequisite decisions and evidence: P12 records; DEC-04/05 are open, so this is a pre-opening development proposal. Changes/files: `src/client/bills-screen.tsx`, `src/client/payment-review.tsx`, `src/server/payments.ts`, `src/server/invoicing.ts`.
+- Schema/configuration impact: none beyond schema 15.
+- Verification command/procedure and expected/actual result: Shared gates pass. AT-12 passes with separate kitchen, credit, payment and refund histories; a prepared cancellation keeps its loss reason; corrections after the day closed count on the day they are made.
+- Evidence path/environment: `tests/corrections.test.ts`, `tests/refunds.test.ts`, `tests/browser/corrections.spec.ts`. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: float, expected cash and day close are P14.
+- User review outcome: ready for phase review. Complete Phase 13 development deliverable ready for user phase review; no client or accountant approval claimed. Next eligible subphase: P14.1 after phase review. Stop at the Phase 13 boundary.
+
+### Phase 13 source checkpoint
+
+The local `main` checkpoint titled `feat(p13): add cancellations, credit notes and refunds` contains the Phase 13 implementation, tests, evidence and these records. No database, credential, backup or build output is included. Pushing it needs a separate request.

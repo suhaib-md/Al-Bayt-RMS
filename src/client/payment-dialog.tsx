@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SessionView } from '../shared/auth-contracts';
 import type { Settlement } from '../shared/billing-contracts';
-import { differenceKinds, reuseBinding, reversalBinding, upiChannels, type InvoicePayments, type PaymentRecord, type PaymentResult, type PaymentState, type Replacement, type UpiChannel } from '../shared/payment-contracts';
+import { differenceKinds, reuseBinding, reversalBinding, upiChannels, type InvoicePayments, type PaymentRecord, type PaymentState, type Replacement, type UpiChannel } from '../shared/payment-contracts';
 import { equalShares, formatPaise, parsePaise } from '../shared/money';
 import { api } from './api';
 import { Modal } from './modal';
-import { usePaymentRequest, type PaymentIntent } from './payment-request';
+import { usePaymentRequest, type LedgerResult, type PaymentIntent } from './payment-request';
 
 const money = (paise: number) => `INR ${formatPaise(paise)}`;
 export const paymentTime = (at: string) => new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST';
 const stateLabels: Record<PaymentState, [string, string | undefined]> = { pending: ['Awaiting verification', 'warning'], confirmed: ['Confirmed', 'success'], rejected: ['Not received', undefined], reversed: ['Reversed', undefined] };
-const settlementLabels: Record<Settlement, [string, string | undefined]> = { unpaid: ['Unpaid', 'warning'], 'part-paid': ['Part paid', 'warning'], paid: ['Paid', 'success'] };
+const settlementLabels: Record<Settlement, [string, string | undefined]> = { unpaid: ['Unpaid', 'warning'], 'part-paid': ['Part paid', 'warning'], paid: ['Paid', 'success'], credited: ['Credited', undefined] };
 export const PaymentStateBadge = ({ state }: { state: PaymentState }) => <span className="ab-badge" data-tone={stateLabels[state][1]}>{stateLabels[state][0]}</span>;
 export const SettlementBadge = ({ settlement }: { settlement: Settlement }) => <span className="ab-badge" data-tone={settlementLabels[settlement][1]}>{settlementLabels[settlement][0]}</span>;
 export const methodLabel = { cash: 'Cash', upi: 'UPI' } as const;
@@ -29,7 +29,7 @@ export function HeldRequest({ request, connected }: { request: ReturnType<typeof
 }
 
 /** Records and reviews payments on one issued invoice. Amounts always come back from the local service. */
-export function PaymentDialog({ invoiceId, session, connected, onClose, onChanged, onSessionChanged }: { invoiceId: string | null; session: SessionView; connected: boolean; onClose: () => void; onChanged: () => void; onSessionChanged: () => void }) {
+export function PaymentDialog({ invoiceId, session, connected, onClose, onChanged, onSessionChanged, onCorrections }: { invoiceId: string | null; session: SessionView; connected: boolean; onClose: () => void; onCorrections: (invoiceId: string) => void; onChanged: () => void; onSessionChanged: () => void }) {
   const [current, setCurrent] = useState<string | null>(null), [view, setView] = useState<InvoicePayments | null>(null), [loading, setLoading] = useState(false), [loadError, setLoadError] = useState(''), [notice, setNotice] = useState(''), [change, setChange] = useState<number | null>(null), [settled, setSettled] = useState(true);
   const [method, setMethod] = useState<'cash' | 'upi'>('cash'), [people, setPeople] = useState(1), [paying, setPaying] = useState(''), [tendered, setTendered] = useState(''), [reference, setReference] = useState(''), [received, setReceived] = useState(false);
   const [action, setAction] = useState<Action | null>(null);
@@ -47,13 +47,13 @@ export function PaymentDialog({ invoiceId, session, connected, onClose, onChange
       else if (before && before.invoice.id === id && before.paymentVersion !== next.paymentVersion) { reset(next, people); setAction(null); setChange(null); setSettled(false); setNotice('Payments on this invoice changed on another device. Check the balance before continuing.'); }
     } catch (caught) { if (ticket === latest.current) { setLoadError('The payments could not be loaded. Nothing was changed.'); request.report(caught); } } finally { if (ticket === latest.current) setLoading(false); }
   }
-  async function done(result: PaymentResult, intent: PaymentIntent) {
+  async function done(result: LedgerResult, intent: PaymentIntent) {
     setAction(null); onChanged();
     if (result.kind === 'payment') {
       const text: Record<string, string> = { cash: `Cash received: ${money(result.amountPaise)}.`, upi: `UPI ${money(result.amountPaise)} recorded and awaiting verification. It is not counted as paid yet.`, confirm: `UPI ${money(result.amountPaise)} verified.`, reject: `UPI ${money(result.amountPaise)} marked not received. The entry is kept.`, reverse: `Payment of ${money(result.amountPaise)} reversed${result.replacementId ? ' and replaced' : ''}. The original entry is kept.` };
       setNotice(`${text[intent.operation]}${result.drawer === 'simulated' ? ' TEST drawer opening recorded.' : ''} Balance ${money(result.balancePaise)}.`); setChange(intent.operation === 'cash' ? result.changePaise : null); setSettled(['cash', 'confirm'].includes(intent.operation));
       setCurrent(result.invoiceId); await load(result.invoiceId, ['cash', 'upi'].includes(intent.operation) ? people - 1 : people);
-    } else { setSettled(false); setNotice('Statement difference recorded. Follow it up in Bills › Payments to check.'); if (current) await load(current, people); }
+    } else { setSettled(false); setNotice(result.kind === 'exception' ? 'Statement difference recorded. Follow it up in Bills › Payments to check.' : 'The held request was recorded.'); if (current) await load(current, people); }
   }
   useEffect(() => { seen.current = null; setView(null); setNotice(''); setChange(null); setAction(null); setMethod('cash'); request.clear(); setCurrent(invoiceId); if (invoiceId) void load(invoiceId, 1); else latest.current++; }, [invoiceId]);
   useEffect(() => { if (request.error) document.querySelector<HTMLElement>('#payment-dialog [role=alert]')?.focus(); }, [request.error]);
@@ -80,9 +80,10 @@ export function PaymentDialog({ invoiceId, session, connected, onClose, onChange
     {!connected && <p className="ab-banner">Disconnected. Nothing can be recorded until the local service reconnects.</p>}
     <HeldRequest request={request} connected={connected} />
     {view && <div className="bill-layout"><div className="bill-document">
-      {view.siblings.length > 1 && <div className="ab-field"><label htmlFor="payment-invoice">Invoice on this order</label><select id="payment-invoice" className="ab-input" value={view.invoice.id} disabled={frozen} onChange={event => { setCurrent(event.target.value); setNotice(''); setChange(null); setAction(null); void load(event.target.value, 1); }}>{view.siblings.map(item => <option key={item.id} value={item.id}>{item.number} · {item.balancePaise ? `${money(item.balancePaise)} due` : 'paid'}{item.pendingPaise ? ' · UPI awaiting verification' : ''}</option>)}</select></div>}
+      {view.siblings.length > 1 && <div className="ab-field"><label htmlFor="payment-invoice">Invoice on this order</label><select id="payment-invoice" className="ab-input" value={view.invoice.id} disabled={frozen} onChange={event => { setCurrent(event.target.value); setNotice(''); setChange(null); setAction(null); void load(event.target.value, 1); }}>{view.siblings.map(item => <option key={item.id} value={item.id}>{item.number} · {item.balancePaise ? `${money(item.balancePaise)} due` : 'nothing due'}{item.pendingPaise ? ' · UPI awaiting verification' : ''}</option>)}</select></div>}
       <div className="bill-due"><span>Amount due</span><strong className="ab-money">{money(view.balancePaise)}</strong><SettlementBadge settlement={view.invoice.settlement} />{view.invoice.origin === 'test' && <span className="ab-badge">TEST · not for trading</span>}</div>
-      <dl className="bill-totals"><div><dt>Invoice total</dt><dd>{money(view.invoice.payablePaise)}</dd></div><div><dt>Confirmed payments</dt><dd>{money(view.confirmedPaise)}</dd></div>{view.pendingPaise > 0 && <div><dt>UPI awaiting verification</dt><dd>{money(view.pendingPaise)}</dd></div>}<div><dt>Left to record</dt><dd>{money(view.availablePaise)}</dd></div></dl>
+      <dl className="bill-totals"><div><dt>Invoice total</dt><dd>{money(view.invoice.payablePaise)}</dd></div>{view.creditedPaise > 0 && <div><dt>Credited</dt><dd>{money(view.creditedPaise)}</dd></div>}<div><dt>Confirmed payments</dt><dd>{money(view.confirmedPaise)}</dd></div>{view.refundedPaise > 0 && <div><dt>Returned to the customer</dt><dd>{money(view.refundedPaise)}</dd></div>}{view.pendingPaise > 0 && <div><dt>UPI awaiting verification</dt><dd>{money(view.pendingPaise)}</dd></div>}<div><dt>Left to record</dt><dd>{money(view.availablePaise)}</dd></div></dl>
+      {(view.refundDuePaise > 0 || view.openRefundPaise > 0) && <p className="ab-banner">{view.refundDuePaise ? `${money(view.refundDuePaise)} is owed back to the customer.` : `A refund of ${money(view.openRefundPaise)} is not finished.`} It is not returned until the refund is completed.</p>}
       <section className="payment-list" aria-label="Payments on this invoice"><h3 className="ab-panel-title">Payments</h3>{!view.payments.length && <p>No payment recorded yet.</p>}
         {view.payments.map(item => <article className="payment-row" key={item.id} data-state={item.state}>
           <div className="payment-row-main"><strong>{methodLabel[item.method]}</strong><PaymentStateBadge state={item.state} /><strong className="ab-money">{money(item.amountPaise)}</strong></div>
@@ -92,9 +93,10 @@ export function PaymentDialog({ invoiceId, session, connected, onClose, onChange
           {!!item.referenceUses.length && <p className="ab-banner">Same reference as {item.referenceUses.map(use => `${use.invoiceNumber} (${money(use.amountPaise)}, ${stateLabels[use.state][0].toLowerCase()})`).join('; ')}.</p>}
           {['pending', 'confirmed'].includes(item.state) && <div className="form-actions">
             {item.state === 'pending' && <><button className="ab-btn" disabled={frozen || !connected || !view.canVerifyUpi || !view.dayOpen} onClick={() => { request.clear(); setAction({ kind: 'verify', payment: item }); }}>Verify receipt</button><button className="ab-btn" disabled={frozen || !connected || !view.dayOpen} onClick={() => { request.clear(); setAction({ kind: 'reject', payment: item }); }}>Not received</button></>}
-            {item.state === 'confirmed' && <button className="ab-btn" disabled={frozen || !connected || !view.dayOpen} onClick={() => { request.clear(); setAction({ kind: 'reverse', payment: item }); }}>Correct a mistake</button>}
+            {item.state === 'confirmed' && !item.refundPaise && <button className="ab-btn" disabled={frozen || !connected || !view.dayOpen} onClick={() => { request.clear(); setAction({ kind: 'reverse', payment: item }); }}>Correct a mistake</button>}
             {item.state === 'confirmed' && item.method === 'upi' && <button className="ab-btn" disabled={frozen || !connected} onClick={() => { request.clear(); setAction({ kind: 'difference', payment: item }); }}>Statement differs</button>}
           </div>}
+          {item.refundPaise > 0 && <p className="ab-muted">{money(item.refundPaise)} of this payment is refunded or being refunded.</p>}
           {item.state === 'pending' && !view.canVerifyUpi && <p className="ab-muted">Only the owner can verify UPI payments under the current settings.</p>}
         </article>)}
       </section>
@@ -119,8 +121,9 @@ export function PaymentDialog({ invoiceId, session, connected, onClose, onChange
             <p>This records the payment as awaiting verification. The balance stays due until someone sees the money in the restaurant’s own merchant or bank app. A customer’s screenshot is not enough. The RMS does not move money or check the bank.</p>
             <button className="ab-btn ab-btn--primary" disabled={!valid || !connected} onClick={record}>{valid ? `Record ${money(amountPaise)} UPI as awaiting verification` : 'Record UPI'}</button>
           </>}
-        </fieldset> : <p>{view.balancePaise ? 'The rest of this invoice is awaiting UPI verification. Verify it, or mark it not received to take another payment.' : 'This invoice is fully paid. Items added later go on a new bill.'}</p>}
+        </fieldset> : <p>{view.balancePaise ? 'The rest of this invoice is awaiting UPI verification. Verify it, or mark it not received to take another payment.' : view.invoice.settlement === 'credited' ? 'This invoice is fully credited, so nothing is left to pay.' : 'This invoice is fully paid. Items added later go on a new bill.'}</p>}
       <section className="payment-list" aria-label="Order completion"><h3 className="ab-panel-title">Before this order can be completed</h3>{view.completion.ready ? <p>Billing, payments and kitchen work are all finished.</p> : <ul className="bill-history">{view.completion.blockers.map(blocker => <li key={blocker}>{blocker}</li>)}</ul>}</section>
+      <button className="ab-btn" disabled={busy || !!attempt || !!action} onClick={() => onCorrections(view.invoice.id)}>Credits and refunds</button>
       <button className="ab-btn" disabled={busy} onClick={close}>{attempt ? 'Close and keep request held' : 'Close payment'}</button>
     </div></div>}
     {!view && <button className="ab-btn" disabled={busy} onClick={close}>Close payment</button>}
@@ -159,7 +162,7 @@ function ActionForm({ action, request, connected, onCancel }: { action: Action; 
     </>}
     {kind === 'reject' && <><Field id="action-text" label="Reason" error={fields.reason} hint="Required. The entry stays on record and the balance can be paid another way.">{props => <input {...props} maxLength={500} value={text} onChange={event => setText(event.target.value)} />}</Field><label className="catalogue-check"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />I checked the restaurant’s account and this money did not arrive.</label></>}
     {kind === 'reverse' && <>
-      <p>Use this only when the entry itself was wrong, such as the wrong amount or method. Giving money back to a customer is a refund, which is not available yet.</p>
+      <p>Use this only when the entry itself was wrong, such as the wrong amount or method. To give money back to a customer, use Credits and refunds instead.</p>
       <Field id="action-text" label="What was wrong?" error={fields.reason} hint="Required. The original entry is kept with this reason.">{props => <input {...props} maxLength={500} value={text} onChange={event => setText(event.target.value)} />}</Field>
       <Field id="action-replace" label="Correct entry" hint="The replacement is linked to the original. A UPI replacement still needs verification.">{props => <select {...props} value={replace} onChange={event => { setReplace(event.target.value as typeof replace); setChecked(false); }}><option value="none">No payment was made</option><option value="cash">Cash</option><option value="upi">UPI</option></select>}</Field>
       {replace !== 'none' && <Field id="action-amount" label="Correct amount (INR)" error={fields['replacement.amountPaise'] ?? fields.amountPaise ?? (paying && !amountPaise ? 'Enter an amount above zero with at most two decimal places.' : undefined)} hint="No more than the invoice still needs.">{props => <input {...props} inputMode="decimal" value={paying} onChange={event => { setPaying(event.target.value); setChecked(false); }} />}</Field>}

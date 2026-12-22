@@ -9,13 +9,14 @@ import { invoicedChargeIds, orderDependencies, orderRecord, recordOrderDependenc
 import { authorizeDiscountInTransaction, discountAuthority, orderCalculationInput } from './billing.js';
 import { calculateBill, splitBill } from './calculation.js';
 import { currentSessionRoot } from './table-sessions.js';
+import { creditedSql, openRefundSql, paidSql, refundedSql } from './ledger.js';
 import { createPrintJobInTransaction, printerRoute, printEvent, readPrintJob, renderBillDocument } from './printing.js';
 import { billingPreviewSchema, duplicateSchema, issueSchema, printDraftSchema, type AppliedDiscount, type BillCalculation, type BillDocument, type BillIdentity, type BillingPreview, type BillingResult, type InvoiceDetail, type InvoiceList, type InvoiceSummary, type Particulars, type SplitResult } from '../shared/billing-contracts.js';
 import type { OrderRecord } from '../shared/order-contracts.js';
 import type { RestaurantSettings } from '../shared/settings-contracts.js';
 
 const time = (ctx: AuthContext) => ctx.now?.() ?? new Date().toISOString();
-function settingsAt(db: DatabaseSync, at: string) { const row = db.prepare('SELECT version,payload_json FROM settings_revisions WHERE effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1').get(at); return { version: Number(row?.version ?? 0), value: row ? JSON.parse(String(row.payload_json)) as RestaurantSettings : null }; }
+export function settingsAt(db: DatabaseSync, at: string) { const row = db.prepare('SELECT version,payload_json FROM settings_revisions WHERE effective_at<=? ORDER BY effective_at DESC,version DESC LIMIT 1').get(at); return { version: Number(row?.version ?? 0), value: row ? JSON.parse(String(row.payload_json)) as RestaurantSettings : null }; }
 function parse<T>(schema: z.ZodType<T>, raw: unknown): T { const parsed = schema.safeParse(raw); if (!parsed.success) throw new AppError('INVALID_REQUEST', 422, 'Check the billing request.', false, undefined, Object.fromEntries(parsed.error.issues.map(issue => [issue.path.join('.') || 'request', issue.message]))); return parsed.data; }
 function access(db: DatabaseSync, config: Config, token: string, ctx: AuthContext, write = false, csrf?: string) {
   // Sign-in is checked first so a missing session is reported as such.
@@ -43,6 +44,9 @@ export function financialYear(at: string, startMonth: number) {
   return startMonth === 1 ? String(start) : String(start % 100).padStart(2, '0') + String((start + 1) % 100).padStart(2, '0');
 }
 
+/** Invoices and credit notes never share a number, even if a prefix is later reused for the other kind. */
+export const highestSequence = (db: DatabaseSync, series: string, year: string) => Number(db.prepare('SELECT MAX(COALESCE((SELECT MAX(sequence) FROM invoices WHERE series=? AND financial_year=?),0),COALESCE((SELECT MAX(sequence) FROM credit_notes WHERE series=? AND financial_year=?),0)) n').get(series, year, series, year)!.n);
+
 /** Whether a final invoice may be issued now, and the plain reason when not. Drafts never depend on this. */
 export function issueReadiness(db: DatabaseSync, settings: RestaurantSettings | null) {
   const registration = settings?.financial.registration ?? 'pending';
@@ -53,7 +57,7 @@ export function issueReadiness(db: DatabaseSync, settings: RestaurantSettings | 
   return { available: true, reason: null, registration, code: null };
 }
 
-function identityOf(settings: RestaurantSettings | null): BillIdentity {
+export function identityOf(settings: RestaurantSettings | null): BillIdentity {
   const identity = settings?.identity, financial = settings?.financial;
   return { name: identity?.name ?? 'Restaurant name not set', address: identity?.address ?? 'Restaurant address not set', phone: identity?.phone ?? null, email: identity?.email ?? null, receiptText: identity?.receiptText ?? null, halalText: identity?.halalText ?? null, registration: financial?.registration ?? 'pending', registrationNumber: financial?.registrationNumber ?? null };
 }
@@ -70,13 +74,12 @@ export function orderInvoices(db: DatabaseSync, orderId: string): InvoiceSummary
   return db.prepare(`${summarySql} WHERE i.order_id=? ORDER BY i.ordinal`).all(orderId).map(row => summary(db, row));
 }
 export function invoiceSummary(db: DatabaseSync, id: string): InvoiceSummary { const row = db.prepare(`${summarySql} WHERE i.id=?`).get(id); if (!row) throw new AppError('NOT_FOUND', 404, 'Invoice not found.'); return summary(db, row); }
-/** Sum of an invoice's payments whose latest state is the given one. */
-export const paidSql = (state: 'confirmed' | 'pending') => `(SELECT COALESCE(SUM(p.amount_paise),0) FROM payments p WHERE p.invoice_id=i.id AND (SELECT e.state FROM payment_events e WHERE e.payment_id=p.id ORDER BY e.version DESC LIMIT 1)='${state}')`;
-const summarySql = `SELECT i.*,${paidSql('confirmed')} confirmed_paise,${paidSql('pending')} pending_paise,d.payload_json document_json,s.display_name issued_by FROM invoices i JOIN kitchen_documents d ON d.id=i.document_id JOIN staff s ON s.id=i.actor_id`;
+const summarySql = `SELECT i.*,${paidSql('confirmed')} confirmed_paise,${paidSql('pending')} pending_paise,${creditedSql} credited_paise,${refundedSql} refunded_paise,d.payload_json document_json,s.display_name issued_by FROM invoices i JOIN kitchen_documents d ON d.id=i.document_id JOIN staff s ON s.id=i.actor_id`;
 function summary(db: DatabaseSync, row: Record<string, unknown>): InvoiceSummary {
   const document = JSON.parse(String(row.document_json)) as BillDocument, id = String(row.id);
   const linked = orderDependencies(db, String(row.order_id)).work.invoices.find(invoice => invoice.id === id), balancePaise = linked?.balancePaise ?? Number(row.payable_paise), confirmedPaise = Number(row.confirmed_paise);
-  return { id, number: String(row.number), orderId: String(row.order_id), orderReference: document.orderReference, destination: document.destination, issuedAt: String(row.issued_at), issuedBy: String(row.issued_by), payablePaise: Number(row.payable_paise), balancePaise, confirmedPaise, pendingPaise: Number(row.pending_paise), settlement: balancePaise === 0 ? 'paid' : confirmedPaise ? 'part-paid' : 'unpaid', origin: row.origin as InvoiceSummary['origin'], documentType: document.particulars.type, split: document.split };
+  const creditedPaise = Number(row.credited_paise), refundedPaise = Number(row.refunded_paise), net = Number(row.payable_paise) - creditedPaise, received = confirmedPaise - refundedPaise;
+  return { id, number: String(row.number), orderId: String(row.order_id), orderReference: document.orderReference, destination: document.destination, issuedAt: String(row.issued_at), issuedBy: String(row.issued_by), payablePaise: Number(row.payable_paise), balancePaise, confirmedPaise, pendingPaise: Number(row.pending_paise), creditedPaise, refundedPaise, refundDuePaise: Math.max(0, received - net), settlement: creditedPaise && net === 0 ? 'credited' : balancePaise === 0 ? 'paid' : received > 0 ? 'part-paid' : 'unpaid', origin: row.origin as InvoiceSummary['origin'], documentType: document.particulars.type, split: document.split };
 }
 
 type Child = { lines: BillCalculation['lines']; taxSummary: BillCalculation['taxSummary']; totals: BillCalculation['totals'] };
@@ -143,7 +146,7 @@ export function billingOperation(db: DatabaseSync, config: Config, token: string
     // Final issue: the approval (if any), every number, document, allocation and order link commit together or not at all.
     const approval = authorizeDiscountInTransaction(db, actor.staff.id, authority, envelope.approvalToken, ctx);
     const invoicing = current.value!.invoicing!, year = financialYear(at, invoicing.yearStartMonth), dayId = String(db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get()!.day_id);
-    const highest = Number(db.prepare('SELECT COALESCE(MAX(sequence),0) n FROM invoices WHERE series=? AND financial_year=?').get(invoicing.prefix, year)!.n);
+    const highest = highestSequence(db, invoicing.prefix, year);
     const particulars: Particulars = p.particulars, route = printerRoute(current.value, 'counter');
     const issued = parts.map((child, index) => {
       const sequence = Math.max(highest + 1, invoicing.firstNumber) + index;
@@ -185,11 +188,13 @@ export function billingOutcome(db: DatabaseSync, config: Config, token: string, 
   return result.success ? result.data : null;
 }
 
-const querySchema = z.object({ before: z.number().int().positive().safe().optional(), query: z.string().trim().max(40).regex(/^[\x20-\x7e]*$/, 'Use printable English characters.').nullable(), tradingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid business date.').nullable().optional(), status: z.enum(['all', 'outstanding', 'pending', 'paid']).default('all') }).strict();
+const querySchema = z.object({ before: z.number().int().positive().safe().optional(), query: z.string().trim().max(40).regex(/^[\x20-\x7e]*$/, 'Use printable English characters.').nullable(), tradingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid business date.').nullable().optional(), status: z.enum(['all', 'outstanding', 'pending', 'paid', 'credited', 'refund-due']).default('all') }).strict();
+// What an invoice still asks for after credits, and what is held for it after completed refunds.
+const owed = `(i.payable_paise-${creditedSql})`, held = `(${paidSql('confirmed')}-${refundedSql})`;
 /** Newest first; optional search by invoice number or order reference, payment status, and the business day the invoice was issued in. */
 export function listInvoices(db: DatabaseSync, config: Config, token: string, raw: { before: number | undefined; query: string | null; tradingDate?: string | null; status?: string }, ctx: AuthContext): InvoiceList {
   access(db, config, token, ctx); const input = parse(querySchema as z.ZodType<z.output<typeof querySchema>>, raw), q = input.query ? `%${input.query.replace(/[\\%_]/g, c => '\\' + c)}%` : null, day = input.tradingDate ?? null;
-  const rows = db.prepare(`${summarySql} JOIN orders o ON o.id=i.order_id JOIN business_days bd ON bd.id=i.day_id WHERE (? IS NULL OR i.ordinal<?) AND (? IS NULL OR i.number LIKE ? ESCAPE '\\' OR o.reference LIKE ? ESCAPE '\\') AND (? IS NULL OR bd.trading_date=?) AND (?='all' OR (?='outstanding' AND i.payable_paise>${paidSql('confirmed')}) OR (?='pending' AND ${paidSql('pending')}>0) OR (?='paid' AND i.payable_paise<=${paidSql('confirmed')})) ORDER BY i.ordinal DESC LIMIT 51`).all(input.before ?? null, input.before ?? null, q, q, q, day, day, input.status, input.status, input.status, input.status);
+  const rows = db.prepare(`${summarySql} JOIN orders o ON o.id=i.order_id JOIN business_days bd ON bd.id=i.day_id WHERE (? IS NULL OR i.ordinal<?) AND (? IS NULL OR i.number LIKE ? ESCAPE '\\' OR o.reference LIKE ? ESCAPE '\\') AND (? IS NULL OR bd.trading_date=?) AND (?='all' OR (?='outstanding' AND ${owed}>${held}) OR (?='pending' AND ${paidSql('pending')}>0) OR (?='paid' AND ${owed}<=${held} AND (${owed}>0 OR i.payable_paise=0)) OR (?='credited' AND ${creditedSql}>0) OR (?='refund-due' AND (${held}>${owed} OR ${openRefundSql}>0))) ORDER BY i.ordinal DESC LIMIT 51`).all(input.before ?? null, input.before ?? null, q, q, q, day, day, input.status, input.status, input.status, input.status, input.status, input.status);
   return { invoices: rows.slice(0, 50).map(row => summary(db, row)), beforeOrdinal: rows.length > 50 ? Number(rows[49].ordinal) : null };
 }
 export function readInvoice(db: DatabaseSync, config: Config, token: string, id: string, ctx: AuthContext): InvoiceDetail {

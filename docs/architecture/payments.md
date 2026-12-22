@@ -53,7 +53,7 @@ One invoice takes any mix of cash and UPI. Equal shares are worked out from the 
 
 ## Corrections, credits and refunds
 
-A reversal says that a payment entry was wrong and no money moved. The original, its reversal and any replacement stay linked and visible. It does not change the invoice. Giving money back is a refund and reducing an invoice is a credit; both are P13, and the screen says so.
+A reversal says that a payment entry was wrong and no money moved. The original, its reversal and any replacement stay linked and visible. It does not change the invoice. Giving money back is a refund and reducing an invoice is a credit note; both are separate records in the [corrections contract](corrections.md). Since P13 the balance is the invoice less credit notes, less confirmed payments, plus completed refunds, and a payment with a refund cannot be reversed.
 
 Day totals use the day each posting was made, so a later correction counts in the day it was made. Accounts without report access do not see them. Cash float and other cash movements are P14.
 
@@ -75,4 +75,4 @@ The Payment button in POS and Take payment in Bills open the same dialog. If a r
 
 ## Not included
 
-Refunds, credits, cash float, day close, reports and card payments. A reprinted invoice still says that payment is not recorded on that copy; showing payments on receipts depends on Q36.
+Cash float, day close, reports and card payments. A reprinted invoice still says that payment is not recorded on that copy; showing payments on receipts depends on Q36.

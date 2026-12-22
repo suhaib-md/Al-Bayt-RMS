@@ -144,3 +144,13 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - Refunds do not exist until P13. Staff must not use a correction to hand money back; the screen says this and approval is needed, but the software cannot see cash leaving the drawer.
 - Printed invoices do not show payments, so a customer has no printed proof of payment yet (Q36).
 - Drawer opening is unproven until hardware is chosen (DEC-02). Cash float, expected cash and day close are P14.
+
+## Phase 13 development update — 22 December 2026
+
+- Returning too much money is mitigated in software: each refund is limited by its original payment, and each credit note by the invoice, checked by the service and again by the database. Simultaneous requests give one result. Eighteen deliberate breakages were each caught by the tests, two of them only after missing tests were added.
+- A credit note mistaken for a refund is mitigated by separate records and wording: the screen says no money was returned and keeps the amount listed until a refund is completed.
+- Evidence is still manual. Staff who confirm a cash or UPI refund without returning the money will be believed; the drawer and bank are not connected (DEC-02, Q34).
+- The credit-note process, number series, wording and later-period treatment are not accountant-approved (DEC-04, Q32). They must be confirmed before real invoices are corrected.
+- An order from an earlier business day cannot be amended in the kitchen or cancelled until carried-forward orders exist (P14). It can be credited and refunded.
+- A credit note issued without printing cannot be printed later.
+- If the owner is away, no credit note or refund can be approved (DEC-05).

@@ -9,7 +9,8 @@ import { executeCommand, appendAudit, type CommandContext } from './db/commands.
 import { snapshotSelection, snapshotOrderCharges } from './catalogue.js';
 import { currentSessionRoot, linkSessionOrderInTransaction, recordSessionWorkInTransaction } from './table-sessions.js';
 import type { RestaurantSettings } from '../shared/settings-contracts.js';
-import { createOrderSchema, saveOrderSchema, orderStateSchema, cancelLinesCoreSchema, cancelOrderCoreSchema, cancelLinesSchema, cancelOrderSchema, orderDependenciesSchema, type OrderRecord, type OrderDetail, type OrderAddition, type OrderDependencies, type OrderResult, type OrderList, type CancellationPreview, type OrderMeta, type AcceptedOrderCharge } from '../shared/order-contracts.js';
+import { createOrderSchema, saveOrderSchema, orderStateSchema, cancelLinesCoreSchema, cancelOrderCoreSchema, cancelLinesSchema, cancelOrderSchema, orderDependenciesSchema, type OrderRecord, type OrderDetail, type OrderAddition, type OrderDependencies, type OrderResult, type OrderList, type CancellationPreview, type OrderMeta, type AcceptedOrderCharge, type OrderDisposition } from '../shared/order-contracts.js';
+import { formatPaise } from '../shared/money.js';
 
 type State = { status: OrderRecord['status']; meta: OrderMeta; lines: { id: string; quantity: number; note: string }[]; charges: AcceptedOrderCharge[] };
 const at = (ctx: AuthContext) => ctx.now?.() ?? new Date().toISOString();
@@ -39,8 +40,10 @@ function stored(db: DatabaseSync, id: string) {
   return { header, revision, state: JSON.parse(String(revision.payload_json)) as State };
 }
 export const orderDependencies = (db: DatabaseSync, id: string) => dependencies(db, id);
-/** Order charges already on an issued invoice, from the immutable allocations (recorded as charge:<id>). */
-export const invoicedChargeIds = (db: DatabaseSync, orderId: string) => new Set(db.prepare("SELECT substr(line_ref,8) id FROM invoice_allocations WHERE order_id=? AND line_ref LIKE 'charge:%'").all(orderId).map(row => String(row.id)));
+/** Billed quantities per order line or charge:<id>, less what a credit note returned to the order. Items credited for good stay billed. */
+export const allocatedQuantities = (db: DatabaseSync, orderId: string) => new Map(db.prepare("SELECT line_ref,SUM(quantity)-COALESCE((SELECT SUM(l.quantity) FROM credit_lines l WHERE l.order_id=a.order_id AND l.line_ref=a.line_ref AND l.next='release'),0) n FROM invoice_allocations a WHERE order_id=? GROUP BY line_ref").all(orderId).map(row => [String(row.line_ref), Number(row.n)] as const).filter(([, n]) => n > 0));
+/** Order charges that are on an issued invoice and were not returned to the order by a credit note. */
+export const invoicedChargeIds = (db: DatabaseSync, orderId: string) => new Set([...allocatedQuantities(db, orderId).keys()].filter(ref => ref.startsWith('charge:')).map(ref => ref.slice(7)));
 function dependencies(db: DatabaseSync, id: string) { const row = db.prepare('SELECT version,payload_json FROM order_dependency_revisions WHERE order_id=? ORDER BY version DESC LIMIT 1').get(id); return { version: Number(row?.version ?? 0), work: row ? orderDependenciesSchema.parse(JSON.parse(String(row.payload_json))) : blankDependencies() }; }
 export function orderRecord(db: DatabaseSync, id: string): OrderRecord {
   const { header: h, revision: r, state } = stored(db, id); const work = dependencies(db, id).work;
@@ -92,16 +95,29 @@ function revision(db: DatabaseSync, config: Config, order: OrderRecord, command:
   db.prepare('INSERT INTO order_events(order_id,version,created_at) VALUES (?,?,?)').run(order.id, order.version, command.now!());
   sessionFacts(db, config, order, command); return { orderId: order.id, reference: order.reference, version: order.version };
 }
+/** What cancelling the whole order would leave behind, from actual kitchen, invoice, payment and refund records. */
+function orderDisposition(db: DatabaseSync, order: OrderRecord, work: OrderDependencies): OrderDisposition {
+  const money = db.prepare("SELECT (SELECT COALESCE(SUM(p.amount_paise),0) FROM payments p WHERE p.order_id=? AND (SELECT e.state FROM payment_events e WHERE e.payment_id=p.id ORDER BY e.version DESC LIMIT 1)='confirmed')-(SELECT COALESCE(SUM(r.amount_paise),0) FROM refunds r JOIN refund_events e ON e.refund_id=r.id AND e.state='completed' WHERE r.order_id=?) received").get(order.id, order.id)!;
+  return { sentUnits: order.lines.reduce((sum, line) => sum + line.sentQuantity, 0), billedUnits: order.lines.reduce((sum, line) => sum + line.allocatedQuantity, 0), balancePaise: integerSum(work.invoices.map(invoice => invoice.balancePaise)), receivedPaise: Number(money.received), refundPaise: work.refundPaise, pendingPayments: work.pendingPayments };
+}
 function cancellation(db: DatabaseSync, operation: 'cancel' | 'cancel-lines', payload: z.infer<typeof cancelOrderCoreSchema> | z.infer<typeof cancelLinesCoreSchema>, time: string): CancellationPreview {
   const order = current(db, payload.orderId, payload.expectedVersion); const config = baseCheck(db, payload, time, order), work = dependencies(db, order.id).work;
   const changes = 'changes' in payload ? payload.changes : order.lines.filter(line => line.quantity).map(line => ({ lineId: line.id, quantity: line.quantity }));
   if (new Set(changes.map(change => change.lineId)).size !== changes.length) throw new AppError('INVALID_REQUEST', 422, 'Choose each line once.');
   const checked = changes.map(change => { const line = order.lines.find(line => line.id === change.lineId); if (!line || change.quantity > line.quantity) throw new AppError('INVALID_REQUEST', 422, 'Cancel only a remaining quantity from this order.'); return { ...change, name: `${line.snapshot.item.name} / ${line.snapshot.variant.name}`, line }; });
   const blockers = [...(!work.verified ? ['Linked work verification is incomplete.'] : []), ...(checked.some(change => change.line.quantity - change.quantity < change.line.sentQuantity) ? ['Sent quantities require a kitchen amendment.'] : []), ...(checked.some(change => change.line.quantity - change.quantity < change.line.allocatedQuantity) ? ['Invoiced quantities require a financial correction.'] : [])];
-  if (operation === 'cancel' && (work.kots.length || work.invoices.length || work.payments.length || work.refunds.length || work.adjustments.length || work.unresolvedKitchen || work.pendingPayments || work.refundPaise || work.orderChargesAllocated)) blockers.push('Resolve linked kitchen and financial records through their correction workflow before cancelling the whole order.');
+  const disposition = operation === 'cancel' ? orderDisposition(db, order, work) : null;
+  // Finished tickets, credits and refunds stay linked and do not block; anything still open does.
+  if (disposition) {
+    if (disposition.balancePaise) blockers.push(`INR ${formatPaise(disposition.balancePaise)} is still charged on issued invoices. Credit them first.`);
+    if (disposition.pendingPayments) blockers.push('A UPI payment is waiting to be verified. Confirm it or mark it not received first.');
+    if (disposition.refundPaise) blockers.push(`INR ${formatPaise(disposition.refundPaise)} is still owed back to the customer. Complete the refund first.`);
+    else if (disposition.receivedPaise > 0) blockers.push(`INR ${formatPaise(disposition.receivedPaise)} was received for this order. Credit the invoice and refund it first.`);
+    if (blockers.length || work.unresolvedKitchen || work.orderChargesAllocated) blockers.push('Resolve linked kitchen and financial records through their correction workflow before cancelling the whole order.');
+  }
   const provisionalPaise = integerSum(checked.map(change => { const value = BigInt(unit(change.line)) * BigInt(change.quantity); if (value > BigInt(Number.MAX_SAFE_INTEGER)) throw new AppError('ORDER_LIMIT', 422, 'Cancellation exceeds the amount bounds.'); return Number(value); }).concat(operation === 'cancel' ? order.charges.map(charge => charge.pricePaise) : []));
   const token = createHash('sha256').update(JSON.stringify({ operation, payload, policy: config.value?.limits.unsentCancellationApproval ?? 'pending', dependencyVersion: dependencies(db, order.id).version, changes: checked.map(({ line, ...change }) => ({ ...change, snapshot: line.snapshot })), provisionalPaise })).digest('hex');
-  return { token, binding: { action: `order.${operation}`, entityId: `${order.id}:${token}`, entityVersion: order.version + 1, reason: payload.reason, amountPaise: provisionalPaise }, requiresApproval: config.value?.limits.unsentCancellationApproval !== 'none', blockers, provisionalPaise, changes: checked.map(({ line: _line, ...change }) => change) };
+  return { token, binding: { action: `order.${operation}`, entityId: `${order.id}:${token}`, entityVersion: order.version + 1, reason: payload.reason, amountPaise: provisionalPaise }, requiresApproval: config.value?.limits.unsentCancellationApproval !== 'none', blockers, provisionalPaise, disposition, changes: checked.map(({ line: _line, ...change }) => change) };
 }
 export function previewOrderCancellation(db: DatabaseSync, config: Config, token: string, csrf: string, raw: unknown, ctx: AuthContext) { access(db, config, token, ctx, false, csrf); const envelope = parse(z.object({ operation: z.enum(['cancel', 'cancel-lines']), payload: z.unknown() }).strict(), raw); const payload = parse(envelope.operation === 'cancel' ? cancelOrderCoreSchema : cancelLinesCoreSchema as z.ZodType<z.infer<typeof cancelOrderCoreSchema>>, envelope.payload); return cancellation(db, envelope.operation, payload, at(ctx)); }
 export function mutateOrder(db: DatabaseSync, config: Config, token: string, csrf: string, key: string, operation: string, raw: unknown, ctx: AuthContext): OrderResult {
@@ -161,14 +177,17 @@ export function listOrders(db: DatabaseSync, config: Config, token: string, filt
   return { orders: rows.slice(0, 50).map(row => { const state = JSON.parse(String(row.payload_json)) as State; return { id: String(row.id), reference: String(row.reference), kind: row.kind as OrderRecord['kind'], source: row.source as OrderRecord['source'], status: state.status, version: Number(row.version), updatedAt: String(row.created_at), units: state.lines.reduce((sum, line) => sum + line.quantity, 0) }; }), beforeOrdinal: rows.length > 50 ? Number(rows[49].ordinal) : null, cursor: orderCursor(db) };
 }
 /** Future kitchen/ledger commands must derive facts from authoritative records and call inside that same transaction. */
-export function recordOrderDependenciesInTransaction(db: DatabaseSync, config: Config, orderId: string, expectedOrderVersion: number, expectedDependencyVersion: number, raw: unknown, command: CommandContext, label = { action: 'dependency-recorded', reason: 'Authoritative linked work recorded.' }) {
+export function recordOrderDependenciesInTransaction(db: DatabaseSync, config: Config, orderId: string, expectedOrderVersion: number, expectedDependencyVersion: number, raw: unknown, command: CommandContext, label: { action: string; reason: string; credited?: boolean } = { action: 'dependency-recorded', reason: 'Authoritative linked work recorded.' }) {
   if (!db.isTransaction) throw new Error('Order dependency updates require a transaction.');
   const order = current(db, orderId, expectedOrderVersion), old = dependencies(db, orderId); const work = parse(orderDependenciesSchema, raw);
   if (old.version !== expectedDependencyVersion) throw new AppError('VERSION_CONFLICT', 409, 'Order dependencies changed.');
   if (!work.verified) throw new AppError('WORK_UNVERIFIED', 422, 'Unknown dependencies cannot be recorded as authoritative progress.');
   if (work.evidence === 'simulation' && config.environment === 'production') throw new AppError('TEST_CONFIGURATION_REJECTED', 403, 'Simulation cannot verify production work.');
   if (new Set(work.lineFacts.map(fact => fact.lineId)).size !== work.lineFacts.length || work.lineFacts.some(fact => { const line = order.lines.find(line => line.id === fact.lineId); return !line || fact.sentQuantity > line.quantity || fact.allocatedQuantity > line.quantity; })) throw new AppError('INVALID_WORK', 422, 'Linked quantities must fit accepted remaining lines.');
-  if (old.work.lineFacts.some(previous => { const next = work.lineFacts.find(next => next.lineId === previous.lineId); return (next?.sentQuantity ?? 0) < previous.sentQuantity || (next?.allocatedQuantity ?? 0) < previous.allocatedQuantity; }) || (old.work.orderChargesAllocated && !work.orderChargesAllocated)) throw new AppError('CORRECTION_REQUIRED', 409, 'Sent or allocated quantities require the later explicit amendment/correction workflow.');
+  // Billed quantities go down only to what the issued invoices and credit notes themselves add up to.
+  const allocated = label.credited ? allocatedQuantities(db, orderId) : null;
+  if (allocated && (work.lineFacts.some(fact => fact.allocatedQuantity !== (allocated.get(fact.lineId) ?? 0)) || work.orderChargesAllocated !== invoicedChargeIds(db, orderId).size > 0)) throw new AppError('INVALID_WORK', 422, 'Billed quantities must match the invoices and credit notes.');
+  if (old.work.lineFacts.some(previous => { const next = work.lineFacts.find(next => next.lineId === previous.lineId); return (next?.sentQuantity ?? 0) < previous.sentQuantity || (!allocated && (next?.allocatedQuantity ?? 0) < previous.allocatedQuantity); }) || (!allocated && old.work.orderChargesAllocated && !work.orderChargesAllocated)) throw new AppError('CORRECTION_REQUIRED', 409, 'Sent or allocated quantities require the later explicit amendment/correction workflow.');
   if (work.unresolvedKitchen > work.lineFacts.reduce((sum, fact) => sum + fact.sentQuantity, 0)) throw new AppError('INVALID_WORK', 422, 'Unresolved kitchen quantities must fit linked sent quantities.');
   for (const key of ['kots', 'payments', 'refunds', 'adjustments'] as const) if (new Set(work[key]).size !== work[key].length || old.work[key].some(id => !work[key].includes(id))) throw new AppError('LINK_IDENTITY_CONFLICT', 409, 'Original linked record identities must be retained.');
   if (new Set(work.invoices.map(invoice => invoice.id)).size !== work.invoices.length || old.work.invoices.some(invoice => !work.invoices.some(next => next.id === invoice.id && next.number === invoice.number))) throw new AppError('LINK_IDENTITY_CONFLICT', 409, 'Original invoice identities must be retained.');

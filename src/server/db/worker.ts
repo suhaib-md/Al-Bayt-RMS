@@ -15,6 +15,7 @@ import { readKitchen, kitchenOperation, kitchenOutcome } from '../kitchen.js';
 import { recoverInterruptedPrints, claimPrintJob, finishPrintJob, printCursor, type AdapterResult } from '../printing.js';
 import { readBackups, backupOperation, backupTick, externalWork, finishExternalWork, recoverInterruptedBackups, type DestinationProbe } from '../backup.js';
 import type { ExternalResult } from '../../shared/backup-contracts.js';
+import { correctionOperation, correctionOutcome, previewCredit, readInvoiceCorrections } from '../corrections.js';
 import { paymentOperation, paymentOutcome, paymentReview, readInvoicePayments } from '../payments.js';
 import { billingOperation, billingOutcome, listInvoices, previewBill, readInvoice } from '../invoicing.js';
 import {
@@ -49,6 +50,10 @@ async function execute(message: Message) {
     case 'paymentOutcome': return paymentOutcome(db, config, token(message), String(message.requestKey), context(message));
     case 'invoicePayments': return readInvoicePayments(db, config, token(message), String(message.invoiceId), context(message));
     case 'paymentReview': return paymentReview(db, config, token(message), context(message));
+    case 'correctionOperation': return retryBusy(() => correctionOperation(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
+    case 'correctionOutcome': return correctionOutcome(db, config, token(message), String(message.requestKey), context(message));
+    case 'invoiceCorrections': return readInvoiceCorrections(db, config, token(message), String(message.invoiceId), context(message));
+    case 'creditPreview': return previewCredit(db, config, token(message), csrf(message), message.input, context(message));
     case 'billingPreview': return retryBusy(() => previewBill(db, config, token(message), csrf(message), message.input, context(message)));
     case 'billingOperation': return retryBusy(() => billingOperation(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
     case 'billingOutcome': return billingOutcome(db, config, token(message), String(message.requestKey), context(message));

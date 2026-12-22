@@ -9,12 +9,13 @@ const businessDayFixture = process.argv.includes('--business-day');
 const tablesFixture = process.argv.includes('--tables');
 const sessionsFixture = process.argv.includes('--sessions');
 const backupFixture = process.argv.includes('--backup');
-const paymentsFixture = process.argv.includes('--payments');
+const correctionsFixture = process.argv.includes('--corrections');
+const paymentsFixture = process.argv.includes('--payments') || correctionsFixture;
 const billsFixture = process.argv.includes('--bills') || paymentsFixture;
 const kitchenFixture = process.argv.includes('--kitchen') || backupFixture || billsFixture;
 const ordersFixture = process.argv.includes('--orders') || kitchenFixture;
 const orderEvidence = {};
-process.env.RMS_PORT = paymentsFixture ? '14320' : billsFixture ? '14319' : backupFixture ? '14318' : kitchenFixture ? '14317' : ordersFixture ? '14316' : sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
+process.env.RMS_PORT = correctionsFixture ? '14321' : paymentsFixture ? '14320' : billsFixture ? '14319' : backupFixture ? '14318' : kitchenFixture ? '14317' : ordersFixture ? '14316' : sessionsFixture ? '14315' : tablesFixture ? '14314' : businessDayFixture ? '14313' : catalogueFixture ? '14312' : '14311';
 process.env.RMS_DATABASE_PATH = join(directory, 'training.sqlite');
 process.env.RMS_MAINTENANCE = 'false';
 // The separate destination folder is deliberately absent at start so the suite can connect and disconnect it.
@@ -44,7 +45,7 @@ try {
     if(kitchenFixture)settings.printing={counter:'TEST counter simulator',kitchen:'TEST kitchen simulator',mode:'simulated',kotCopies:1,billCopies:1,paperColumns:32,simulatedOutcome:'uncertain'};
     settings.financial = { ...settings.financial, status: 'test', registration: 'unregistered', priceBasis: 'exclusive', rounding: 'nearest-paise', roundingTie: 'half-up', profiles: [{ id: 'test-zero', label: 'TEST explicit zero', components: [{ label: 'TEST zero', rateBps: 0 }] }] };
     // Bills: a registered TEST 5% profile (2.5% + 2.5%), TEST identity and numbering, and operator discount limits of 50.00 or 10%. None of it is client configuration.
-    if (billsFixture) { settings.financial = { ...settings.financial, registration: 'registered', registrationNumber: 'TEST-REG-0001', profiles: [...settings.financial.profiles, { id: 'test-gst5', label: 'TEST GST 5%', components: [{ label: 'TEST CGST', rateBps: 250 }, { label: 'TEST SGST', rateBps: 250 }] }] }; settings.identity = { name: 'TEST Al Bayt Kitchen', address: 'TEST 1 Market Road, Kochi', phone: '+910000000000', email: null, receiptText: 'TEST Thank you for dining with us', halalText: null }; settings.limits.operatorDiscountPaise = 5000; settings.limits.operatorDiscountBps = 1000; settings.invoicing = { prefix: 'TEST', firstNumber: 1, yearStartMonth: 4 }; settings.printing.simulatedOutcome = 'accepted'; if (paymentsFixture) settings.printing.cashDrawer = 'simulated'; }
+    if (billsFixture) { settings.financial = { ...settings.financial, registration: 'registered', registrationNumber: 'TEST-REG-0001', profiles: [...settings.financial.profiles, { id: 'test-gst5', label: 'TEST GST 5%', components: [{ label: 'TEST CGST', rateBps: 250 }, { label: 'TEST SGST', rateBps: 250 }] }] }; settings.identity = { name: 'TEST Al Bayt Kitchen', address: 'TEST 1 Market Road, Kochi', phone: '+910000000000', email: null, receiptText: 'TEST Thank you for dining with us', halalText: null }; settings.limits.operatorDiscountPaise = 5000; settings.limits.operatorDiscountBps = 1000; settings.invoicing = { prefix: 'TEST', firstNumber: 1, yearStartMonth: 4 }; settings.printing.simulatedOutcome = 'accepted'; if (paymentsFixture) settings.printing.cashDrawer = 'simulated'; if (correctionsFixture) settings.invoicing.creditPrefix = 'TCN'; }
     const context = fixtureContext('catalogue-settings'); const reason = 'TEST catalogue browser tax profile';
     const grant = grantApproval(db, config, owner, owner.staff.loginId, ownerCredential, { action: 'settings.update', entityId: 'restaurant-settings', entityVersion: 1, reason }, context);
     saveSettings(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { expectedVersion: 0, effectiveAt: null, settings, reason, approvalToken: grant.approvalToken }, context);
@@ -89,5 +90,5 @@ try {
   }
   logout(db, owner.sessionToken, fixtureContext('fixture-signout'));
 } finally { db.close(); }
-writeFileSync(resolve(`data/browser-checks/${paymentsFixture ? 'payments-' : billsFixture ? 'bills-' : backupFixture ? 'backup-' : kitchenFixture ? 'kitchen-' : ordersFixture ? 'orders-' : sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential, ...orderEvidence, ...backupEvidence }) + '\n', { mode: 0o600 });
+writeFileSync(resolve(`data/browser-checks/${correctionsFixture ? 'corrections-' : paymentsFixture ? 'payments-' : billsFixture ? 'bills-' : backupFixture ? 'backup-' : kitchenFixture ? 'kitchen-' : ordersFixture ? 'orders-' : sessionsFixture ? 'sessions-' : tablesFixture ? 'tables-' : businessDayFixture ? 'business-day-' : catalogueFixture ? 'catalogue-' : ''}credentials.json`), JSON.stringify({ ownerCredential, ...orderEvidence, ...backupEvidence }) + '\n', { mode: 0o600 });
 await import('../dist/server/src/server/index.js');

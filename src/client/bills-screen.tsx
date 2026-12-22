@@ -4,6 +4,7 @@ import type { BillingResult, InvoiceDetail, InvoiceList } from '../shared/billin
 import { formatPaise } from '../shared/money';
 import { api, ApiError } from './api';
 import { Modal } from './modal';
+import { CorrectionDialog } from './correction-dialog';
 import { PaymentDialog, SettlementBadge } from './payment-dialog';
 import { PaymentReviewPanel } from './payment-review';
 
@@ -17,7 +18,7 @@ const printLabels: Record<string, string> = { pending: 'Pending delivery', sendi
 export function BillsScreen({ session, connected, visible, onSessionChanged, onActivity }: { session: SessionView; connected: boolean; visible: boolean; onSessionChanged: () => void; onActivity: (state: { dirty: boolean; busy: boolean }) => void }) {
   const [list, setList] = useState<InvoiceList | null>(null), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [fields, setFields] = useState<Record<string, string>>({});
   const [query, setQuery] = useState(''), [day, setDay] = useState(''), [status, setStatus] = useState('all'), [applied, setApplied] = useState({ query: '', day: '', status: 'all' });
-  const [section, setSection] = useState<'invoices' | 'payments'>('invoices'), [paying, setPaying] = useState<string | null>(null), [paidVersion, setPaidVersion] = useState(0), [reviewing, setReviewing] = useState({ dirty: false, busy: false });
+  const [section, setSection] = useState<'invoices' | 'payments'>('invoices'), [paying, setPaying] = useState<string | null>(null), [correcting, setCorrecting] = useState<string | null>(null), [paidVersion, setPaidVersion] = useState(0), [reviewing, setReviewing] = useState({ dirty: false, busy: false });
   const [detail, setDetail] = useState<InvoiceDetail | null>(null), [reason, setReason] = useState(''), [confirmed, setConfirmed] = useState(false);
   const [attempt, setAttempt] = useState<Intent | null>(heldDuplicates.get(session.staff.id) ?? null);
   // The row button is disabled while the invoice loads, so focus is returned to it explicitly on close.
@@ -36,7 +37,7 @@ export function BillsScreen({ session, connected, visible, onSessionChanged, onA
     catch (caught) { report(caught); } finally { setLoading(false); }
   }
   useEffect(() => { void load(); }, []);
-  useEffect(() => { onActivity({ dirty: (!!detail && (!!reason || confirmed)) || !!paying || reviewing.dirty, busy: busy || !!attempt || reviewing.busy }); }, [detail, reason, confirmed, busy, attempt, paying, reviewing, onActivity]);
+  useEffect(() => { onActivity({ dirty: (!!detail && (!!reason || confirmed)) || !!paying || !!correcting || reviewing.dirty, busy: busy || !!attempt || reviewing.busy }); }, [detail, reason, confirmed, busy, attempt, paying, correcting, reviewing, onActivity]);
   useEffect(() => {
     const update = () => { if (visible && connected && !detail && !latch.current) void load(); };
     window.addEventListener('rms:orders-changed', update); window.addEventListener('rms:kitchen-changed', update);
@@ -73,14 +74,15 @@ export function BillsScreen({ session, connected, visible, onSessionChanged, onA
   }
   function close() { if (busy) return; if (!attempt && (reason || confirmed) && !window.confirm('Close and discard this duplicate request?')) return; setDetail(null); if (!attempt) { setReason(''); setConfirmed(false); } setError(''); requestAnimationFrame(() => { if (opener.current?.isConnected) opener.current.focus(); }); }
 
-  const payment = <PaymentDialog invoiceId={paying} session={session} connected={connected} onSessionChanged={onSessionChanged} onClose={() => { setPaying(null); if (opener.current?.isConnected) requestAnimationFrame(() => opener.current?.focus()); }} onChanged={() => { setPaidVersion(version => version + 1); void load(); }} />;
+  const correct = (id: string) => { if (!detail && !paying) opener.current = document.activeElement as HTMLElement | null; setDetail(null); setPaying(null); setReason(''); setConfirmed(false); setError(''); setNotice(''); setCorrecting(id); };
+  const payment = <><CorrectionDialog invoiceId={correcting} session={session} connected={connected} onSessionChanged={onSessionChanged} onClose={() => { setCorrecting(null); if (opener.current?.isConnected) requestAnimationFrame(() => opener.current?.focus()); }} onChanged={() => { setPaidVersion(version => version + 1); void load(); }} /><PaymentDialog invoiceId={paying} onCorrections={correct} session={session} connected={connected} onSessionChanged={onSessionChanged} onClose={() => { setPaying(null); if (opener.current?.isConnected) requestAnimationFrame(() => opener.current?.focus()); }} onChanged={() => { setPaidVersion(version => version + 1); void load(); }} /></>;
   const pay = (id: string) => { if (!detail) opener.current = document.activeElement as HTMLElement | null; setDetail(null); setReason(''); setConfirmed(false); setError(''); setNotice(''); setPaying(id); };
   const tabs = <div className="payment-methods" role="group" aria-label="Bills sections"><button className="ab-chip" aria-pressed={section === 'invoices'} disabled={reviewing.busy} onClick={() => { if (reviewing.dirty && !window.confirm('Leave this section and discard what you typed?')) return; setReviewing({ dirty: false, busy: false }); setSection('invoices'); }}>Invoices</button><button className="ab-chip" aria-pressed={section === 'payments'} disabled={!!detail} onClick={() => setSection('payments')}>Payments to check</button></div>;
-  if (section === 'payments') return <div className="bills-screen">{tabs}<PaymentReviewPanel session={session} connected={connected} visible={visible} version={paidVersion} onOpen={id => pay(id)} onSessionChanged={onSessionChanged} onActivity={setReviewing} />{payment}</div>;
+  if (section === 'payments') return <div className="bills-screen">{tabs}<PaymentReviewPanel session={session} connected={connected} visible={visible} version={paidVersion} onOpen={id => pay(id)} onCorrections={correct} onSessionChanged={onSessionChanged} onActivity={setReviewing} />{payment}</div>;
   return <section className="bills-screen" aria-label="Issued invoices" aria-busy={loading || busy}>
     {tabs}
     <div className="section-heading"><h2 className="ab-panel-title">Issued invoices</h2><button className="ab-btn" disabled={loading || busy || !connected} onClick={() => { void load(); }}>Reload invoices</button></div>
-    <p>Invoices are issued from an order in POS. Issued invoices cannot be edited; reprints keep the original number and are marked DUPLICATE. An invoice is paid only when its confirmed payments cover it.</p>
+    <p>Invoices are issued from an order in POS. Issued invoices cannot be edited; reprints keep the original number and are marked DUPLICATE. An invoice is paid only when its confirmed payments cover it. Mistakes on an issued invoice are corrected with a credit note.</p>
     {!connected && <div className="ab-banner" role="status">Disconnected. The list may be out of date and duplicates cannot be queued. Reconnect and reload.</div>}
     {error && !detail && <div className="ab-banner staff-error" role="alert" ref={alert} tabIndex={-1}>{error}</div>}
     {notice && !detail && <p className="result-banner" role="status">{notice}</p>}
@@ -88,10 +90,10 @@ export function BillsScreen({ session, connected, visible, onSessionChanged, onA
     <form className="ab-panel bills-filters" aria-label="Invoice filters" onSubmit={event => { event.preventDefault(); void load({ query, day, status }); }}>
       <div className="ab-field"><label htmlFor="bills-search">Invoice number or order reference</label><input id="bills-search" className="ab-input" maxLength={40} value={query} aria-invalid={!!fields.query} onChange={event => setQuery(event.target.value)} /></div>
       <div className="ab-field"><label htmlFor="bills-day">Business day</label><input id="bills-day" className="ab-input" type="date" value={day} aria-invalid={!!fields.tradingDate} onChange={event => setDay(event.target.value)} /></div>
-      <div className="ab-field"><label htmlFor="bills-status">Payment status</label><select id="bills-status" className="ab-input" value={status} onChange={event => setStatus(event.target.value)}><option value="all">All</option><option value="outstanding">Balance due</option><option value="pending">UPI awaiting verification</option><option value="paid">Paid</option></select></div>
+      <div className="ab-field"><label htmlFor="bills-status">Payment status</label><select id="bills-status" className="ab-input" value={status} onChange={event => setStatus(event.target.value)}><option value="all">All</option><option value="outstanding">Balance due</option><option value="pending">UPI awaiting verification</option><option value="paid">Paid</option><option value="credited">With credit notes</option><option value="refund-due">Refund not finished</option></select></div>
       <div className="form-actions"><button className="ab-btn ab-btn--primary" type="submit" disabled={loading || !connected}>Apply filters</button><button className="ab-btn" type="button" disabled={loading || (!filtered && !query && !day && status === 'all')} onClick={clearFilters}>Clear filters</button></div>
     </form>
-    <p role="status" className="bills-count">{loading ? 'Loading invoices…' : list ? `${list.invoices.length}${list.beforeOrdinal ? '+' : ''} invoice${list.invoices.length === 1 ? '' : 's'} shown${filtered ? ` · filtered${applied.query ? ` by “${applied.query}”` : ''}${applied.day ? ` on ${applied.day}` : ''}${applied.status !== 'all' ? ` · ${{ outstanding: 'balance due', pending: 'UPI awaiting verification', paid: 'paid' }[applied.status]}` : ''}` : ' · newest first'}` : ''}</p>
+    <p role="status" className="bills-count">{loading ? 'Loading invoices…' : list ? `${list.invoices.length}${list.beforeOrdinal ? '+' : ''} invoice${list.invoices.length === 1 ? '' : 's'} shown${filtered ? ` · filtered${applied.query ? ` by “${applied.query}”` : ''}${applied.day ? ` on ${applied.day}` : ''}${applied.status !== 'all' ? ` · ${{ outstanding: 'balance due', pending: 'UPI awaiting verification', paid: 'paid', credited: 'with credit notes', 'refund-due': 'refund not finished' }[applied.status]}` : ''}` : ' · newest first'}` : ''}</p>
     {list && !list.invoices.length && !loading && <div className="ab-panel empty-panel"><p>{filtered ? 'No invoices match these filters.' : 'No invoices have been issued yet. Issue one from an order in POS.'}</p>{filtered && <button className="ab-btn" onClick={clearFilters}>Clear filters</button>}</div>}
     {!!list?.invoices.length && <div className="ab-panel bills-table"><table className="ab-table"><caption className="sr-live">Issued invoices, newest first</caption>
       <thead><tr><th scope="col">Invoice</th><th scope="col">Order</th><th scope="col">Table or takeaway</th><th scope="col">Issued</th><th scope="col" className="num">Amount</th><th scope="col">Status</th><th scope="col"><span className="sr-live">Action</span></th></tr></thead>
@@ -100,9 +102,9 @@ export function BillsScreen({ session, connected, visible, onSessionChanged, onA
         <td data-label="Order">{invoice.orderReference}</td>
         <td data-label="Table or takeaway">{invoice.destination}</td>
         <td data-label="Issued">{when(invoice.issuedAt)}<span className="bill-part">{invoice.issuedBy}</span></td>
-        <td data-label="Amount" className="num ab-money">{money(invoice.payablePaise)}{invoice.settlement !== 'paid' && invoice.confirmedPaise > 0 && <span className="bill-part">{money(invoice.balancePaise)} due</span>}</td>
-        <td data-label="Status"><span className="bill-badges"><SettlementBadge settlement={invoice.settlement} />{invoice.pendingPaise > 0 && <span className="ab-badge" data-tone="warning">UPI awaiting verification</span>}{invoice.origin === 'test' && <span className="ab-badge">TEST</span>}</span></td>
-        <td data-label="Action"><span className="payment-row-actions">{invoice.settlement !== 'paid' && <button className="ab-btn" disabled={busy || !connected} aria-label={`Take payment for ${invoice.number}`} onClick={() => pay(invoice.id)}>Take payment</button>}<button className="ab-btn" disabled={busy || !connected} aria-label={`View invoice ${invoice.number}`} onClick={() => { void open(invoice.id); }}>View invoice</button></span></td>
+        <td data-label="Amount" className="num ab-money">{money(invoice.payablePaise)}{invoice.creditedPaise > 0 && <span className="bill-part">{money(invoice.creditedPaise)} credited</span>}{invoice.settlement === 'part-paid' && invoice.confirmedPaise > 0 && <span className="bill-part">{money(invoice.balancePaise)} due</span>}</td>
+        <td data-label="Status"><span className="bill-badges"><SettlementBadge settlement={invoice.settlement} />{invoice.pendingPaise > 0 && <span className="ab-badge" data-tone="warning">UPI awaiting verification</span>}{invoice.refundDuePaise > 0 && <span className="ab-badge" data-tone="warning">Refund owed</span>}{invoice.origin === 'test' && <span className="ab-badge">TEST</span>}</span></td>
+        <td data-label="Action"><span className="payment-row-actions">{invoice.balancePaise > 0 && <button className="ab-btn" disabled={busy || !connected} aria-label={`Take payment for ${invoice.number}`} onClick={() => pay(invoice.id)}>Take payment</button>}<button className="ab-btn" disabled={busy || !connected} aria-label={`View invoice ${invoice.number}`} onClick={() => { void open(invoice.id); }}>View invoice</button></span></td>
       </tr>)}</tbody></table></div>}
     {list?.beforeOrdinal && <button className="ab-btn" disabled={loading || busy} onClick={() => { void load(applied, list.beforeOrdinal!); }}>Earlier invoices</button>}
 
@@ -111,8 +113,9 @@ export function BillsScreen({ session, connected, visible, onSessionChanged, onA
         <p id="invoice-detail-description">Issued {when(detail.issuedAt)} by {detail.issuedBy} · {detail.destination} · order {detail.orderReference}{detail.split ? ` · bill ${detail.split.index} of ${detail.split.count}` : ''}.</p>
         {error && <div className="ab-banner staff-error" role="alert" tabIndex={-1}>{error}</div>}
         {notice && <p className="result-banner" role="status">{notice}</p>}
-        <div className="bill-due"><span>Amount due</span><strong className="ab-money">{money(detail.balancePaise)}</strong><SettlementBadge settlement={detail.settlement} />{detail.pendingPaise > 0 && <span className="ab-badge" data-tone="warning">UPI awaiting verification</span>}{detail.origin === 'test' && <span className="ab-badge">TEST · not for trading</span>}</div>
-        <button className="ab-btn" disabled={busy || !!attempt || !connected} onClick={() => pay(detail.id)}>{detail.settlement === 'paid' ? 'View payments' : 'Take payment'}</button>
+        <div className="bill-due"><span>{detail.refundDuePaise ? 'Owed back to the customer' : 'Amount due'}</span><strong className="ab-money">{money(detail.refundDuePaise || detail.balancePaise)}</strong><SettlementBadge settlement={detail.settlement} />{detail.pendingPaise > 0 && <span className="ab-badge" data-tone="warning">UPI awaiting verification</span>}{detail.origin === 'test' && <span className="ab-badge">TEST · not for trading</span>}</div>
+        <button className="ab-btn" disabled={busy || !!attempt || !connected} onClick={() => pay(detail.id)}>{detail.balancePaise ? 'Take payment' : 'View payments'}</button>
+        <button className="ab-btn" disabled={busy || !!attempt || !connected} onClick={() => correct(detail.id)}>Credits and refunds</button>
         <h3 className="ab-panel-title">Invoice as issued</h3>
         <pre className="kitchen-output bill-output" aria-label={`Invoice ${detail.number} as issued`}>{detail.text}</pre>
         <h3 className="ab-panel-title">Print history</h3>

@@ -179,9 +179,15 @@ export function creditLine(calculation: BillCalculation, lineId: string, already
     const line = calculation.lines.find(l => l.id === lineId);
     if (!line || !Number.isInteger(alreadyCredited) || !Number.isInteger(quantity) || alreadyCredited < 0 || quantity < 1 || alreadyCredited + quantity > line.quantity) throw fail('CREDIT_EXCEEDS_REMAINING', 'Credit only quantities that remain on the original line.');
     const slice = (total: number) => cumulativeShare(BigInt(total), alreadyCredited + quantity, line.quantity) - cumulativeShare(BigInt(total), alreadyCredited, line.quantity);
-    const gross = slice(line.grossPaise), discount = slice(line.discountPaise);
-    const components = line.groups.flatMap(group => group.components.map(c => ({ profileId: group.profileId, label: c.label, rateBps: c.rateBps, taxPaise: toPaise(slice(c.taxPaise)) })));
-    const tax = components.reduce((n, c) => n + c.taxPaise, 0), taxable = calculation.financial.priceBasis === 'exclusive' ? gross - discount : gross - discount - BigInt(tax);
-    return { lineId, quantity, grossPaise: toPaise(gross), discountPaise: toPaise(discount), taxablePaise: toPaise(taxable), taxPaise: tax, totalPaise: toPaise(taxable + BigInt(tax)), components };
+    let gross = 0n, discount = 0n, taxable = 0n;
+    // Each tax profile is shared on its own so the credited tax always belongs to a credited taxable amount.
+    const groups = line.groups.map(group => {
+      const groupGross = slice(group.grossPaise), groupDiscount = slice(group.discountPaise), components = group.components.map(c => ({ label: c.label, rateBps: c.rateBps, taxPaise: toPaise(slice(c.taxPaise)) }));
+      const groupTaxable = groupGross - groupDiscount - (calculation.financial.priceBasis === 'exclusive' ? 0n : BigInt(components.reduce((n, c) => n + c.taxPaise, 0)));
+      gross += groupGross; discount += groupDiscount; taxable += groupTaxable;
+      return { profileId: group.profileId, profileLabel: group.profileLabel, taxablePaise: toPaise(groupTaxable), components };
+    });
+    const components = groups.flatMap(group => group.components.map(c => ({ profileId: group.profileId, ...c }))), tax = components.reduce((n, c) => n + c.taxPaise, 0);
+    return { lineId, quantity, grossPaise: toPaise(gross), discountPaise: toPaise(discount), taxablePaise: toPaise(taxable), taxPaise: tax, totalPaise: toPaise(taxable + BigInt(tax)), components, groups };
   });
 }

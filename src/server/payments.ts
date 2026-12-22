@@ -6,7 +6,8 @@ import { consumeApprovalInTransaction, readSession, validateCsrf, type AuthConte
 import { appendAudit, executeCommand, type CommandContext } from './db/commands.js';
 import { AppError } from './errors.js';
 import { invoiceSummary, orderInvoices } from './invoicing.js';
-import { invoicedChargeIds, orderDependencies, orderRecord, recordOrderDependenciesInTransaction } from './orders.js';
+import { invoicedChargeIds, orderDependencies, orderRecord } from './orders.js';
+import { claimedRefundPaise, linkLedgerInTransaction, openRefunds, position, refundsDue } from './ledger.js';
 import { cashSchema, confirmSchema, differenceSchema, drawerBinding, drawerSchema, exceptionNoteSchema, rejectSchema, reuseBinding, reversalBinding, reverseSchema, upiSchema, type DayTotals, type InvoicePayments, type OrderCompletion, type PaymentEvent, type PaymentException, type PaymentRecord, type PaymentResult, type PaymentReview, type PaymentState, type ReferenceUse, type UpiChannel } from '../shared/payment-contracts.js';
 import type { ApprovalBinding, SessionView } from '../shared/auth-contracts.js';
 import type { RestaurantSettings } from '../shared/settings-contracts.js';
@@ -21,11 +22,11 @@ function access(db: DatabaseSync, config: Config, token: string, ctx: AuthContex
   if (write && config.environment === 'production') throw new AppError('ACTIVATION_REQUIRED', 403, 'Complete production activation before recording payments.');
   return actor;
 }
-const activeDay = (db: DatabaseSync) => { const row = db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get(); return row ? String(row.day_id) : null; };
+export const activeDay = (db: DatabaseSync) => { const row = db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get(); return row ? String(row.day_id) : null; };
 /** Development proposal pending Q11/Q34: only the owner verifies UPI until the owner allows operators to. */
-const mayVerify = (actor: SessionView, settings: RestaurantSettings | null) => actor.staff.role === 'owner' || settings?.limits.upiVerifier === 'operator';
+export const mayVerify = (actor: SessionView, settings: RestaurantSettings | null) => actor.staff.role === 'owner' || settings?.limits.upiVerifier === 'operator';
 /** Only the labelled TEST simulation exists; no drawer hardware is selected (DEC-02). */
-const drawerMode = (settings: RestaurantSettings | null): 'none' | 'simulated' => settings?.printing.mode === 'simulated' && settings.printing.cashDrawer === 'simulated' ? 'simulated' : 'none';
+export const drawerMode = (settings: RestaurantSettings | null): 'none' | 'simulated' => settings?.printing.mode === 'simulated' && settings.printing.cashDrawer === 'simulated' ? 'simulated' : 'none';
 
 const latest = '(SELECT e.state FROM payment_events e WHERE e.payment_id=p.id ORDER BY e.version DESC LIMIT 1)';
 const effectiveReference = '(SELECT COALESCE(p.reference,(SELECT e.reference FROM payment_events e WHERE e.payment_id=p.id AND e.reference IS NOT NULL ORDER BY e.version LIMIT 1)))';
@@ -46,19 +47,10 @@ function toPayment(db: DatabaseSync, row: Record<string, unknown>): PaymentRecor
   return {
     id, invoiceId: String(row.invoice_id), invoiceNumber: String(row.invoice_number), orderId: String(row.order_id), orderReference: String(row.order_reference), method: row.method as PaymentRecord['method'], amountPaise: Number(row.amount_paise),
     tenderedPaise: row.tendered_paise === null ? null : Number(row.tendered_paise), changePaise: row.change_paise === null ? null : Number(row.change_paise), reference, state: last.state, version: last.version,
-    recordedAt: String(row.created_at), recordedBy: String(row.recorded_by), confirmedAt: confirmed?.at ?? null, confirmedBy: confirmed?.by ?? null, channel: confirmed?.channel ?? null, replacesId, replacedById: row.replaced_by ? String(row.replaced_by) : null, referenceUses: referenceUses(db, reference, id, replacesId), history,
+    recordedAt: String(row.created_at), recordedBy: String(row.recorded_by), confirmedAt: confirmed?.at ?? null, confirmedBy: confirmed?.by ?? null, channel: confirmed?.channel ?? null, refundPaise: claimedRefundPaise(db, id), replacesId, replacedById: row.replaced_by ? String(row.replaced_by) : null, referenceUses: referenceUses(db, reference, id, replacesId), history,
   };
 }
-function payment(db: DatabaseSync, id: string) { const row = db.prepare(`${paymentSql} WHERE p.id=?`).get(id); if (!row) throw new AppError('NOT_FOUND', 404, 'Payment not found.'); return toPayment(db, row); }
-
-/** Balance from eligible postings: the issued amount less confirmed payments that were not reversed. */
-function position(db: DatabaseSync, invoiceId: string) {
-  const row = db.prepare(`SELECT i.order_id,i.number,i.payable_paise,(SELECT COUNT(*) FROM payment_events e JOIN payments p ON p.id=e.payment_id WHERE p.invoice_id=i.id) version,
-    (SELECT COALESCE(SUM(p.amount_paise),0) FROM payments p WHERE p.invoice_id=i.id AND ${latest}='confirmed') confirmed,(SELECT COALESCE(SUM(p.amount_paise),0) FROM payments p WHERE p.invoice_id=i.id AND ${latest}='pending') pending FROM invoices i WHERE i.id=?`).get(invoiceId);
-  if (!row) throw new AppError('NOT_FOUND', 404, 'Invoice not found.');
-  const confirmedPaise = Number(row.confirmed), pendingPaise = Number(row.pending), balancePaise = Number(row.payable_paise) - confirmedPaise;
-  return { invoiceId, orderId: String(row.order_id), number: String(row.number), paymentVersion: Number(row.version), confirmedPaise, pendingPaise, balancePaise, availablePaise: balancePaise - pendingPaise };
-}
+export function paymentRecord(db: DatabaseSync, id: string) { const row = db.prepare(`${paymentSql} WHERE p.id=?`).get(id); if (!row) throw new AppError('NOT_FOUND', 404, 'Payment not found.'); return toPayment(db, row); }
 
 const exceptionSql = 'SELECT x.*,s.display_name opened_by,i.number invoice_number,p.amount_paise FROM payment_exceptions x JOIN staff s ON s.id=x.actor_id LEFT JOIN payments p ON p.id=x.payment_id LEFT JOIN invoices i ON i.id=p.invoice_id';
 const exceptionState = '(SELECT v.state FROM payment_exception_events v WHERE v.exception_id=x.id ORDER BY v.version DESC LIMIT 1)';
@@ -84,18 +76,20 @@ export function orderCompletion(db: DatabaseSync, orderId: string): OrderComplet
 export function readInvoicePayments(db: DatabaseSync, config: Config, token: string, invoiceId: string, ctx: AuthContext): InvoicePayments {
   const actor = access(db, config, token, ctx); parse(z.string().uuid(), invoiceId);
   const p = position(db, invoiceId), settings = current(db, time(ctx));
-  return { invoice: invoiceSummary(db, invoiceId), paymentVersion: p.paymentVersion, confirmedPaise: p.confirmedPaise, pendingPaise: p.pendingPaise, balancePaise: p.balancePaise, availablePaise: p.availablePaise, payments: db.prepare(`${paymentSql} WHERE p.invoice_id=? ORDER BY p.ordinal`).all(invoiceId).map(row => toPayment(db, row)), siblings: orderInvoices(db, p.orderId).map(({ id, number, balancePaise, pendingPaise }) => ({ id, number, balancePaise, pendingPaise })), completion: orderCompletion(db, p.orderId), canVerifyUpi: mayVerify(actor, settings), dayOpen: !!activeDay(db), drawer: drawerMode(settings) };
+  return { invoice: invoiceSummary(db, invoiceId), paymentVersion: p.ledgerVersion, confirmedPaise: p.confirmedPaise, pendingPaise: p.pendingPaise, balancePaise: p.balancePaise, creditedPaise: p.creditedPaise, refundedPaise: p.refundedPaise, refundDuePaise: p.refundDuePaise, openRefundPaise: p.openRefundPaise, availablePaise: p.availablePaise, payments: db.prepare(`${paymentSql} WHERE p.invoice_id=? ORDER BY p.ordinal`).all(invoiceId).map(row => toPayment(db, row)), siblings: orderInvoices(db, p.orderId).map(({ id, number, balancePaise, pendingPaise }) => ({ id, number, balancePaise, pendingPaise })), completion: orderCompletion(db, p.orderId), canVerifyUpi: mayVerify(actor, settings), dayOpen: !!activeDay(db), drawer: drawerMode(settings) };
 }
 
-/** Net takings by the day each posting happened, so a later correction counts in the day it was made. */
+/** By the day each posting happened, so a later correction, credit or refund counts in the day it was made. */
 function dayTotals(db: DatabaseSync, dayId: string): DayTotals {
   const net = (method: string) => Number(db.prepare("SELECT COALESCE(SUM(CASE e.state WHEN 'confirmed' THEN p.amount_paise ELSE -p.amount_paise END),0) n FROM payment_events e JOIN payments p ON p.id=e.payment_id WHERE e.day_id=? AND p.method=? AND e.state IN ('confirmed','reversed')").get(dayId, method)!.n);
-  return { tradingDate: String(db.prepare('SELECT trading_date FROM business_days WHERE id=?').get(dayId)!.trading_date), invoicedPaise: Number(db.prepare('SELECT COALESCE(SUM(payable_paise),0) n FROM invoices WHERE day_id=?').get(dayId)!.n), cashPaise: net('cash'), upiPaise: net('upi'), pendingPaise: Number(db.prepare(`SELECT COALESCE(SUM(p.amount_paise),0) n FROM payments p WHERE p.day_id=? AND ${latest}='pending'`).get(dayId)!.n) };
+  const refunded = (method: string) => Number(db.prepare("SELECT COALESCE(SUM(r.amount_paise),0) n FROM refund_events e JOIN refunds r ON r.id=e.refund_id WHERE e.day_id=? AND r.method=? AND e.state='completed'").get(dayId, method)!.n);
+  return { tradingDate: String(db.prepare('SELECT trading_date FROM business_days WHERE id=?').get(dayId)!.trading_date), invoicedPaise: Number(db.prepare('SELECT COALESCE(SUM(payable_paise),0) n FROM invoices WHERE day_id=?').get(dayId)!.n), creditedPaise: Number(db.prepare('SELECT COALESCE(SUM(total_paise),0) n FROM credit_notes WHERE day_id=?').get(dayId)!.n), cashPaise: net('cash'), upiPaise: net('upi'), cashRefundedPaise: refunded('cash'), upiRefundedPaise: refunded('upi'), pendingPaise: Number(db.prepare(`SELECT COALESCE(SUM(p.amount_paise),0) n FROM payments p WHERE p.day_id=? AND ${latest}='pending'`).get(dayId)!.n) };
 }
 /** Everything still needing attention, oldest first, whichever day it came from, plus the latest resolved cases. */
 export function paymentReview(db: DatabaseSync, config: Config, token: string, ctx: AuthContext): PaymentReview {
   const actor = access(db, config, token, ctx), settings = current(db, time(ctx)), dayId = activeDay(db);
   return {
+    refunds: openRefunds(db), refundsDue: refundsDue(db),
     pending: db.prepare(`${paymentSql} WHERE ${latest}='pending' ORDER BY p.ordinal`).all().map(row => toPayment(db, row)),
     exceptions: db.prepare(`${exceptionSql} WHERE ${exceptionState}<>'resolved' ORDER BY x.ordinal`).all().map(row => toException(db, row)),
     resolved: db.prepare(`${exceptionSql} WHERE ${exceptionState}='resolved' ORDER BY (SELECT MAX(v.ordinal) FROM payment_exception_events v WHERE v.exception_id=x.id) DESC LIMIT 20`).all().map(row => toException(db, row)),
@@ -126,7 +120,7 @@ export function paymentOperation(db: DatabaseSync, config: Config, token: string
     const closeReuse = (paymentId: string, note: string) => { for (const row of db.prepare(`${exceptionSql} WHERE x.payment_id=? AND x.kind='reused-reference' AND ${exceptionState}<>'resolved'`).all(paymentId)) exceptionEvent(String(row.id), toException(db, row).version + 1, 'resolved', note); };
     const openDrawer = (paymentId: string | null, reason: string) => { const id = randomUUID(); db.prepare('INSERT INTO drawer_events(id,payment_id,day_id,outcome,reason,created_at,actor_id) VALUES (?,?,?,?,?,?,?)').run(id, paymentId, day(), 'simulated', reason, at, actor.staff.id); return id; };
     const loadPayment = (id: string, expectedVersion: number, state: PaymentState) => {
-      const record = payment(db, id);
+      const record = paymentRecord(db, id);
       if (record.state !== state) throw state === 'pending' ? new AppError('PAYMENT_NOT_PENDING', 409, 'This payment is no longer waiting to be verified. Reload to see what happened.') : new AppError('PAYMENT_NOT_CONFIRMED', 409, 'Only a confirmed payment can be corrected this way.');
       if (record.version !== expectedVersion) throw new AppError('VERSION_CONFLICT', 409, 'This payment changed. Reload and review it.');
       return record;
@@ -146,16 +140,13 @@ export function paymentOperation(db: DatabaseSync, config: Config, token: string
     };
     /** Writes the resulting balances, pending count and payment links to the order (and its table) in this transaction. */
     const link = (invoiceId: string, action: string, reason: string) => {
-      const p = position(db, invoiceId), deps = orderDependencies(db, p.orderId), order = orderRecord(db, p.orderId);
-      const ids = db.prepare('SELECT id FROM payments WHERE order_id=? ORDER BY ordinal').all(p.orderId).map(row => String(row.id)), pending = Number(db.prepare(`SELECT COUNT(*) n FROM payments p WHERE p.order_id=? AND ${latest}='pending'`).get(p.orderId)!.n);
-      recordOrderDependenciesInTransaction(db, config, p.orderId, order.version, deps.version, { ...deps.work, payments: ids, pendingPayments: pending, invoices: deps.work.invoices.map(invoice => ({ ...invoice, balancePaise: position(db, invoice.id).balancePaise })) }, command, { action, reason: reason.slice(0, 500) });
-      return p;
+      const p = position(db, invoiceId); linkLedgerInTransaction(db, config, p.orderId, command, action, reason); return p;
     };
-    const finish = (paymentId: string, extra: Partial<Extract<PaymentResult, { kind: 'payment' }>> = {}): PaymentResult => { const done = payment(db, paymentId), p = position(db, done.invoiceId); return { kind: 'payment', paymentId, invoiceId: done.invoiceId, state: done.state, amountPaise: done.amountPaise, changePaise: done.changePaise, balancePaise: p.balancePaise, paymentVersion: p.paymentVersion, drawer: 'none', replacementId: null, ...extra }; };
+    const finish = (paymentId: string, extra: Partial<Extract<PaymentResult, { kind: 'payment' }>> = {}): PaymentResult => { const done = paymentRecord(db, paymentId), p = position(db, done.invoiceId); return { kind: 'payment', paymentId, invoiceId: done.invoiceId, state: done.state, amountPaise: done.amountPaise, changePaise: done.changePaise, balancePaise: p.balancePaise, paymentVersion: p.ledgerVersion, drawer: 'none', replacementId: null, ...extra }; };
 
     if (operation === 'cash' || operation === 'upi') {
       const p = payload as z.infer<typeof cashSchema> | z.infer<typeof upiSchema>, before = position(db, p.invoiceId); day();
-      if (before.paymentVersion !== p.expectedPaymentVersion) throw new AppError('VERSION_CONFLICT', 409, 'Payments on this invoice changed. Check the new balance before recording another.');
+      if (before.ledgerVersion !== p.expectedPaymentVersion) throw new AppError('VERSION_CONFLICT', 409, 'Payments on this invoice changed. Check the new balance before recording another.');
       const made = record(p.invoiceId, 'tenderedPaise' in p ? { method: 'cash', amountPaise: p.amountPaise, tenderedPaise: p.tenderedPaise } : { method: 'upi', amountPaise: p.amountPaise, reference: p.reference }, null, null), cash = operation === 'cash';
       link(p.invoiceId, cash ? 'payment-confirmed' : 'payment-pending', cash ? `Cash payment on ${before.number} received.` : `UPI payment on ${before.number} recorded; not verified yet.`);
       appendAudit(db, command, { action: 'payment.' + operation, entityId: made.id, reason: cash ? `Cash received on ${before.number}.` : `UPI recorded on ${before.number}, awaiting verification.` });
@@ -181,14 +172,16 @@ export function paymentOperation(db: DatabaseSync, config: Config, token: string
       return finish(entry.id);
     }
     if (operation === 'reverse') {
-      const p = payload as z.infer<typeof reverseSchema>, entry = loadPayment(p.paymentId, p.expectedVersion, 'confirmed'), approval = approve(reversalBinding(entry, p.reason, p.replacement), 'correct a confirmed payment');
+      const p = payload as z.infer<typeof reverseSchema>, entry = loadPayment(p.paymentId, p.expectedVersion, 'confirmed');
+      if (entry.refundPaise) throw new AppError('REFUND_LINKED', 409, 'Money from this payment was refunded or is being refunded, so it was a real payment. Withdraw the open refund first if the entry itself was a mistake.');
+      const approval = approve(reversalBinding(entry, p.reason, p.replacement), 'correct a confirmed payment');
       event(entry.id, entry.version + 1, 'reversed', { note: p.reason, approverId: approval.approverId });
       const replacement = p.replacement ? record(entry.invoiceId, p.replacement, entry.id, `Replaces an entry made by mistake: ${p.reason}`.slice(0, 500)) : null;
       link(entry.invoiceId, 'payment-reversed', `Mistaken payment on ${entry.invoiceNumber} reversed${replacement ? ' and replaced' : ''}.`); appendAudit(db, command, { action: 'payment.reverse', entityId: entry.id, reason: p.reason, ...approval });
       return finish(entry.id, { replacementId: replacement?.id ?? null, changePaise: replacement?.change ?? null });
     }
     if (operation === 'report-difference') {
-      const p = payload as z.infer<typeof differenceSchema>, entry = p.paymentId ? payment(db, p.paymentId) : null;
+      const p = payload as z.infer<typeof differenceSchema>, entry = p.paymentId ? paymentRecord(db, p.paymentId) : null;
       if (entry && entry.method !== 'upi') throw new AppError('NOT_DIGITAL', 422, 'Cash does not appear on a merchant statement. Choose a UPI payment.');
       if (entry && p.difference === 'amount-differs' && p.statementPaise === entry.amountPaise) throw new AppError('NO_DIFFERENCE', 422, 'The statement amount is the same as the recorded amount.', false, undefined, { statementPaise: 'Same as the recorded amount.' });
       const id = raise('statement-difference', p.paymentId, { difference: p.difference, statementPaise: p.statementPaise, reference: p.reference ?? entry?.reference ?? null }, p.note);

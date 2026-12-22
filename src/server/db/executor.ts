@@ -16,6 +16,7 @@ import type { AdapterResult } from '../printing.js';
 import type { BackupRun, BackupView, ExternalResult, ExternalWork } from '../../shared/backup-contracts.js';
 import type { BillingPreview, BillingResult, InvoiceDetail, InvoiceList } from '../../shared/billing-contracts.js';
 import type { InvoicePayments, PaymentResult, PaymentReview } from '../../shared/payment-contracts.js';
+import type { CorrectionResult, CreditPreview, InvoiceCorrections } from '../../shared/correction-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
@@ -25,6 +26,10 @@ export interface DatabaseExecutor {
   paymentOutcome(sessionToken: string, requestKey: string, context: AuthContext): Promise<PaymentResult | null>;
   invoicePayments(sessionToken: string, invoiceId: string, context: AuthContext): Promise<InvoicePayments>;
   paymentReview(sessionToken: string, context: AuthContext): Promise<PaymentReview>;
+  correctionOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<CorrectionResult>;
+  correctionOutcome(sessionToken: string, requestKey: string, context: AuthContext): Promise<CorrectionResult | null>;
+  invoiceCorrections(sessionToken: string, invoiceId: string, context: AuthContext): Promise<InvoiceCorrections>;
+  creditPreview(sessionToken: string, csrfToken: string, input: unknown, context: AuthContext): Promise<CreditPreview>;
   billingPreview(sessionToken: string, csrfToken: string, input: unknown, context: AuthContext): Promise<BillingPreview>;
   billingOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<BillingResult>;
   billingOutcome(sessionToken: string, key: string, context: AuthContext): Promise<BillingResult | null>;
@@ -115,6 +120,10 @@ export function createExecutor(config: Config): DatabaseExecutor {
     paymentOutcome: (sessionToken, requestKey, context) => request({ type: 'paymentOutcome', sessionToken, requestKey, context }),
     invoicePayments: (sessionToken, invoiceId, context) => request({ type: 'invoicePayments', sessionToken, invoiceId, context }),
     paymentReview: (sessionToken, context) => request({ type: 'paymentReview', sessionToken, context }),
+    correctionOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'correctionOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    correctionOutcome: (sessionToken, requestKey, context) => request({ type: 'correctionOutcome', sessionToken, requestKey, context }),
+    invoiceCorrections: (sessionToken, invoiceId, context) => request({ type: 'invoiceCorrections', sessionToken, invoiceId, context }),
+    creditPreview: (sessionToken, csrfToken, input, context) => request({ type: 'creditPreview', sessionToken, csrfToken, input, context }),
     billingPreview: (sessionToken, csrfToken, input, context) => request({ type: 'billingPreview', sessionToken, csrfToken, input, context }),
     billingOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'billingOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
     billingOutcome: (sessionToken, requestKey, context) => request({ type: 'billingOutcome', sessionToken, requestKey, context }),

@@ -21,12 +21,12 @@ export interface BillCalculation {
 }
 export interface SplitChild { id: string; lines: CalculatedLine[]; taxSummary: TaxSummaryRow[]; totals: BillTotals }
 export interface SplitResult { rules: string; parentToken: string; children: SplitChild[] }
-export interface CreditAmounts { lineId: string; quantity: number; grossPaise: number; discountPaise: number; taxablePaise: number; taxPaise: number; totalPaise: number; components: { profileId: string; label: string; rateBps: number; taxPaise: number }[] }
+export interface CreditAmounts { lineId: string; quantity: number; grossPaise: number; discountPaise: number; taxablePaise: number; taxPaise: number; totalPaise: number; components: { profileId: string; label: string; rateBps: number; taxPaise: number }[]; groups: { profileId: string; profileLabel: string; taxablePaise: number; components: { label: string; rateBps: number; taxPaise: number }[] }[] }
 export interface BillIdentity { name: string; address: string; phone: string | null; email: string | null; receiptText: string | null; halalText: string | null; registration: FinancialBasis['registration']; registrationNumber: string | null }
 export interface DiscountAuthority { requiresApproval: boolean; reason: string; binding: ApprovalBinding | null }
-/** From confirmed payments only: an amount awaiting UPI verification never makes an invoice paid. */
-export type Settlement = 'unpaid' | 'part-paid' | 'paid';
-export interface InvoiceSummary { id: string; number: string; orderId: string; orderReference: string; destination: string; issuedAt: string; issuedBy: string; payablePaise: number; balancePaise: number; confirmedPaise: number; pendingPaise: number; settlement: Settlement; origin: 'test' | 'configured'; documentType: Particulars['type']; split: { index: number; count: number } | null }
+/** From confirmed payments only: an amount awaiting UPI verification never makes an invoice paid. credited: credit notes removed the whole amount. */
+export type Settlement = 'unpaid' | 'part-paid' | 'paid' | 'credited';
+export interface InvoiceSummary { id: string; number: string; orderId: string; orderReference: string; destination: string; issuedAt: string; issuedBy: string; payablePaise: number; balancePaise: number; confirmedPaise: number; pendingPaise: number; creditedPaise: number; refundedPaise: number; refundDuePaise: number; settlement: Settlement; origin: 'test' | 'configured'; documentType: Particulars['type']; split: { index: number; count: number } | null }
 export interface BillingPreview {
   orderId: string; orderReference: string; orderVersion: number; calculatedAt: string; calculation: BillCalculation; authority: DiscountAuthority; previewOnly: true;
   split: SplitResult | null; invoices: InvoiceSummary[]; destination: string;

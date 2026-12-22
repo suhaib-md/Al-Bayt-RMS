@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ApprovalBinding } from './auth-contracts.js';
 import type { InvoiceSummary } from './billing-contracts.js';
+import type { RefundRecord } from './correction-contracts.js';
 
 export type PaymentMethod = 'cash' | 'upi';
 /** pending: recorded, not verified. confirmed: money received. rejected: a pending entry found not received. reversed: a confirmed entry that was a mistake. */
@@ -13,6 +14,8 @@ export interface PaymentRecord {
   id: string; invoiceId: string; invoiceNumber: string; orderId: string; orderReference: string; method: PaymentMethod; amountPaise: number;
   tenderedPaise: number | null; changePaise: number | null; reference: string | null; state: PaymentState; version: number;
   recordedAt: string; recordedBy: string; confirmedAt: string | null; confirmedBy: string | null; channel: UpiChannel | null;
+  /** Refunded, or being refunded, against this payment. */
+  refundPaise: number;
   replacesId: string | null; replacedById: string | null; referenceUses: ReferenceUse[]; history: PaymentEvent[];
 }
 export type ExceptionKind = 'reused-reference' | 'statement-difference';
@@ -24,14 +27,17 @@ export interface PaymentException {
 }
 export interface OrderCompletion { ready: boolean; blockers: string[] }
 export interface InvoicePayments {
-  invoice: InvoiceSummary; paymentVersion: number; confirmedPaise: number; pendingPaise: number; balancePaise: number;
+  invoice: InvoiceSummary; paymentVersion: number; confirmedPaise: number; pendingPaise: number; balancePaise: number; creditedPaise: number; refundedPaise: number; refundDuePaise: number; openRefundPaise: number;
   /** What may still be recorded: the balance less amounts awaiting UPI verification. */
   availablePaise: number;
   payments: PaymentRecord[]; siblings: { id: string; number: string; balancePaise: number; pendingPaise: number }[]; completion: OrderCompletion;
   canVerifyUpi: boolean; dayOpen: boolean; drawer: 'none' | 'simulated';
 }
-export interface DayTotals { tradingDate: string; invoicedPaise: number; cashPaise: number; upiPaise: number; pendingPaise: number }
+/** Each figure counts on the day it happened. Receipts and refunds stay separate; only completed refunds count. */
+export interface DayTotals { tradingDate: string; invoicedPaise: number; creditedPaise: number; cashPaise: number; upiPaise: number; pendingPaise: number; cashRefundedPaise: number; upiRefundedPaise: number }
 export interface PaymentReview {
+  /** Refunds still to finish, and money held beyond an invoice that nobody has asked to refund yet. */
+  refunds: RefundRecord[]; refundsDue: { invoiceId: string; invoiceNumber: string; orderReference: string; duePaise: number }[];
   pending: PaymentRecord[]; exceptions: PaymentException[]; resolved: PaymentException[]; totals: DayTotals | null; canVerifyUpi: boolean; dayOpen: boolean; drawer: 'none' | 'simulated';
 }
 export type PaymentResult =

@@ -52,3 +52,5 @@ Derived states are not independent editable flags: KOT aggregate readiness comes
 ## Required walkthroughs
 
 Prepaid takeaway: issue→confirm payment→prepare→collect, independent transitions. Additions after issue: new line→incremental KOT→additional invoice. Sent cancellation: amendment→acknowledgement→financial disposition as needed. Stale edit: reject with current version and explicit review. Lost response after commit: repeat same operation ID returns original result. Restore: resume read/reconciliation capability first, not final issuance or automatic uncertain reprints.
+
+P13 implementation note (22 December 2026): refunds are implemented as requested → approved → executing (UPI only) → completed or failed, plus withdrawn. A blocked whole-order cancellation returns `CANCELLATION_BLOCKED` with plain reasons rather than `FINANCIAL_DISPOSITION_REQUIRED`. See [corrections](corrections.md).

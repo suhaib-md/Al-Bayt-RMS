@@ -4,8 +4,9 @@ import type { Config } from './config.js';
 import type { RestaurantSettings } from '../shared/settings-contracts.js';
 import type { KitchenDocument, PrinterRoute, PrintJob, PrintState } from '../shared/kitchen-contracts.js';
 import type { BillDocument } from '../shared/billing-contracts.js';
+import type { CreditDocument } from '../shared/correction-contracts.js';
 import { formatPaise } from '../shared/money.js';
-export type PrintableDocument = KitchenDocument | BillDocument;
+export type PrintableDocument = KitchenDocument | BillDocument | CreditDocument;
 import { transaction } from './db/database.js';
 import { AppError } from './errors.js';
 
@@ -90,7 +91,31 @@ export function renderBillDocument(document: BillDocument, columns: number, dupl
   return lines.join('\n')+'\n';
 }
 export const isBillDocument = (document: PrintableDocument): document is BillDocument => document.kind === 'invoice' || document.kind === 'draft-bill';
-const renderDocument = (document: PrintableDocument, columns: number, duplicate: boolean) => isBillDocument(document) ? renderBillDocument(document, columns, duplicate) : renderKitchenDocument(document as KitchenDocument, columns, duplicate);
+/** A credit note reduces an invoice. It prints no payment or refund, because it proves neither. */
+export function renderCreditDocument(document: CreditDocument, columns: number, duplicate: boolean) {
+  const { lines, add, pair, rule } = writer(columns), identity = document.identity, totals = document.totals;
+  if (document.origin === 'test' || document.environment !== 'production') add('TEST - NOT FOR TRADING');
+  if (duplicate) add('*** DUPLICATE - NOT A NEW CREDIT ***');
+  add('CREDIT NOTE'); add(identity.name); add(identity.address);
+  if (identity.phone) add('Phone: '+identity.phone);
+  if (identity.registration === 'registered' && identity.registrationNumber) add('Registration: '+identity.registrationNumber);
+  rule();
+  const when = (at: string) => new Date(at).toLocaleString('en-GB', { timeZone:'Asia/Kolkata', hour12:false })+' IST';
+  add('Credit note: '+document.credit.number); add('Date: '+when(document.at)); add('Invoice: '+document.invoice.number); add('Invoice date: '+when(document.invoice.issuedAt));
+  add('Order: '+document.orderReference); add('Staff: '+document.actor); add('Approved by: '+document.approver);
+  if (document.particulars.type === 'business') { add('Credit to: '+document.particulars.legalName); add(document.particulars.address); add('GSTIN: '+document.particulars.gstin); }
+  else if (document.particulars.customerName) add('Customer: '+document.particulars.customerName);
+  add('Reason: '+document.reason); rule();
+  for (const line of document.lines) pair(line.quantity ? `${line.quantity} x ${line.name}` : `Price reduction: ${line.name}`, formatPaise(line.taxablePaise));
+  rule();
+  pair('Taxable value', formatPaise(totals.taxablePaise));
+  for (const row of document.taxSummary) if (row.rateBps > 0) pair(`${row.componentLabel} ${(row.rateBps/100).toFixed(2)}%`, formatPaise(row.taxPaise));
+  if (totals.roundingPaise) pair('Rounding', formatPaise(totals.roundingPaise));
+  pair('TOTAL CREDIT INR', formatPaise(totals.totalPaise));
+  rule(); add('This reduces the invoice above. It is not proof that money was returned.'); add('Paper status unknown');
+  return lines.join('\n')+'\n';
+}
+const renderDocument = (document: PrintableDocument, columns: number, duplicate: boolean) => document.kind === 'credit-note' ? renderCreditDocument(document, columns, duplicate) : isBillDocument(document) ? renderBillDocument(document, columns, duplicate) : renderKitchenDocument(document as KitchenDocument, columns, duplicate);
 export function createPrintJobInTransaction(db: DatabaseSync, document: PrintableDocument, route: PrinterRoute, actorId: string, at: string, reason: string, duplicate = false) {
   if (!db.isTransaction) throw new Error('Print requests require a transaction.');
   const id = randomUUID(); const text = Array.from({ length:route.copies },(_,i)=>renderDocument(document,route.columns,duplicate || i>0)).join('\n');

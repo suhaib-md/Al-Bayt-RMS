@@ -1,0 +1,160 @@
+{
+  "phase": "P13.1-P13.5",
+  "verifiedOn": "2026-12-22",
+  "environment": "Developer Windows / Node 24 / Microsoft Edge / TEST data only",
+  "schemaVersion": 15,
+  "priorCheckpoints": {
+    "phase12": "6330a6d (pushed to origin/main at the user's request)"
+  },
+  "commands": [
+    {
+      "command": "npm test",
+      "result": "PASS",
+      "backendTestsPassed": 218,
+      "newBackendTests": {
+        "creditsAndCancellation": 14,
+        "refunds": 7,
+        "http": 1,
+        "migration": 1
+      }
+    },
+    {
+      "command": "npm run build",
+      "result": "PASS"
+    },
+    {
+      "command": "browser suites, run in parallel groups on the final build",
+      "result": "PASS",
+      "scenariosPassed": 136
+    },
+    {
+      "command": "npm run report:calculations",
+      "result": "PASS",
+      "casesMatched": 26
+    }
+  ],
+  "ruleBreakage": {
+    "deliberateChanges": 18,
+    "caught": 18,
+    "note": "16 were caught by the first run; two were caught after a missing test was added for each. The unchanged copy passed."
+  },
+  "browserSuites": [
+    {
+      "report": "backup-browser-results.json",
+      "startTime": "2026-12-22T09:02:41.592Z",
+      "duration": 83721.42700000001,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "bills-browser-results.json",
+      "startTime": "2026-12-22T09:04:14.309Z",
+      "duration": 53360.189,
+      "expected": 11,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "browser-results.json",
+      "startTime": "2026-12-22T09:00:59.637Z",
+      "duration": 104339.003,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "business-day-browser-results.json",
+      "startTime": "2026-12-22T09:03:46.772Z",
+      "duration": 46765.568,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "catalogue-browser-results.json",
+      "startTime": "2026-12-22T09:02:40.747Z",
+      "duration": 57836.742,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "corrections-browser-results.json",
+      "startTime": "2026-12-22T09:00:59.512Z",
+      "duration": 95126.522,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "kitchen-browser-results.json",
+      "startTime": "2026-12-22T09:02:40.714Z",
+      "duration": 53961.174,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "orders-browser-results.json",
+      "startTime": "2026-12-22T09:00:59.529Z",
+      "duration": 94062.676,
+      "expected": 16,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "payments-browser-results.json",
+      "startTime": "2026-12-22T09:00:59.545Z",
+      "duration": 93893.259,
+      "expected": 13,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "sessions-browser-results.json",
+      "startTime": "2026-12-22T09:03:43.131Z",
+      "duration": 54413.406,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "tables-browser-results.json",
+      "startTime": "2026-12-22T09:02:58.893Z",
+      "duration": 64170.223999999995,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ],
+  "openDecisions": [
+    "DEC-02",
+    "DEC-04",
+    "DEC-05",
+    "DEC-07",
+    "Q11",
+    "Q26",
+    "Q32",
+    "Q34",
+    "Q35",
+    "Q36"
+  ],
+  "notClaimed": [
+    "client acceptance",
+    "accountant approval",
+    "production activation",
+    "Phase 14 work"
+  ]
+}

@@ -9,6 +9,7 @@ import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '.
 import type { KitchenView, KitchenResult, AmendmentPreview } from '../shared/kitchen-contracts';
 import type { BackupRun, BackupView } from '../shared/backup-contracts';
 import type { InvoicePayments, PaymentResult, PaymentReview } from '../shared/payment-contracts';
+import type { CorrectionResult, CreditPreview, CreditRequest, InvoiceCorrections } from '../shared/correction-contracts';
 import type { BillingPreview, BillingResult, InvoiceDetail, InvoiceList } from '../shared/billing-contracts';
 
 interface Envelope<T> { data: T }
@@ -38,6 +39,10 @@ export const api = {
   paymentOutcome: (key: string) => request<PaymentResult | null>(`/api/v1/payments/operations/${encodeURIComponent(key)}`),
   invoicePayments: (id: string) => request<InvoicePayments>(`/api/v1/payments/invoice/${encodeURIComponent(id)}`),
   paymentReview: () => request<PaymentReview>('/api/v1/payments/review'),
+  correctionWrite: (operation: string, payload: unknown, approvalToken: string | null, csrf: string, requestKey: string) => request<CorrectionResult>(`/api/v1/corrections/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey }),
+  correctionOutcome: (key: string) => request<CorrectionResult | null>(`/api/v1/corrections/operations/${encodeURIComponent(key)}`),
+  invoiceCorrections: (id: string) => request<InvoiceCorrections>(`/api/v1/corrections/invoice/${encodeURIComponent(id)}`),
+  creditPreview: (input: CreditRequest, csrf: string) => request<CreditPreview>('/api/v1/corrections/credit-preview', { method: 'POST', body: input, csrf }),
   billingPreview: (body: unknown, csrf: string) => request<BillingPreview>('/api/v1/billing/preview', { method: 'POST', body, csrf }),
   billingWrite: (operation: 'issue' | 'print-draft' | 'duplicate', payload: unknown, approvalToken: string | null, csrf: string, requestKey: string) => request<BillingResult>(`/api/v1/billing/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey }),
   billingOutcome: (key: string) => request<BillingResult | null>(`/api/v1/billing/operations/${encodeURIComponent(key)}`),
