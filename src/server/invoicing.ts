@@ -69,11 +69,14 @@ export function billState(db: DatabaseSync, order: OrderRecord, discount: Parame
 export function orderInvoices(db: DatabaseSync, orderId: string): InvoiceSummary[] {
   return db.prepare(`${summarySql} WHERE i.order_id=? ORDER BY i.ordinal`).all(orderId).map(row => summary(db, row));
 }
-const summarySql = 'SELECT i.*,d.payload_json document_json,s.display_name issued_by FROM invoices i JOIN kitchen_documents d ON d.id=i.document_id JOIN staff s ON s.id=i.actor_id';
+export function invoiceSummary(db: DatabaseSync, id: string): InvoiceSummary { const row = db.prepare(`${summarySql} WHERE i.id=?`).get(id); if (!row) throw new AppError('NOT_FOUND', 404, 'Invoice not found.'); return summary(db, row); }
+/** Sum of an invoice's payments whose latest state is the given one. */
+export const paidSql = (state: 'confirmed' | 'pending') => `(SELECT COALESCE(SUM(p.amount_paise),0) FROM payments p WHERE p.invoice_id=i.id AND (SELECT e.state FROM payment_events e WHERE e.payment_id=p.id ORDER BY e.version DESC LIMIT 1)='${state}')`;
+const summarySql = `SELECT i.*,${paidSql('confirmed')} confirmed_paise,${paidSql('pending')} pending_paise,d.payload_json document_json,s.display_name issued_by FROM invoices i JOIN kitchen_documents d ON d.id=i.document_id JOIN staff s ON s.id=i.actor_id`;
 function summary(db: DatabaseSync, row: Record<string, unknown>): InvoiceSummary {
   const document = JSON.parse(String(row.document_json)) as BillDocument, id = String(row.id);
-  const linked = orderDependencies(db, String(row.order_id)).work.invoices.find(invoice => invoice.id === id);
-  return { id, number: String(row.number), orderId: String(row.order_id), orderReference: document.orderReference, destination: document.destination, issuedAt: String(row.issued_at), issuedBy: String(row.issued_by), payablePaise: Number(row.payable_paise), balancePaise: linked?.balancePaise ?? Number(row.payable_paise), origin: row.origin as InvoiceSummary['origin'], documentType: document.particulars.type, split: document.split };
+  const linked = orderDependencies(db, String(row.order_id)).work.invoices.find(invoice => invoice.id === id), balancePaise = linked?.balancePaise ?? Number(row.payable_paise), confirmedPaise = Number(row.confirmed_paise);
+  return { id, number: String(row.number), orderId: String(row.order_id), orderReference: document.orderReference, destination: document.destination, issuedAt: String(row.issued_at), issuedBy: String(row.issued_by), payablePaise: Number(row.payable_paise), balancePaise, confirmedPaise, pendingPaise: Number(row.pending_paise), settlement: balancePaise === 0 ? 'paid' : confirmedPaise ? 'part-paid' : 'unpaid', origin: row.origin as InvoiceSummary['origin'], documentType: document.particulars.type, split: document.split };
 }
 
 type Child = { lines: BillCalculation['lines']; taxSummary: BillCalculation['taxSummary']; totals: BillCalculation['totals'] };
@@ -182,11 +185,11 @@ export function billingOutcome(db: DatabaseSync, config: Config, token: string, 
   return result.success ? result.data : null;
 }
 
-const querySchema = z.object({ before: z.number().int().positive().safe().optional(), query: z.string().trim().max(40).regex(/^[\x20-\x7e]*$/, 'Use printable English characters.').nullable(), tradingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid business date.').nullable().optional() }).strict();
-/** Newest first; optional search by invoice number or order reference, and by the business day the invoice was issued in. */
-export function listInvoices(db: DatabaseSync, config: Config, token: string, raw: { before: number | undefined; query: string | null; tradingDate?: string | null }, ctx: AuthContext): InvoiceList {
-  access(db, config, token, ctx); const input = parse(querySchema, raw), q = input.query ? `%${input.query.replace(/[\\%_]/g, c => '\\' + c)}%` : null, day = input.tradingDate ?? null;
-  const rows = db.prepare(`${summarySql} JOIN orders o ON o.id=i.order_id JOIN business_days bd ON bd.id=i.day_id WHERE (? IS NULL OR i.ordinal<?) AND (? IS NULL OR i.number LIKE ? ESCAPE '\\' OR o.reference LIKE ? ESCAPE '\\') AND (? IS NULL OR bd.trading_date=?) ORDER BY i.ordinal DESC LIMIT 51`).all(input.before ?? null, input.before ?? null, q, q, q, day, day);
+const querySchema = z.object({ before: z.number().int().positive().safe().optional(), query: z.string().trim().max(40).regex(/^[\x20-\x7e]*$/, 'Use printable English characters.').nullable(), tradingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a valid business date.').nullable().optional(), status: z.enum(['all', 'outstanding', 'pending', 'paid']).default('all') }).strict();
+/** Newest first; optional search by invoice number or order reference, payment status, and the business day the invoice was issued in. */
+export function listInvoices(db: DatabaseSync, config: Config, token: string, raw: { before: number | undefined; query: string | null; tradingDate?: string | null; status?: string }, ctx: AuthContext): InvoiceList {
+  access(db, config, token, ctx); const input = parse(querySchema as z.ZodType<z.output<typeof querySchema>>, raw), q = input.query ? `%${input.query.replace(/[\\%_]/g, c => '\\' + c)}%` : null, day = input.tradingDate ?? null;
+  const rows = db.prepare(`${summarySql} JOIN orders o ON o.id=i.order_id JOIN business_days bd ON bd.id=i.day_id WHERE (? IS NULL OR i.ordinal<?) AND (? IS NULL OR i.number LIKE ? ESCAPE '\\' OR o.reference LIKE ? ESCAPE '\\') AND (? IS NULL OR bd.trading_date=?) AND (?='all' OR (?='outstanding' AND i.payable_paise>${paidSql('confirmed')}) OR (?='pending' AND ${paidSql('pending')}>0) OR (?='paid' AND i.payable_paise<=${paidSql('confirmed')})) ORDER BY i.ordinal DESC LIMIT 51`).all(input.before ?? null, input.before ?? null, q, q, q, day, day, input.status, input.status, input.status, input.status);
   return { invoices: rows.slice(0, 50).map(row => summary(db, row)), beforeOrdinal: rows.length > 50 ? Number(rows[49].ordinal) : null };
 }
 export function readInvoice(db: DatabaseSync, config: Config, token: string, id: string, ctx: AuthContext): InvoiceDetail {

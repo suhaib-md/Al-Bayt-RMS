@@ -307,4 +307,32 @@ export const migrations = [{
     CREATE TRIGGER invoice_allocations_no_update BEFORE UPDATE ON invoice_allocations BEGIN SELECT RAISE(ABORT,'Invoice allocations are immutable'); END;
     CREATE TRIGGER invoice_allocations_no_delete BEFORE DELETE ON invoice_allocations BEGIN SELECT RAISE(ABORT,'Invoice allocations are retained'); END;
   `,
+}, {
+  version: 14,
+  name: 'payments_exceptions_and_drawer',
+  sql: `
+    CREATE TABLE payments (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, invoice_id TEXT NOT NULL REFERENCES invoices(id), order_id TEXT NOT NULL REFERENCES orders(id), day_id TEXT NOT NULL REFERENCES business_days(id), method TEXT NOT NULL CHECK(method IN ('cash','upi')), amount_paise INTEGER NOT NULL CHECK(amount_paise>0), tendered_paise INTEGER, change_paise INTEGER, reference TEXT, replaces_id TEXT UNIQUE REFERENCES payments(id), created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), CHECK((method='cash' AND tendered_paise IS NOT NULL AND change_paise IS NOT NULL AND change_paise>=0 AND tendered_paise-change_paise=amount_paise AND reference IS NULL) OR (method='upi' AND tendered_paise IS NULL AND change_paise IS NULL))) STRICT;
+    CREATE TABLE payment_events (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, payment_id TEXT NOT NULL REFERENCES payments(id), version INTEGER NOT NULL CHECK(version>0), state TEXT NOT NULL CHECK(state IN ('pending','confirmed','rejected','reversed')), day_id TEXT NOT NULL REFERENCES business_days(id), reference TEXT, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(payment_id,version)) STRICT;
+    CREATE INDEX idx_payments_invoice ON payments(invoice_id,ordinal);
+    CREATE INDEX idx_payments_order ON payments(order_id,ordinal);
+    CREATE INDEX idx_payments_reference ON payments(reference) WHERE reference IS NOT NULL;
+    CREATE INDEX idx_payment_events_reference ON payment_events(reference) WHERE reference IS NOT NULL;
+    CREATE INDEX idx_payment_events_day ON payment_events(day_id,state);
+    CREATE TRIGGER payments_within_invoice BEFORE INSERT ON payments WHEN NEW.amount_paise + (SELECT COALESCE(SUM(p.amount_paise),0) FROM payments p WHERE p.invoice_id=NEW.invoice_id AND (SELECT e.state FROM payment_events e WHERE e.payment_id=p.id ORDER BY e.version DESC LIMIT 1) IN ('pending','confirmed')) > (SELECT payable_paise FROM invoices WHERE id=NEW.invoice_id) BEGIN SELECT RAISE(ABORT,'Payments cannot exceed the invoice'); END;
+    CREATE TRIGGER payment_events_in_order BEFORE INSERT ON payment_events WHEN NOT COALESCE((NEW.version=1 AND NEW.state IN ('pending','confirmed') AND NOT EXISTS(SELECT 1 FROM payment_events WHERE payment_id=NEW.payment_id)) OR (SELECT e.version=NEW.version-1 AND ((e.state='pending' AND NEW.state IN ('confirmed','rejected')) OR (e.state='confirmed' AND NEW.state='reversed')) FROM payment_events e WHERE e.payment_id=NEW.payment_id ORDER BY e.version DESC LIMIT 1),0) BEGIN SELECT RAISE(ABORT,'Payment states must follow in order'); END;
+    CREATE TABLE payment_exceptions (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, kind TEXT NOT NULL CHECK(kind IN ('reused-reference','statement-difference')), payment_id TEXT REFERENCES payments(id), day_id TEXT REFERENCES business_days(id), created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json))) STRICT;
+    CREATE INDEX idx_payment_exceptions_payment ON payment_exceptions(payment_id);
+    CREATE TABLE payment_exception_events (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, exception_id TEXT NOT NULL REFERENCES payment_exceptions(id), version INTEGER NOT NULL CHECK(version>0), state TEXT NOT NULL CHECK(state IN ('open','investigating','resolved')), note TEXT NOT NULL, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), UNIQUE(exception_id,version)) STRICT;
+    CREATE TABLE drawer_events (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, payment_id TEXT UNIQUE REFERENCES payments(id), day_id TEXT NOT NULL REFERENCES business_days(id), outcome TEXT NOT NULL CHECK(outcome IN ('simulated')), reason TEXT NOT NULL, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id)) STRICT;
+    CREATE TRIGGER payments_no_update BEFORE UPDATE ON payments BEGIN SELECT RAISE(ABORT,'Payments are immutable'); END;
+    CREATE TRIGGER payments_no_delete BEFORE DELETE ON payments BEGIN SELECT RAISE(ABORT,'Payments are retained'); END;
+    CREATE TRIGGER payment_events_no_update BEFORE UPDATE ON payment_events BEGIN SELECT RAISE(ABORT,'Payment history is immutable'); END;
+    CREATE TRIGGER payment_events_no_delete BEFORE DELETE ON payment_events BEGIN SELECT RAISE(ABORT,'Payment history is retained'); END;
+    CREATE TRIGGER payment_exceptions_no_update BEFORE UPDATE ON payment_exceptions BEGIN SELECT RAISE(ABORT,'Payment exceptions are immutable'); END;
+    CREATE TRIGGER payment_exceptions_no_delete BEFORE DELETE ON payment_exceptions BEGIN SELECT RAISE(ABORT,'Payment exceptions are retained'); END;
+    CREATE TRIGGER payment_exception_events_no_update BEFORE UPDATE ON payment_exception_events BEGIN SELECT RAISE(ABORT,'Exception history is immutable'); END;
+    CREATE TRIGGER payment_exception_events_no_delete BEFORE DELETE ON payment_exception_events BEGIN SELECT RAISE(ABORT,'Exception history is retained'); END;
+    CREATE TRIGGER drawer_events_no_update BEFORE UPDATE ON drawer_events BEGIN SELECT RAISE(ABORT,'Drawer openings are immutable'); END;
+    CREATE TRIGGER drawer_events_no_delete BEFORE DELETE ON drawer_events BEGIN SELECT RAISE(ABORT,'Drawer openings are retained'); END;
+  `,
 }] as const;

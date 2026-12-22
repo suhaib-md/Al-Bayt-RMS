@@ -1,0 +1,47 @@
+import { useRef, useState, useSyncExternalStore } from 'react';
+import type { ApprovalBinding, SessionView } from '../shared/auth-contracts';
+import type { PaymentResult } from '../shared/payment-contracts';
+import { api, ApiError } from './api';
+
+export type PaymentIntent = { operation: string; payload: Record<string, unknown>; approvalToken: string | null; key: string; label: string };
+// One unconfirmed payment request per staff account in this tab. Every payment screen shows the same one, and nothing new can be sent until it is settled.
+const held = new Map<string, PaymentIntent>(), listeners = new Set<() => void>();
+const hold = (staffId: string, intent: PaymentIntent | null) => { if (intent) held.set(staffId, intent); else held.delete(staffId); listeners.forEach(listener => listener()); };
+const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+
+export function usePaymentRequest(session: SessionView, connected: boolean, onSessionChanged: () => void, onDone: (result: PaymentResult, intent: PaymentIntent) => void | Promise<void>) {
+  const attempt = useSyncExternalStore(subscribe, () => held.get(session.staff.id) ?? null);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [code, setCode] = useState(''), [fields, setFields] = useState<Record<string, string>>({});
+  const latch = useRef(false);
+  function report(caught: unknown) {
+    if (caught instanceof ApiError) { setCode(caught.code); setFields(caught.fieldErrors); if ([401, 423].includes(caught.status) || caught.code === 'CSRF_REJECTED') onSessionChanged(); }
+    setError(caught instanceof TypeError ? 'The local service could not confirm this action. Reconnect and review.' : caught instanceof Error ? caught.message : 'The local service could not confirm this action.');
+  }
+  const clear = () => { setError(''); setCode(''); setFields({}); };
+  async function guarded(work: () => Promise<void>) { if (latch.current || !connected) return; latch.current = true; setBusy(true); clear(); try { await work(); } catch (caught) { report(caught); } finally { latch.current = false; setBusy(false); } }
+  async function send(intent: PaymentIntent) {
+    hold(session.staff.id, intent);
+    let result: PaymentResult;
+    try { result = await api.paymentWrite(intent.operation, intent.payload, intent.approvalToken, session.csrfToken, intent.key); }
+    catch (caught) {
+      // A committed request always returns its stored result, so these refusals prove that nothing was recorded.
+      if (caught instanceof ApiError && ([404, 409, 422].includes(caught.status) || (caught.status === 403 && caught.code !== 'CSRF_REJECTED'))) { hold(session.staff.id, null); throw caught; }
+      if (caught instanceof ApiError && ([401, 423].includes(caught.status) || caught.code === 'CSRF_REJECTED')) onSessionChanged();
+      setError('Not confirmed. The original request is held unchanged. Check its outcome or retry the same request; do not take or record the payment again.'); return;
+    }
+    hold(session.staff.id, null); await onDone(result, intent);
+  }
+  return {
+    attempt, busy, error, code, fields, clear, report,
+    submit: (operation: string, payload: Record<string, unknown>, label: string, approval?: { approver: string; password: string; binding: ApprovalBinding } | null) => guarded(async () => {
+      if (held.get(session.staff.id)) return;
+      const approvalToken = approval ? (await api.approve(approval.approver, approval.password, approval.binding, session.csrfToken)).approvalToken : null;
+      await send({ operation, payload, approvalToken, key: crypto.randomUUID(), label });
+    }),
+    retry: () => guarded(async () => { if (attempt) await send(attempt); }),
+    check: () => guarded(async () => {
+      if (!attempt) return; const found = await api.paymentOutcome(attempt.key);
+      if (found) { hold(session.staff.id, null); await onDone(found, attempt); } else setError('No record was found for this request yet. Keep it and retry the same request.');
+    }),
+  };
+}

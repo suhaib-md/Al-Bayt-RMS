@@ -15,6 +15,7 @@ import { readKitchen, kitchenOperation, kitchenOutcome } from '../kitchen.js';
 import { recoverInterruptedPrints, claimPrintJob, finishPrintJob, printCursor, type AdapterResult } from '../printing.js';
 import { readBackups, backupOperation, backupTick, externalWork, finishExternalWork, recoverInterruptedBackups, type DestinationProbe } from '../backup.js';
 import type { ExternalResult } from '../../shared/backup-contracts.js';
+import { paymentOperation, paymentOutcome, paymentReview, readInvoicePayments } from '../payments.js';
 import { billingOperation, billingOutcome, listInvoices, previewBill, readInvoice } from '../invoicing.js';
 import {
   bootstrapOwner, createStaff, grantApproval, listStaff, lockSession, login, logout, readSession,
@@ -44,10 +45,14 @@ function protectedSession(message: Message) {
 
 async function execute(message: Message) {
   switch (message.type) {
+    case 'paymentOperation': return retryBusy(() => paymentOperation(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
+    case 'paymentOutcome': return paymentOutcome(db, config, token(message), String(message.requestKey), context(message));
+    case 'invoicePayments': return readInvoicePayments(db, config, token(message), String(message.invoiceId), context(message));
+    case 'paymentReview': return paymentReview(db, config, token(message), context(message));
     case 'billingPreview': return retryBusy(() => previewBill(db, config, token(message), csrf(message), message.input, context(message)));
     case 'billingOperation': return retryBusy(() => billingOperation(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
     case 'billingOutcome': return billingOutcome(db, config, token(message), String(message.requestKey), context(message));
-    case 'invoices': return listInvoices(db, config, token(message), message.filter as { before: number | undefined; query: string | null; tradingDate: string | null }, context(message));
+    case 'invoices': return listInvoices(db, config, token(message), message.filter as { before: number | undefined; query: string | null; tradingDate: string | null; status?: string }, context(message));
     case 'invoice': return readInvoice(db, config, token(message), String(message.invoiceId), context(message));
     case 'backups': return readBackups(db, config, token(message), message.before as number | undefined, context(message));
     case 'backupOperation': return backupOperation(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message));

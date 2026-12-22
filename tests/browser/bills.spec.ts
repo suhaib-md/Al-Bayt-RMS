@@ -54,10 +54,10 @@ for (const width of [1366, 1024, 768, 390, 683]) test(`bill review, issue and Bi
   await modal.getByLabel('I reviewed this bill. Issuing uses the next invoice number and cannot be undone or edited.').check();
   await page.screenshot({ path: info.outputPath(`bill-review-actions-${width}.png`), fullPage: false });
   await modal.getByRole('button', { name: 'Issue invoice', exact: true }).click();
-  await expect(modal).toHaveCount(0); await expect(page.getByText(/^Issued TEST\/\d{4}\/\d{6} · INR 430\.50\. Payment not recorded\. Receipt queued; paper status unknown\./)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Preview bill', exact: true })).toBeDisabled(); await expect(page.getByText('Every item on this order is invoiced. Payment recording is not available yet.', { exact: true })).toBeVisible();
+  await expect(modal).toHaveCount(0); await expect(page.getByText(/^Issued TEST\/\d{4}\/\d{6} · INR 430\.50\. Payment is still due\. Receipt queued; paper status unknown\./)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Preview bill', exact: true })).toBeDisabled(); await expect(page.getByRole('list', { name: 'Invoices on this order' })).toContainText('INR 430.50 due'); await expect(page.getByRole('button', { name: 'Payment', exact: true })).toBeEnabled();
   await nav(page, 'Bills'); await expect(page.getByRole('heading', { name: 'Issued bills.' })).toBeVisible();
-  const row = page.getByRole('row').filter({ hasText: order.reference }); await expect(row).toContainText(number); await expect(row).toContainText('INR 430.50'); await expect(row).toContainText('Payment not recorded');
+  const row = page.getByRole('row').filter({ hasText: order.reference }); await expect(row).toContainText(number); await expect(row).toContainText('INR 430.50'); await expect(row).toContainText('Unpaid');
   await noOverflow(page); await contrast(page.locator('.bills-screen')); await targets(page.locator('.bills-screen'));
   if (width >= 768) { const amount = await row.locator('td.num').evaluate(e => getComputedStyle(e).textAlign); expect(amount).toBe('right'); }
   await row.scrollIntoViewIfNeeded(); await page.screenshot({ path: info.outputPath(`bills-${width}.png`), fullPage: false });

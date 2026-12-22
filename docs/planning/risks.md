@@ -135,3 +135,12 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - The series, financial-year rule, wording and required particulars are unapproved (Q30–Q33/Q36). Every invoice now is TEST; production refuses billing writes.
 - Balances equal the payable amount until P12, so an invoiced dine-in table cannot be released; this is intended but blocks the full service journey until payments exist.
 - An order whose lines were accepted under different tax settings still cannot be billed; an audited re-pricing path remains open.
+
+## Phase 12 development update — 22 December 2026
+
+- Double payment is mitigated in software: request keys, a payment version on every new posting, an exact limit checked again by the database, and a held request with retry after a lost response. Six deliberate breakages (pending counted as paid, no limit, no reuse check, skipped approval, change counted as takings, anyone verifying) were each caught by the tests.
+- Unverified UPI treated as paid is mitigated by keeping it out of the balance and takings and by a separate style and list. The check itself is manual: a staff member who confirms without looking at the account will still be believed (Q11/Q34).
+- Mistakes stay visible: payments and their history cannot be changed or deleted in the database.
+- Refunds do not exist until P13. Staff must not use a correction to hand money back; the screen says this and approval is needed, but the software cannot see cash leaving the drawer.
+- Printed invoices do not show payments, so a customer has no printed proof of payment yet (Q36).
+- Drawer opening is unproven until hardware is chosen (DEC-02). Cash float, expected cash and day close are P14.

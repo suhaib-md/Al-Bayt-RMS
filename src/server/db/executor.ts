@@ -15,15 +15,20 @@ import type { KitchenView, KitchenResult, AmendmentPreview, PrintJob } from '../
 import type { AdapterResult } from '../printing.js';
 import type { BackupRun, BackupView, ExternalResult, ExternalWork } from '../../shared/backup-contracts.js';
 import type { BillingPreview, BillingResult, InvoiceDetail, InvoiceList } from '../../shared/billing-contracts.js';
+import type { InvoicePayments, PaymentResult, PaymentReview } from '../../shared/payment-contracts.js';
 
 type Request = { type: string; [key: string]: unknown };
 interface SerializedError { code: string; status: number; message: string; retryable?: boolean; retryAfterSeconds?: number; fieldErrors?: Record<string, string> }
 
 export interface DatabaseExecutor {
+  paymentOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<PaymentResult>;
+  paymentOutcome(sessionToken: string, requestKey: string, context: AuthContext): Promise<PaymentResult | null>;
+  invoicePayments(sessionToken: string, invoiceId: string, context: AuthContext): Promise<InvoicePayments>;
+  paymentReview(sessionToken: string, context: AuthContext): Promise<PaymentReview>;
   billingPreview(sessionToken: string, csrfToken: string, input: unknown, context: AuthContext): Promise<BillingPreview>;
   billingOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<BillingResult>;
   billingOutcome(sessionToken: string, key: string, context: AuthContext): Promise<BillingResult | null>;
-  invoices(sessionToken: string, filter: { before: number | undefined; query: string | null; tradingDate: string | null }, context: AuthContext): Promise<InvoiceList>;
+  invoices(sessionToken: string, filter: { before: number | undefined; query: string | null; tradingDate: string | null; status?: string }, context: AuthContext): Promise<InvoiceList>;
   invoice(sessionToken: string, id: string, context: AuthContext): Promise<InvoiceDetail>;
   backups(sessionToken: string, before: number | undefined, context: AuthContext): Promise<BackupView>;
   backupOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<BackupRun>;
@@ -106,6 +111,10 @@ export function createExecutor(config: Config): DatabaseExecutor {
     return new Promise<T>((resolve, reject) => { pending.set(id, { resolve: resolve as (v: unknown) => void, reject }); worker.postMessage({ id, ...message }); });
   }
   return {
+    paymentOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'paymentOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    paymentOutcome: (sessionToken, requestKey, context) => request({ type: 'paymentOutcome', sessionToken, requestKey, context }),
+    invoicePayments: (sessionToken, invoiceId, context) => request({ type: 'invoicePayments', sessionToken, invoiceId, context }),
+    paymentReview: (sessionToken, context) => request({ type: 'paymentReview', sessionToken, context }),
     billingPreview: (sessionToken, csrfToken, input, context) => request({ type: 'billingPreview', sessionToken, csrfToken, input, context }),
     billingOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'billingOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
     billingOutcome: (sessionToken, requestKey, context) => request({ type: 'billingOutcome', sessionToken, requestKey, context }),

@@ -16,7 +16,7 @@ const section = (page: Page, name: string) => page.getByRole('navigation', { nam
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 function fixtureMenu() { const c = sampleCatalogue(); c.items.forEach(i => { i.variants.forEach(v => { v.taxProfileId = 'test-zero'; }); i.groups.forEach(g => g.options.forEach(o => { o.taxProfileId = 'test-zero'; })); }); c.charges.forEach(c => { c.taxProfileId = 'test-zero'; }); return c; }
 async function stage(page: Page, content = fixtureMenu()) {
-  await section(page, 'Maintain menu').click(); await page.getByLabel('Import menu JSON file').setInputFiles({ name: 'TEST-menu.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content)) });
+  await section(page, 'Maintain menu').click(); await expect(page.getByLabel('Import menu JSON file')).toBeEnabled(); /* setInputFiles ignores the disabled state while the menu loads */ await page.getByLabel('Import menu JSON file').setInputFiles({ name: 'TEST-menu.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(content)) });
   await expect(page.getByLabel('English operational name')).toHaveValue(content.items[0].name); await page.getByRole('button', { name: 'Validate staged menu', exact: true }).click(); await expect(page.getByText('Validation passed', { exact: true })).toBeVisible();
 }
 async function confirmImport(page: Page, reason: string) { await page.getByLabel('Reason for import').fill(reason); await page.getByLabel('Owner password for import').fill(credential()); await page.getByRole('button', { name: 'Approve menu import', exact: true }).click(); }

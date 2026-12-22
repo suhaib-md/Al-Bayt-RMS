@@ -1,0 +1,150 @@
+{
+  "phase": "P12.1-P12.6",
+  "verifiedOn": "2026-12-22",
+  "environment": "Developer Windows / Node 24.18.0 / Microsoft Edge / TEST data only",
+  "schemaVersion": 14,
+  "priorCheckpoints": {
+    "phase11": "eac4d28 (pushed to origin/main at the user's request)"
+  },
+  "commands": [
+    {
+      "command": "npm test",
+      "result": "PASS",
+      "backendTestsPassed": 195,
+      "newBackendTests": {
+        "payments": 21,
+        "http": 1,
+        "migration": 1
+      }
+    },
+    {
+      "command": "npm run build",
+      "result": "PASS"
+    },
+    {
+      "command": "browser suites, run in parallel groups",
+      "result": "PASS",
+      "scenariosPassed": 126,
+      "note": "The catalogue suite failed 3 of 10 in the parallel run because of a test race; the test was corrected and the suite passed twice in a row on the same build."
+    }
+  ],
+  "browserSuites": [
+    {
+      "report": "backup-browser-results.json",
+      "startTime": "2026-12-22T06:36:44.566Z",
+      "duration": 71296.116,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "bills-browser-results.json",
+      "startTime": "2026-12-22T06:36:05.603Z",
+      "duration": 73506.04699999999,
+      "expected": 11,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "browser-results.json",
+      "startTime": "2026-12-22T06:34:26.747Z",
+      "duration": 96489.022,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "business-day-browser-results.json",
+      "startTime": "2026-12-22T06:36:11.754Z",
+      "duration": 45451.638,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "catalogue-browser-results.json",
+      "startTime": "2026-12-22T06:38:41.663Z",
+      "duration": 27122.291,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "kitchen-browser-results.json",
+      "startTime": "2026-12-22T06:34:26.671Z",
+      "duration": 56274.918,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "orders-browser-results.json",
+      "startTime": "2026-12-22T06:34:26.772Z",
+      "duration": 87788.32,
+      "expected": 16,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "payments-browser-results.json",
+      "startTime": "2026-12-22T06:36:58.907Z",
+      "duration": 65665.054,
+      "expected": 13,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "sessions-browser-results.json",
+      "startTime": "2026-12-22T06:35:32.189Z",
+      "duration": 60860.627,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "tables-browser-results.json",
+      "startTime": "2026-12-22T06:34:26.820Z",
+      "duration": 56948.986000000004,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ],
+  "ruleBreakage": {
+    "unchangedCopy": "22/22 pass",
+    "failingTests": {
+      "pendingCountedAsPaid": 4,
+      "noAmountLimit": 3,
+      "noReuseReview": 2,
+      "skippedApproval": 3,
+      "changeCountedAsTakings": 2,
+      "anyoneVerifies": 1
+    }
+  },
+  "openDecisions": [
+    "DEC-02",
+    "DEC-04",
+    "DEC-05",
+    "Q11",
+    "Q34",
+    "Q35",
+    "Q36"
+  ],
+  "notClaimed": [
+    "client acceptance",
+    "accountant approval",
+    "M1 acceptance",
+    "production activation",
+    "real payment, bank, drawer or printer operation"
+  ]
+}

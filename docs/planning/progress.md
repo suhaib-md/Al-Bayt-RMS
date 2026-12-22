@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 22 December 2026. Phase 10 (`e0fe4b4`) is reviewed for development progression; its review fixed one defect in a separate checkpoint (`a10a734`, [review](../testing/p10-review.md)). Under the user's request to complete Phase 11, all P11.1–P11.6 development is implemented and verified, ready for user phase review. Verification, re-run on 22 December 2026: 172 backend tests, TypeScript/build/manifest and 113 browser scenarios; [Phase 11 evidence](../testing/p11-completion.md). Schema 13. DEC-04, DEC-13 and Q30–Q33/Q36 remain open: every invoice is TEST and nothing is accountant-approved. No payment, refund, credit document or day close exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P12.1 only.
+Updated: 22 December 2026. Phase 11 (`eac4d28`) is accepted for development progression and was pushed to GitHub at the user's request. Under the same request, all P12.1–P12.6 development is implemented and verified, ready for user phase review. Verification: 195 backend tests, TypeScript/build/manifest and 126 browser scenarios; [Phase 12 evidence](../testing/p12-completion.md). Schema 14. DEC-02, DEC-04, DEC-05 and Q11/Q34–Q36 remain open: every payment is TEST and nothing is client- or accountant-approved. No refund, credit document, day close or report exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P13.1 only.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -67,7 +67,13 @@ Updated: 22 December 2026. Phase 10 (`e0fe4b4`) is reviewed for development prog
 | P11.4 Customer particulars | Implemented/verified with development rules, ready for phase review; **required particulars pending (Q33)** | Business invoices only under registered billing; GSTIN format-checked, not verified |
 | P11.5 Final and duplicate receipts | Implemented/verified with TEST simulator, ready for phase review; device output remains P15 | Stored snapshot reprinted, marked DUPLICATE, with a reason; wording is Q36 |
 | P11.6 Links to later additions | Implemented/verified, ready for phase review; payment scenarios are P12 | Later items go on a new invoice; invoiced quantities cannot be cancelled; an unpaid invoice keeps the table occupied |
-| P12 onward | Not started | No payments, refunds, credits, close or live trading |
+| P12.1 Payment and allocation model | Implemented/verified with TEST data, ready for phase review | [Payments contract](../architecture/payments.md), [evidence](../testing/p12-completion.md); balance worked out from immutable records |
+| P12.2 Cash tender and change | Implemented/verified, ready for phase review; **drawer hardware pending (DEC-02)** | Change is not collection; drawer is a TEST simulation |
+| P12.3 Pending and confirmed UPI | Implemented/verified, ready for phase review; **verifier policy pending (Q11/Q34)** | Pending never settles; reused references need a reviewed owner approval |
+| P12.4 Split payments and equal shares | Implemented/verified, ready for phase review | Mixed cash/UPI; no card records (DEC-06) |
+| P12.5 Corrections and finance links | Implemented/verified, ready for phase review; order completion itself needs P15 | Linked reversal and replacement; money back is P13 |
+| P12.6 Payment exceptions | Implemented/verified, ready for phase review | Unresolved cases stay visible for the P14 close |
+| P13 onward | Not started | No refunds, credits, close, reports or live trading |
 
 ## Working process
 
@@ -719,3 +725,77 @@ The user asked for Phase 11 to be finished and committed. The evidence report an
 ### Phase 11 source checkpoint
 
 The local `main` checkpoint titled `feat(p11): add draft bills, immutable invoices and receipts` contains the Phase 11 implementation, tests, evidence and these records. No database, credential, backup or build output is included. No remote push or deployment is part of this checkpoint.
+
+## Phase 12 — Payments and settlement
+
+The user requested “yes push it to github then complete the next phase” on 22 December 2026. The push of `eac4d28` was checked against the remote. The phase request authorises P12.1–P12.6 only. Shared gates for every subphase are recorded in the [Phase 12 evidence](../testing/p12-completion.md); the contract is [payments and settlement](../architecture/payments.md). DEC-02, DEC-04, DEC-05 and Q11/Q34–Q36 remain open. Schema 14.
+
+### P12.1 — Payment and allocation model
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 12. SRS requirement IDs: PAY-01, PAY-05, DAT-02.
+- Design-system files/sections and affected components/states: RMS handoff §3 Billing and payment (24–30 px amount due, method choice, rows with method, amount and status), §4 Dialog, Field and Status badge, §5 save feedback and accessibility; visual spec money and typography.
+- Prerequisite decisions and evidence: DEC-06 decided; P11 invoices. Changes/files: `src/shared/payment-contracts.ts`, `src/server/payments.ts`, migration 14, executor/worker/routes, `src/server/invoicing.ts` (settlement state and filter), `src/client/payment-dialog.tsx`, `src/client/payment-request.ts`.
+- Schema/configuration impact: additive schema 14; earlier records unchanged; rolls back completely on failure.
+- Verification command/procedure and expected/actual result: Shared gates pass. Two simultaneous settlements give one payment and one conflict; a repeat posts nothing; an interruption leaves nothing behind; the database itself refuses an amount above the invoice.
+- Evidence path/environment: `tests/payments.test.ts`, `tests/payments-api.test.ts`, `tests/payment-migration.test.ts`, `tests/browser/payments.spec.ts` (lost response, second device). Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: an order holds at most 200 payment records.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P12.2, completed below.
+
+### P12.2 — Cash tender and change
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 12. SRS requirement IDs: PAY-02.
+- Design-system files/sections and affected components/states: handoff §3 cash tender and change; states: short tender, exact, change due, confirmed.
+- Prerequisite decisions and evidence: DEC-06 decided; P11 invoices. Changes/files: cash operation, cash form, simulated drawer.
+- Schema/configuration impact: optional `printing.cashDrawer` setting.
+- Verification command/procedure and expected/actual result: Shared gates pass. INR 230.50 paid with INR 500 collects 230.50 and shows 269.50 change; short tender is refused; the drawer opens once per payment; a drawer-only opening needs a reason and fresh owner approval.
+- Evidence path/environment: `tests/payments.test.ts`, `tests/browser/payments.spec.ts`, cash screenshots at five widths. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no drawer hardware is selected or tested (DEC-02); float and cash movements are P14.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P12.3, completed below.
+
+### P12.3 — Pending and confirmed manual UPI
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 12. SRS requirement IDs: PAY-03, PAY-04.
+- Design-system files/sections and affected components/states: handoff §3 explicit UPI verification; “Awaiting verification” never uses the success style.
+- Prerequisite decisions and evidence: DEC-06 decided; P11 invoices. Changes/files: upi, confirm and reject operations; verification form; Payments to check.
+- Schema/configuration impact: optional `limits.upiVerifier`; unset means owner only.
+- Verification command/procedure and expected/actual result: Shared gates pass. Pending UPI leaves the balance and collections unchanged; verification stores who, when and where; a reused reference is shown and needs a reason and fresh owner approval.
+- Evidence path/environment: `tests/payments.test.ts`, `tests/browser/payments.spec.ts`, pending and verification screenshots. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: who may verify is Q11/Q34; the RMS has no bank connection.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P12.4, completed below.
+
+### P12.4 — Split payments and equal shares
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 12. SRS requirement IDs: PAY-01, PAY-05, BIL-12.
+- Design-system files/sections and affected components/states: handoff §3 split payment rows and remaining balance.
+- Prerequisite decisions and evidence: DEC-06 decided; P11 invoices. Changes/files: equal-share helper in the payment form using the P10 share arithmetic.
+- Schema/configuration impact: none.
+- Verification command/procedure and expected/actual result: Shared gates pass. INR 430.50 for four people in cash and UPI settles exactly as 107.63, 107.63, 107.62 and 107.62; split invoices settle separately and an underpaid one is never shown as paid.
+- Evidence path/environment: `tests/payments.test.ts`, `tests/browser/payments.spec.ts`, shares screenshot. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no card-terminal records, because DEC-06 did not select them.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P12.5, completed below.
+
+### P12.5 — Payment correction and finance links
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 12. SRS requirement IDs: PAY-06, ORD-06, ORD-09, ORD-10, TBL-05.
+- Design-system files/sections and affected components/states: handoff §4 reasoned confirmation and approval; order completion list.
+- Prerequisite decisions and evidence: DEC-06 decided; P11 invoices. Changes/files: reverse operation, order/table links, completion readiness.
+- Schema/configuration impact: none beyond schema 14.
+- Verification command/procedure and expected/actual result: Shared gates pass. A correction needs fresh approval and keeps the original, reversal and replacement linked; a prepaid takeaway keeps its kitchen work; a paid dine-in table stays occupied until clearance; a later addition gets a new invoice.
+- Evidence path/environment: `tests/payments.test.ts`, `tests/browser/payments.spec.ts`, correction screenshot. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: the order completion action needs kitchen fulfilment (P15); returning money is P13.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P12.6, completed below.
+
+### P12.6 — Payment exceptions
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 12. SRS requirement IDs: PAY-03, PAY-08 (development part), PAY-09 (record part).
+- Design-system files/sections and affected components/states: Bills section chips, list, empty, error and disconnected states.
+- Prerequisite decisions and evidence: DEC-06 decided; P11 invoices. Changes/files: exception operations and `src/client/payment-review.tsx`.
+- Schema/configuration impact: none beyond schema 14.
+- Verification command/procedure and expected/actual result: Shared gates pass. Statement differences keep their history and never change a payment; a reused reference closes only when its payment is decided; unresolved cases stay listed.
+- Evidence path/environment: `tests/payments.test.ts`, `tests/browser/payments.spec.ts`, exception screenshots. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: the close report itself is P14; no automatic bank reconciliation is claimed.
+- User review outcome: ready for phase review. Complete Phase 12 development deliverable ready for user phase review; no client or accountant approval claimed. Next eligible subphase: P13.1 after phase review. Stop at the Phase 12 boundary.
+
+### Phase 12 source checkpoint
+
+The local `main` checkpoint titled `feat(p12): add payments and settlement` contains the Phase 12 implementation, tests, evidence and these records. No database, credential, backup or build output is included. Pushing it needs a separate request.

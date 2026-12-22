@@ -22,6 +22,8 @@ export const settingsSchema = z.object({
     kotCopies: z.number().int().min(1).max(5), billCopies: z.number().int().min(1).max(5),
     paperColumns: z.union([z.literal(32), z.literal(42), z.literal(48)]).optional(),
     simulatedOutcome: z.enum(['accepted', 'definite-failure', 'uncertain']).optional(),
+    // No drawer is selected (DEC-02); only the labelled TEST simulation exists until hardware is verified.
+    cashDrawer: z.enum(['none', 'simulated']).optional(),
   }).strict(),
   day: z.object({
     cutoffReminder: time.nullable(), clearance: z.enum(['pending', 'staff-confirmed', 'departure-confirmed']),
@@ -37,6 +39,8 @@ export const settingsSchema = z.object({
     tableSessionWriter: z.enum(['pending', 'owner', 'operator']).optional(),
     orderWriter: z.enum(['pending', 'owner', 'operator']).optional(),
     unsentCancellationApproval: z.enum(['pending', 'owner', 'none']).optional(),
+    // Who may confirm that a UPI payment arrived; omitted or pending means the owner only.
+    upiVerifier: z.enum(['pending', 'owner', 'operator']).optional(),
   }).strict(),
     orders: z.object({ maxLineQuantity: z.number().int().min(1).max(999) }).strict().optional(),
     // Omitted until the owner decides; the service then uses its labelled development proposal.
