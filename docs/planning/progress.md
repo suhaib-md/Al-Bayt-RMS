@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 25 October 2026. Phase 9 (`fcab812`) is reviewed for development progression; its review fixed four defects in a separate checkpoint (`82e99a4`, additive schema 12). Under the user's request to review, commit and complete the next phase, all P10.1–P10.5 development is implemented, reviewed and verified, ready for user phase review. Verification: 150 backend tests, TypeScript/build/manifest, 102 browser scenarios with no screen changed, and 26 of 26 hand-derived fixture cases; [Phase 10 evidence](../testing/p10-completion.md). DEC-04 remains open: every calculation rule, profile and figure is a TEST development proposal, pending configuration is refused, and nothing is accountant-approved. No invoice, number, payment or stored financial document exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P11.1 only.
+Updated: 22 December 2026. Phase 10 (`e0fe4b4`) is reviewed for development progression; its review fixed one defect in a separate checkpoint (`a10a734`, [review](../testing/p10-review.md)). Under the user's request to complete Phase 11, all P11.1–P11.6 development is implemented and verified, ready for user phase review. Verification, re-run on 22 December 2026: 172 backend tests, TypeScript/build/manifest and 113 browser scenarios; [Phase 11 evidence](../testing/p11-completion.md). Schema 13. DEC-04, DEC-13 and Q30–Q33/Q36 remain open: every invoice is TEST and nothing is accountant-approved. No payment, refund, credit document or day close exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P12.1 only.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -61,7 +61,13 @@ Updated: 25 October 2026. Phase 9 (`fcab812`) is reviewed for development progre
 | P10.3 Line, tax and charge calculation | Implemented/verified with TEST profiles, ready for phase review | [Calculation contract](../architecture/billing-calculation.md); inclusive/exclusive components, explicit rounding, server-only input from accepted snapshots |
 | P10.4 Discount allocation and authority | Implemented/verified, ready for phase review; consumption in a document is P11 | Largest-remainder allocation, eligible-amount bound, operator limits and exact once-only approval binding |
 | P10.5 Split and adjustment arithmetic | Implemented/verified, ready for phase review | Quantity splits and partial credits conserve every paisa; equal shares; [calculation report](../testing/evidence/p10/calculation-report.md) |
-| P11 onward | Not started | No invoices, numbering, receipts, payments, refunds, close or live trading |
+| P11.1 Draft bill preview | Implemented/verified with TEST configuration, ready for phase review | [Invoicing contract](../architecture/invoicing.md), [evidence](../testing/p11-completion.md); stores nothing; printed drafts use no invoice number |
+| P11.2 Final issue and sequences | Implemented/verified with TEST series, ready for phase review; **approved series pending (Q32)** | One transaction per issue, India-time financial year, no reuse after refusal or restart; reconciliation after restore is P18.3 |
+| P11.3 Item-quantity splits | Implemented/verified, ready for phase review | One invoice per bill in one transaction; every quantity placed once; equal shares are P12.4 |
+| P11.4 Customer particulars | Implemented/verified with development rules, ready for phase review; **required particulars pending (Q33)** | Business invoices only under registered billing; GSTIN format-checked, not verified |
+| P11.5 Final and duplicate receipts | Implemented/verified with TEST simulator, ready for phase review; device output remains P15 | Stored snapshot reprinted, marked DUPLICATE, with a reason; wording is Q36 |
+| P11.6 Links to later additions | Implemented/verified, ready for phase review; payment scenarios are P12 | Later items go on a new invoice; invoiced quantities cannot be cancelled; an unpaid invoice keeps the table occupied |
+| P12 onward | Not started | No payments, refunds, credits, close or live trading |
 
 ## Working process
 
@@ -635,3 +641,81 @@ The local `main` checkpoint titled `feat(p10): add exact money and tax calculati
 ## Phase 10 review — 25 October 2026
 
 The user asked for a review and commit of Phase 10 before Phase 11. A fresh review of `e0fe4b4` found one defect, reproduced by a failing test before its fix: the engine refused tax profiles with no components, which Settings allow for unregistered billing, so such a restaurant could never be billed. Registered billing still requires components. Gates after the fix: 151 backend tests, build/manifest and 26 of 26 calculation cases. [Review record](../testing/p10-review.md). The review checkpoint is `fix(p10): accept component-free tax profiles for unregistered billing`. Next: Phase 11 under the same request.
+
+## Phase 11 — Draft bills, immutable invoices and receipts
+
+The user requested “review and commit this then complete phase 11” after the Phase 10 checkpoint `e0fe4b4`. The Phase 10 review fix is committed separately (`a10a734`). This authorises P11.1–P11.6 only. Shared gates for every subphase below are recorded in the [Phase 11 evidence](../testing/p11-completion.md); the contract is [draft bills, invoices and receipts](../architecture/invoicing.md). DEC-04, DEC-13 and Q30–Q33/Q36 remain open: the series, financial-year rule, wording and particulars are TEST development proposals. Schema 13.
+
+### P11.1 — Draft bill preview
+
+- Status: implemented and verified with TEST configuration, ready for phase review. User-authorised scope: whole Phase 11. SRS requirement IDs: BIL-01, ORD-06, PRN-01.
+- Design-system files/sections and affected components/states: RMS handoff §3 Billing and payment (prominent draft label; exact lines, taxes, discounts, charges and rounding), §4 Dialog, Field, Button, Status badge and Data table contracts, §5 focus and accessibility; visual spec money and typography; components document. Bill review dialog: loading, calculated, stale-after-edit, approval-needed, unavailable-issue, error, disconnected and held-request states at 1366/1024/768/683/390 px.
+- Prerequisite decisions and evidence: P10 AB-CALC-1 and discount authority. Changes/files: `src/server/invoicing.ts` (preview moved here and extended), `src/server/billing.ts` (only uninvoiced quantities and charges are billable), `src/client/bill-dialog.tsx`, `src/client/pos-screen.tsx`, `src/client/modal.tsx`, styles.
+- Schema/configuration impact: none for the preview, which stores nothing. Printed drafts use the widened document kinds of migration 13.
+- Verification command/procedure and expected/actual result: shared gates pass. The draft shows only what is not yet invoiced, including a partly invoiced line; printing it twice gives `DRAFT/<order>/1` and `/2`, allocates no number, consumes no approval and leaves the order version unchanged; a stale preview token is refused.
+- Evidence path/environment: `tests/invoices.test.ts`, `tests/browser/bills.spec.ts`, screenshots in `docs/testing/evidence/p11/`. Design verification evidence: rendered dialog compared with the handoff billing guidance at all five widths; focus starts at the dialog top; contrast, 44 px targets, overflow and reduced motion checked. Approved design additions/exceptions: none (the wide two-column dialog extends the existing Dialog contract).
+- Known limitations/defects/blockers: an order accepted under different tax settings still cannot be billed; wording is Q36.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P11.2, completed below.
+
+### P11.2 — Atomic final issue and sequences
+
+- Status: implemented and verified, ready for phase review. User-authorised scope: whole Phase 11. SRS requirement IDs: BIL-02, BIL-03, DAT-01–03.
+- Design-system files/sections and affected components/states: handoff §5 (persistent save feedback; an unconfirmed request is held with retry and outcome check); issue confirmation, pending, unconfirmed and success notice states.
+- Prerequisite decisions and evidence: Q32 open; development series `TEST`, first number 1, April year start. Changes/files: migration 13 (`invoices`, `invoice_allocations`, widened `kitchen_documents`), migration runner support for rebuild steps, `src/server/invoicing.ts`, `src/server/orders.ts` (linked-work label, invoiced charges), settings contract and Settings › Tax invoice numbering, worker/executor/routes.
+- Schema/configuration impact: additive schema 13 with a verified table rebuild; existing documents, jobs and revisions preserved; new optional `invoicing` settings block.
+- Verification command/procedure and expected/actual result: shared gates pass. Numbers follow `TEST/2627/000001`; the year changes at 00:00 IST on 1 April; a refused attempt consumes no number; numbers survive a restart; raising the first number moves forward without reuse; two simultaneous issues give one invoice and one 409; a lost response is recovered with the same key; invoices and allocations cannot be updated or deleted; the migration preserves records and rolls back completely on failure.
+- Evidence path/environment: `tests/invoices.test.ts`, `tests/invoices-api.test.ts`, `tests/invoice-migration.test.ts`, browser lost-acknowledgement scenario. Design verification evidence: unconfirmed-issue screenshot. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: sequence reconciliation after restore is P18.3; the accountant-approved series is Q32.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P11.3, completed below.
+
+### P11.3 — Item-quantity draft splitting
+
+- Status: implemented and verified, ready for phase review. User-authorised scope: whole Phase 11. SRS requirement IDs: BIL-11, BIL-12 (no invoice split by rewriting).
+- Design-system files/sections and affected components/states: handoff §3 split by item with quantities and a continuously reconciled remainder; quantity fields, unplaced/too-many/all-placed badges, per-bill previews.
+- Prerequisite decisions and evidence: P10 split arithmetic. Changes/files: split plan in preview and issue; bill dialog split controls.
+- Schema/configuration impact: allocations per invoice line in `invoice_allocations`.
+- Verification command/procedure and expected/actual result: shared gates pass. A plan that leaves quantity unplaced is refused before anything is stored; a valid split issues one numbered invoice per bill in one transaction; payables equal the previewed split bills and add up to the whole bill; each quantity is allocated exactly once; each invoice shows "Bill n of m".
+- Evidence path/environment: `tests/invoices.test.ts`, browser split scenario. Design verification evidence: split screenshot. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: equal monetary shares are payment allocations in P12.4.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P11.4, completed below.
+
+### P11.4 — Customer document particulars
+
+- Status: implemented and verified with development rules, ready for phase review. User-authorised scope: whole Phase 11. SRS requirement IDs: BIL-06.
+- Design-system files/sections and affected components/states: Field contract (visible label, hint, linked error); invoice type select with the business option disabled and explained when billing is not registered.
+- Prerequisite decisions and evidence: Q33/DEC-04 open. Changes/files: particulars contract, issue validation, receipt rendering.
+- Schema/configuration impact: particulars kept in the invoice snapshot.
+- Verification command/procedure and expected/actual result: shared gates pass. Missing or malformed business particulars are refused; business invoices are refused under unregistered billing; anonymous standard invoices still work.
+- Evidence path/environment: `tests/invoices.test.ts`, browser duplicate scenario (business invoice). Design verification evidence: bill dialog states. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: the registration number is format-checked only; required particulars and their retention are Q33/DEC-11.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P11.5, completed below.
+
+### P11.5 — Final and duplicate receipt output
+
+- Status: implemented and verified with the TEST simulator, ready for phase review. User-authorised scope: whole Phase 11. SRS requirement IDs: BIL-04, BIL-05, PRN-01, PRN-05.
+- Design-system files/sections and affected components/states: handoff §6 printing style (English, black on white, aligned amounts, prominent DRAFT BILL and DUPLICATE, INR) and §3 Bills and reports; Bills data table, invoice detail dialog, duplicate preview and reasoned confirmation.
+- Prerequisite decisions and evidence: P08 durable print queue; DEC-02/13 open. Changes/files: `src/server/printing.ts` bill rendering, `src/client/bills-screen.tsx`, workspace navigation.
+- Schema/configuration impact: bill documents share `kitchen_documents` and `print_jobs`; counter route and bill copies come from settings.
+- Verification command/procedure and expected/actual result: shared gates pass. Receipts carry identity, registration, number, date, destination, lines, discount, tax breakup, rounding, total and amount due; a duplicate after a settings change still shows the original identity and number, is marked DUPLICATE, needs a reason and creates no sale; an invoice is issued even when printing is skipped or the route is unconfigured; kitchen staff cannot list, read or reprint invoices and the kitchen queue never shows bills.
+- Evidence path/environment: `tests/invoices.test.ts`, `tests/invoices-api.test.ts`, browser Bills scenarios. Design verification evidence: Bills list and invoice detail screenshots at all five widths; loading, error, empty-filter and disconnected states. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: actual printer output, encoding and wording are DEC-02/13 and Q36.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P11.6, completed below.
+
+### P11.6 — Invoices linked to orders and later additions
+
+- Status: implemented and verified, ready for phase review. User-authorised scope: whole Phase 11. SRS requirement IDs: ORD-06, ORD-09, ORD-10; AT-11 invoice subset.
+- Design-system files/sections and affected components/states: POS order summary shows invoiced quantities and an "every item invoiced" state; the bill review lists invoices already issued for the order.
+- Prerequisite decisions and evidence: P07 linked-work contract. Changes/files: linked-work update inside the issue transaction, session facts from invoiced charges, refusal of a charge with nothing left to bill.
+- Schema/configuration impact: none beyond schema 13.
+- Verification command/procedure and expected/actual result: shared gates pass. Items added after an invoice are billed on a new invoice and the first is unchanged; order charges are billed once and a later charge goes on the next invoice; invoiced quantities cannot be cancelled; an invoiced dine-in table shows the unpaid balance and cannot be released.
+- Evidence path/environment: `tests/invoices.test.ts`. Design verification evidence: POS states in the browser scenarios. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: payment and prepaid scenarios are P12; corrections are P13.
+- User review outcome: complete Phase 11 development deliverable ready for user phase review; no accountant or client approval claimed. Next eligible subphase: P12.1 after phase review. Stop at the Phase 11 boundary.
+
+### Phase 11 finishing record — 22 December 2026
+
+The user asked for Phase 11 to be finished and committed. The evidence report and screenshots cited above had not been written; they now exist. All gates were run again. Two problems were fixed: an unconfirmed invoice issue now brings its explanation and retry into view, and the 390 px bill scenario no longer races the app’s own switch to the order summary. No contract, schema or calculation change. Details are in the [Phase 11 evidence](../testing/p11-completion.md).
+
+### Phase 11 source checkpoint
+
+The local `main` checkpoint titled `feat(p11): add draft bills, immutable invoices and receipts` contains the Phase 11 implementation, tests, evidence and these records. No database, credential, backup or build output is included. No remote push or deployment is part of this checkpoint.

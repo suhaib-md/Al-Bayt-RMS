@@ -126,3 +126,12 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - Mixing lines priced under different tax or rounding settings is refused rather than silently combined; P11 needs an explicit, audited way to re-price or bill such orders.
 - Discount approvals are bound to the exact order version, calculation, amount and reason and are used once. They are not yet consumed by any stored document; P11 must call the binding inside its issue transaction.
 - Production activation, accountant/tax policy, invoice series, payments, real printers/network, the separate backup destination and M1 acceptance remain open. P10 introduces no deployment or permission to trade.
+
+## Phase 11 development update — 25 October 2026
+
+- Duplicate or reused invoice numbers are mitigated in software: the number, invoice, allocations, documents, approval and order link commit in one transaction; numbers and series/year/sequence are unique; a refused issue consumes nothing; two simultaneous issues give one invoice; a lost response is recovered with the same request. Four deliberate breakages (reused number, missing DUPLICATE mark, re-billing an invoiced quantity, skipped approval) were each caught by the tests.
+- Issued invoices cannot be updated or deleted in the database, and duplicates reprint the stored snapshot, so later menu, settings or identity changes never alter an issued invoice.
+- After a database restore, issuing could reuse a number that exists on paper but not in the restored copy. P18.3 must block issuing until numbers are reconciled; until then restore is limited to the isolated P09 tool.
+- The series, financial-year rule, wording and required particulars are unapproved (Q30–Q33/Q36). Every invoice now is TEST; production refuses billing writes.
+- Balances equal the payable amount until P12, so an invoiced dine-in table cannot be released; this is intended but blocks the full service journey until payments exist.
+- An order whose lines were accepted under different tax settings still cannot be billed; an audited re-pricing path remains open.

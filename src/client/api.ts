@@ -8,6 +8,7 @@ import type { SessionDetail, SessionMutationResult, SessionPreview } from '../sh
 import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '../shared/order-contracts';
 import type { KitchenView, KitchenResult, AmendmentPreview } from '../shared/kitchen-contracts';
 import type { BackupRun, BackupView } from '../shared/backup-contracts';
+import type { BillingPreview, BillingResult, InvoiceDetail, InvoiceList } from '../shared/billing-contracts';
 
 interface Envelope<T> { data: T }
 interface ErrorEnvelope { error?: { code?: string; message?: string; fieldErrors?: Record<string, string> } }
@@ -32,6 +33,12 @@ async function request<T>(path: string, options: { method?: string; body?: unkno
 }
 
 export const api = {
+  billingPreview: (body: unknown, csrf: string) => request<BillingPreview>('/api/v1/billing/preview', { method: 'POST', body, csrf }),
+  billingWrite: (operation: 'issue' | 'print-draft' | 'duplicate', payload: unknown, approvalToken: string | null, csrf: string, requestKey: string) => request<BillingResult>(`/api/v1/billing/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey }),
+  billingOutcome: (key: string) => request<BillingResult | null>(`/api/v1/billing/operations/${encodeURIComponent(key)}`),
+  invoices: (filter: { query?: string; tradingDate?: string; before?: number }) => request<InvoiceList>(`/api/v1/billing/invoices?${new URLSearchParams({ ...(filter.query ? { q: filter.query } : {}), ...(filter.tradingDate ? { tradingDate: filter.tradingDate } : {}), ...(filter.before ? { beforeOrdinal: String(filter.before) } : {}) })}`),
+  invoice: (id: string) => request<InvoiceDetail>(`/api/v1/billing/invoices/${encodeURIComponent(id)}`),
+  approve: (loginId: string, credential: string, binding: ApprovalBinding, csrf: string) => request<{ approvalToken: string }>('/api/v1/approvals', { method: 'POST', csrf, body: { approverLoginId: loginId, approverCredential: credential, binding } }),
   backups: (before?: number) => request<BackupView>(`/api/v1/backups${before ? `?beforeOrdinal=${before}` : ''}`),
   backupCreate: (csrf: string, requestKey: string) => request<BackupRun>('/api/v1/backups', { method: 'POST', body: { confirmed: true }, csrf, requestKey }),
   kitchen: (before?: number, jobsBefore?: number) => request<KitchenView>(`/api/v1/kitchen?${new URLSearchParams({ ...(before ? {beforeOrdinal:String(before)}:{}),...(jobsBefore ? {jobsBeforeOrdinal:String(jobsBefore)}:{}) })}`),

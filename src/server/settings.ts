@@ -18,13 +18,14 @@ function revision(row: Record<string, unknown> | undefined): SettingsRevision | 
   return row ? { id: String(row.id), version: Number(row.version), effectiveAt: String(row.effective_at), createdAt: String(row.created_at), actorId: String(row.actor_id), approverId: String(row.approver_id), reason: String(row.reason), settings: JSON.parse(String(row.payload_json)) as RestaurantSettings } : null;
 }
 function pending(settings: RestaurantSettings | undefined): string[] {
-  if (!settings) return ['Restaurant identity', 'Trading hours', 'Tables', 'Printing', 'Business day', 'Permission limits', 'Backup policy', 'Accountant-approved billing'];
+  if (!settings) return ['Restaurant identity', 'Trading hours', 'Tables', 'Printing', 'Business day', 'Permission limits', 'Invoice series', 'Backup policy', 'Accountant-approved billing'];
   return [
     ...(!settings.identity.name || !settings.identity.address || !settings.identity.receiptText ? ['Restaurant identity'] : []),
     ...(settings.hours.length !== 7 ? ['Trading hours'] : []), ...(!settings.tables.some(table => table.active) ? ['Tables'] : []),
     ...(settings.printing.mode !== 'device-pending-verification' ? ['Printing'] : ['Printer hardware verification']),
     ...(settings.day.openingDateWindowDays == null || Object.values(settings.day).some(value => value === null || value === 'pending') ? ['Business day'] : []),
     ...(!settings.limits.businessDayOpener || !settings.limits.tableSessionWriter || !settings.limits.tableReleaseException || !settings.limits.orderWriter || !settings.limits.unsentCancellationApproval || Object.values(settings.limits).some(value => value === null || value === 'pending') ? ['Permission limits'] : []),
+    ...(!settings.invoicing ? ['Invoice series'] : []),
     ...(!settings.backup ? ['Backup policy'] : []),
     ...(settings.financial.status !== 'approved' ? ['Accountant-approved billing'] : []),
     ...(settings.origin === 'test' ? ['Replace test settings with confirmed client values'] : []),

@@ -1,0 +1,165 @@
+{
+  "phase": "P11.1-P11.6",
+  "verifiedOn": "2026-12-22",
+  "environment": "Developer Windows / Node 24.18.0 / Microsoft Edge / TEST data only",
+  "schemaVersion": 13,
+  "priorCheckpoints": {
+    "phase10": "e0fe4b4",
+    "phase10Review": "a10a734"
+  },
+  "commands": [
+    {
+      "command": "npm test",
+      "result": "PASS",
+      "backendTestsPassed": 172,
+      "newBackendTests": {
+        "invoices": 18,
+        "http": 1,
+        "migration": 2
+      }
+    },
+    {
+      "command": "npm run build",
+      "result": "PASS"
+    },
+    {
+      "command": "browser suites, run in parallel groups",
+      "result": "PASS",
+      "scenariosPassed": 113
+    }
+  ],
+  "browserSuites": [
+    {
+      "report": "backup-browser-results.json",
+      "startTime": "2026-12-22T05:57:46.710Z",
+      "duration": 103556.023,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "bills-browser-results.json",
+      "startTime": "2026-12-22T05:56:51.525Z",
+      "duration": 41445.506,
+      "expected": 11,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "browser-results.json",
+      "startTime": "2026-12-22T05:57:46.711Z",
+      "duration": 104987.463,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "business-day-browser-results.json",
+      "startTime": "2026-12-22T06:00:10.707Z",
+      "duration": 34971.212,
+      "expected": 9,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "catalogue-browser-results.json",
+      "startTime": "2026-12-22T05:58:58.811Z",
+      "duration": 62223.231999999996,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "kitchen-browser-results.json",
+      "startTime": "2026-12-22T05:57:46.628Z",
+      "duration": 58542.244,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "orders-browser-results.json",
+      "startTime": "2026-12-22T05:57:46.755Z",
+      "duration": 84544.93699999999,
+      "expected": 16,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "sessions-browser-results.json",
+      "startTime": "2026-12-22T05:59:32.256Z",
+      "duration": 53141.08,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    {
+      "report": "tables-browser-results.json",
+      "startTime": "2026-12-22T05:59:41.723Z",
+      "duration": 54844.452999999994,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  ],
+  "ruleBreakageCheck": {
+    "testFiles": [
+      "tests/invoices.test.ts",
+      "tests/invoices-api.test.ts",
+      "tests/billing.test.ts"
+    ],
+    "unchangedCopy": {
+      "pass": 25,
+      "fail": 0
+    },
+    "changes": [
+      {
+        "change": "highest issued number reused",
+        "failures": 6
+      },
+      {
+        "change": "DUPLICATE mark missing",
+        "failures": 2
+      },
+      {
+        "change": "invoiced quantity billed again",
+        "failures": 1
+      },
+      {
+        "change": "discount approval skipped",
+        "failures": 3
+      }
+    ]
+  },
+  "fixedWhileFinishing": [
+    "Unconfirmed issue message and retry brought into view",
+    "390 px test waits for the app to open the order summary"
+  ],
+  "design": {
+    "userFacingChange": true,
+    "widths": [
+      1366,
+      1024,
+      768,
+      683,
+      390
+    ],
+    "exceptions": []
+  },
+  "acceptanceLimits": [
+    "DEC-04, DEC-13 and Q30-Q33/Q36 open; nothing accountant-approved",
+    "Printing uses the TEST simulator",
+    "No payment, refund, credit document or day close",
+    "Number reconciliation after restore is P18.3",
+    "M1 ready for review, not accepted"
+  ]
+}

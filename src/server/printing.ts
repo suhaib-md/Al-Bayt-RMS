@@ -3,6 +3,9 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { Config } from './config.js';
 import type { RestaurantSettings } from '../shared/settings-contracts.js';
 import type { KitchenDocument, PrinterRoute, PrintJob, PrintState } from '../shared/kitchen-contracts.js';
+import type { BillDocument } from '../shared/billing-contracts.js';
+import { formatPaise } from '../shared/money.js';
+export type PrintableDocument = KitchenDocument | BillDocument;
 import { transaction } from './db/database.js';
 import { AppError } from './errors.js';
 
@@ -11,13 +14,20 @@ export const printEvent = (db: DatabaseSync, at: string) => db.prepare('INSERT I
 export function printerRoute(settings: RestaurantSettings | null, role: 'kitchen' | 'counter'): PrinterRoute {
   return { role, mode: settings?.printing.mode ?? 'pending', label: settings?.printing[role] ?? null, columns: settings?.printing.paperColumns ?? 42, copies: role === 'kitchen' ? settings?.printing.kotCopies ?? 1 : settings?.printing.billCopies ?? 1, simulatedOutcome: settings?.printing.simulatedOutcome ?? 'accepted' };
 }
-export function renderKitchenDocument(document: KitchenDocument, columns: number, duplicate: boolean) {
+/** Plain English thermal layout: wrapped text and right-aligned amounts, printable ASCII only. */
+function writer(columns: number) {
   if (![32,42,48].includes(columns)) throw new AppError('PRINT_WIDTH', 422, 'Choose a supported print width.');
   const lines: string[] = [];
+  const check = (value: string) => { if (!/^[\x20-\x7e]*$/.test(value)) throw new AppError('PRINT_CHARACTERS', 422, 'Correct unsupported printable characters before dispatch.'); };
   const add = (value: string) => {
-    if (!/^[\x20-\x7e]*$/.test(value)) throw new AppError('PRINT_CHARACTERS', 422, 'Correct unsupported printable characters before dispatch.');
+    check(value);
     for (let remaining = value; remaining.length;) { const limit = remaining.length <= columns ? remaining.length : remaining.lastIndexOf(' ', columns); const end = limit > 0 ? limit : columns; lines.push(remaining.slice(0,end)); remaining = remaining.slice(end).trimStart(); }
   };
+  const pair = (left: string, right: string) => { check(left); check(right); if (left.length + 1 + right.length <= columns) lines.push(left + ' '.repeat(columns - left.length - right.length) + right); else { add(left); lines.push(right.padStart(columns)); } };
+  return { lines, add, pair, rule: () => lines.push('-'.repeat(columns)) };
+}
+export function renderKitchenDocument(document: KitchenDocument, columns: number, duplicate: boolean) {
+  const { lines, add } = writer(columns);
   add('AL BAYT - TEST / TRAINING');
   if (duplicate) add('*** DUPLICATE - NOT A NEW KOT ***');
   add(document.kind === 'amendment' ? 'KOT AMENDMENT' : document.kind === 'test' ? 'TEST PRINTER DOCUMENT' : 'KITCHEN ORDER TICKET');
@@ -43,9 +53,47 @@ type Delivery = { attempts: number; detail: string; nextAttemptAt: string | null
 function append(db: DatabaseSync, id: string, version: number, state: PrintState, at: string, actor: string, value: Delivery) {
   db.prepare('INSERT INTO print_revisions VALUES (?,?,?,?,?,?)').run(id,version,state,at,actor,JSON.stringify(value)); printEvent(db,at);
 }
-export function createPrintJobInTransaction(db: DatabaseSync, document: KitchenDocument, route: PrinterRoute, actorId: string, at: string, reason: string, duplicate = false) {
+/** Draft bills and invoices are printed from their stored snapshot only: identity, references, lines, discount, tax breakup, rounding and total. */
+export function renderBillDocument(document: BillDocument, columns: number, duplicate: boolean) {
+  const { lines, add, pair, rule } = writer(columns), identity = document.identity, totals = document.totals;
+  if (document.origin === 'test' || document.environment !== 'production') add('TEST - NOT FOR TRADING');
+  if (duplicate) add('*** DUPLICATE - NOT A NEW SALE ***');
+  add(document.kind === 'draft-bill' ? 'DRAFT BILL - NOT AN INVOICE' : 'INVOICE');
+  add(identity.name); add(identity.address);
+  if (identity.phone) add('Phone: '+identity.phone);
+  if (identity.email) add(identity.email);
+  if (identity.registration === 'registered' && identity.registrationNumber) add('Registration: '+identity.registrationNumber);
+  rule();
+  add(document.invoice ? 'Invoice: '+document.invoice.number : 'Draft: '+document.reference);
+  add('Date: '+new Date(document.at).toLocaleString('en-GB', { timeZone:'Asia/Kolkata', hour12:false })+' IST');
+  add('Order: '+document.orderReference); add(document.destination); add('Staff: '+document.actor);
+  if (document.split) add(`Bill ${document.split.index} of ${document.split.count}`);
+  if (document.particulars.type === 'business') { add('Bill to: '+document.particulars.legalName); add(document.particulars.address); add('GSTIN: '+document.particulars.gstin); }
+  else if (document.particulars.customerName) add('Customer: '+document.particulars.customerName);
+  rule();
+  for (const line of document.lines) {
+    if (line.kind === 'order-charge') { pair(line.name, formatPaise(line.grossPaise)); continue; }
+    for (const part of line.parts) pair(part.kind === 'item' ? `${line.quantity} x ${line.name}` : `  + ${part.name}`, formatPaise(part.grossPaise));
+  }
+  rule();
+  pair('Amount', formatPaise(totals.grossPaise));
+  if (totals.discountPaise) { pair('Discount', '-'+formatPaise(totals.discountPaise)); if (document.discount) add('  '+document.discount.reason); if (document.discountNeedsApproval) add('  Discount needs owner approval'); }
+  pair('Taxable value', formatPaise(totals.taxablePaise));
+  for (const row of document.taxSummary) if (row.rateBps > 0) pair(`${row.componentLabel} ${(row.rateBps/100).toFixed(2)}%`, formatPaise(row.taxPaise));
+  if (totals.roundingPaise) pair('Rounding', formatPaise(totals.roundingPaise));
+  pair('TOTAL INR', formatPaise(totals.payablePaise));
+  if (document.invoice) { pair('Amount due', formatPaise(totals.payablePaise)); add('Payment not recorded on this copy'); }
+  rule();
+  if (identity.receiptText) add(identity.receiptText);
+  if (identity.halalText) add(identity.halalText);
+  add('Paper status unknown');
+  return lines.join('\n')+'\n';
+}
+export const isBillDocument = (document: PrintableDocument): document is BillDocument => document.kind === 'invoice' || document.kind === 'draft-bill';
+const renderDocument = (document: PrintableDocument, columns: number, duplicate: boolean) => isBillDocument(document) ? renderBillDocument(document, columns, duplicate) : renderKitchenDocument(document as KitchenDocument, columns, duplicate);
+export function createPrintJobInTransaction(db: DatabaseSync, document: PrintableDocument, route: PrinterRoute, actorId: string, at: string, reason: string, duplicate = false) {
   if (!db.isTransaction) throw new Error('Print requests require a transaction.');
-  const id = randomUUID(); const text = Array.from({ length:route.copies },(_,i)=>renderKitchenDocument(document,route.columns,duplicate || i>0)).join('\n');
+  const id = randomUUID(); const text = Array.from({ length:route.copies },(_,i)=>renderDocument(document,route.columns,duplicate || i>0)).join('\n');
   db.prepare('INSERT INTO print_jobs(id,document_id,created_at,actor_id,payload_json) VALUES (?,?,?,?,?)').run(id,document.id,at,actorId,JSON.stringify({ route,duplicate,text,reason }));
   append(db,id,1,'pending',at,actorId,{ attempts:0,detail:route.mode==='simulated' && route.label ? 'Queued for TEST simulator. Paper status unknown.' : 'Printer route is unconfigured or awaiting hardware verification. Review before delivery.',nextAttemptAt:null,attemptId:null }); return id;
 }

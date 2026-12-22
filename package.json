@@ -20,7 +20,7 @@
     "report:calculations": "tsx scripts/calculation-report.ts",
     "test": "tsx --test tests/*.test.ts",
     "check": "npm run test && npm run build",
-    "test:browser": "playwright test && playwright test -c playwright.catalogue.config.ts && playwright test -c playwright.business-day.config.ts && playwright test -c playwright.tables.config.ts && playwright test -c playwright.sessions.config.ts && playwright test -c playwright.orders.config.ts && playwright test -c playwright.kitchen.config.ts && playwright test -c playwright.backup.config.ts",
+    "test:browser": "playwright test && playwright test -c playwright.catalogue.config.ts && playwright test -c playwright.business-day.config.ts && playwright test -c playwright.tables.config.ts && playwright test -c playwright.sessions.config.ts && playwright test -c playwright.orders.config.ts && playwright test -c playwright.kitchen.config.ts && playwright test -c playwright.backup.config.ts && playwright test -c playwright.bills.config.ts",
     "test:browser:orders": "playwright test -c playwright.orders.config.ts",
     "test:browser:sessions": "playwright test -c playwright.sessions.config.ts",
     "test:browser:tables": "playwright test -c playwright.tables.config.ts",
@@ -28,7 +28,8 @@
     "test:browser:catalogue": "playwright test -c playwright.catalogue.config.ts",
     "check:all": "npm run check && npm run test:browser",
     "test:browser:kitchen": "playwright test -c playwright.kitchen.config.ts",
-    "test:browser:backup": "playwright test -c playwright.backup.config.ts"
+    "test:browser:backup": "playwright test -c playwright.backup.config.ts",
+    "test:browser:bills": "playwright test -c playwright.bills.config.ts"
   },
   "dependencies": {
     "express": "5.2.1",

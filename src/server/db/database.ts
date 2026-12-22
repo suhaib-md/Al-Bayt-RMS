@@ -25,8 +25,12 @@ export function openDatabase(path: string) {
   return db;
 }
 
-export function migrate(db: DatabaseSync, environment: Config['environment'], plan: readonly { version: number; name: string; sql: string }[] = migrations) {
-  transaction(db, () => {
+export function migrate(db: DatabaseSync, environment: Config['environment'], plan: readonly { version: number; name: string; sql: string; rebuild?: boolean }[] = migrations) {
+  // SQLite's table-rebuild procedure needs record-link enforcement off around the whole transaction; links are checked before commit.
+  const appliedVersions = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_migrations'").get() ? db.prepare('SELECT version FROM schema_migrations').all().map(row => Number(row.version)) : [];
+  const rebuild = plan.some(migration => migration.rebuild && !appliedVersions.includes(migration.version));
+  if (rebuild) db.exec('PRAGMA foreign_keys = OFF');
+  try { transaction(db, () => {
     db.exec(`CREATE TABLE IF NOT EXISTS schema_migrations (
       version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL,
       applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -47,7 +51,9 @@ export function migrate(db: DatabaseSync, environment: Config['environment'], pl
     }
     db.prepare("INSERT OR IGNORE INTO installation (id, environment, created_at) VALUES (1, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))").run(environment);
     assertEnvironment(db, environment);
-  });
+    if (rebuild && db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('Migration would leave broken record links. Nothing was changed.');
+  }); }
+  finally { if (rebuild) db.exec('PRAGMA foreign_keys = ON'); }
 }
 
 function assertEnvironment(db: DatabaseSync, environment: Config['environment']) {

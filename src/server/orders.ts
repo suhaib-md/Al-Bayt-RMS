@@ -38,6 +38,9 @@ function stored(db: DatabaseSync, id: string) {
   if (!header || !revision) throw new AppError('NOT_FOUND', 404, 'Order not found.');
   return { header, revision, state: JSON.parse(String(revision.payload_json)) as State };
 }
+export const orderDependencies = (db: DatabaseSync, id: string) => dependencies(db, id);
+/** Order charges already on an issued invoice, from the immutable allocations (recorded as charge:<id>). */
+export const invoicedChargeIds = (db: DatabaseSync, orderId: string) => new Set(db.prepare("SELECT substr(line_ref,8) id FROM invoice_allocations WHERE order_id=? AND line_ref LIKE 'charge:%'").all(orderId).map(row => String(row.id)));
 function dependencies(db: DatabaseSync, id: string) { const row = db.prepare('SELECT version,payload_json FROM order_dependency_revisions WHERE order_id=? ORDER BY version DESC LIMIT 1').get(id); return { version: Number(row?.version ?? 0), work: row ? orderDependenciesSchema.parse(JSON.parse(String(row.payload_json))) : blankDependencies() }; }
 export function orderRecord(db: DatabaseSync, id: string): OrderRecord {
   const { header: h, revision: r, state } = stored(db, id); const work = dependencies(db, id).work;
@@ -75,7 +78,9 @@ function sessionFacts(db: DatabaseSync, config: Config, order: OrderRecord, comm
   const quantities = order.lines.map(line => Math.max(0, line.quantity - line.allocatedQuantity));
   const unsent = order.lines.map(line => Math.max(0, line.quantity - line.sentQuantity));
   const previous = db.prepare('SELECT COALESCE(MAX(version),0) v FROM session_work_revisions WHERE order_id=?').get(order.id);
-  recordSessionWorkInTransaction(db, config, { orderId: order.id, reference: order.reference, unresolvedKitchen: integerSum([work.unresolvedKitchen, ...unsent]), unbilledQuantity: integerSum([...quantities, order.status !== 'cancelled' && !work.orderChargesAllocated ? order.charges.length : 0]), pendingPayments: work.pendingPayments, refundPaise: work.refundPaise, invoices: work.invoices, evidence: work.evidence }, Number(previous!.v), command);
+  // Charges added after an earlier invoice remain unbilled until a later invoice carries them.
+  const invoiced = work.orderChargesAllocated ? invoicedChargeIds(db, order.id) : new Set<string>(), unbilledCharges = order.status !== 'cancelled' ? order.charges.filter(charge => !invoiced.has(charge.id)).length : 0;
+  recordSessionWorkInTransaction(db, config, { orderId: order.id, reference: order.reference, unresolvedKitchen: integerSum([work.unresolvedKitchen, ...unsent]), unbilledQuantity: integerSum([...quantities, unbilledCharges]), pendingPayments: work.pendingPayments, refundPaise: work.refundPaise, invoices: work.invoices, evidence: work.evidence }, Number(previous!.v), command);
   // Unknown producer coverage stays visibly unverified; never record a guessed successful session snapshot.
   if (!work.verified) throw new AppError('WORK_UNVERIFIED', 409, 'Linked work verification is incomplete. Review its authoritative producer before changing this order.');
 }
@@ -126,7 +131,10 @@ export function mutateOrder(db: DatabaseSync, config: Config, token: string, csr
         if (order.status === 'held' && !p.hold) throw new AppError('RESUME_REQUIRED', 409, 'Resume the saved held order before reopening it.');
         if (new Set(p.noteChanges.map(change => change.lineId)).size !== p.noteChanges.length) throw new AppError('INVALID_REQUEST', 422, 'Choose each preparation note once.');
         for (const change of p.noteChanges) { const line = order.lines.find(line => line.id === change.lineId); if (!line) throw new AppError('INVALID_REQUEST', 422, 'Choose a line from this order.'); if (line.sentQuantity) throw new AppError('KITCHEN_AMENDMENT_REQUIRED', 409, 'Sent preparation notes require a kitchen amendment.'); line.note = change.note; }
-        order.meta = p.meta; order.status = p.hold ? 'held' : 'open'; addLines(db, order, p.additions, command, config); addCharges(db, config, order, p.orderChargeIds, p.expectedCatalogueVersion, p.expectedSettingsVersion, time); reason = p.reason;
+        order.meta = p.meta; order.status = p.hold ? 'held' : 'open'; addLines(db, order, p.additions, command, config);
+        // An order charge is billed with items; once every item is invoiced it could never be billed on its own.
+        if (p.orderChargeIds.length && order.lines.every(line => line.quantity <= line.allocatedQuantity)) throw new AppError('CHARGE_NEEDS_ITEMS', 409, 'This order has no items left to bill. Add the charge together with new items, or use a new order.');
+        addCharges(db, config, order, p.orderChargeIds, p.expectedCatalogueVersion, p.expectedSettingsVersion, time); reason = p.reason;
       } else if (operation === 'hold' || operation === 'resume') { if (order.status !== (operation === 'hold' ? 'open' : 'held')) throw new AppError('INVALID_TRANSITION', 409, 'Review the saved order state before this action.'); order.status = operation === 'hold' ? 'held' : 'open'; reason = operation === 'hold' ? 'Order held without dispatch.' : 'Saved order resumed without dispatch.'; }
       else {
         const { previewToken, ...core } = p; const reviewed = cancellation(db, operation as 'cancel' | 'cancel-lines', core, time);
@@ -153,7 +161,7 @@ export function listOrders(db: DatabaseSync, config: Config, token: string, filt
   return { orders: rows.slice(0, 50).map(row => { const state = JSON.parse(String(row.payload_json)) as State; return { id: String(row.id), reference: String(row.reference), kind: row.kind as OrderRecord['kind'], source: row.source as OrderRecord['source'], status: state.status, version: Number(row.version), updatedAt: String(row.created_at), units: state.lines.reduce((sum, line) => sum + line.quantity, 0) }; }), beforeOrdinal: rows.length > 50 ? Number(rows[49].ordinal) : null, cursor: orderCursor(db) };
 }
 /** Future kitchen/ledger commands must derive facts from authoritative records and call inside that same transaction. */
-export function recordOrderDependenciesInTransaction(db: DatabaseSync, config: Config, orderId: string, expectedOrderVersion: number, expectedDependencyVersion: number, raw: unknown, command: CommandContext) {
+export function recordOrderDependenciesInTransaction(db: DatabaseSync, config: Config, orderId: string, expectedOrderVersion: number, expectedDependencyVersion: number, raw: unknown, command: CommandContext, label = { action: 'dependency-recorded', reason: 'Authoritative linked work recorded.' }) {
   if (!db.isTransaction) throw new Error('Order dependency updates require a transaction.');
   const order = current(db, orderId, expectedOrderVersion), old = dependencies(db, orderId); const work = parse(orderDependenciesSchema, raw);
   if (old.version !== expectedDependencyVersion) throw new AppError('VERSION_CONFLICT', 409, 'Order dependencies changed.');
@@ -166,8 +174,9 @@ export function recordOrderDependenciesInTransaction(db: DatabaseSync, config: C
   if (new Set(work.invoices.map(invoice => invoice.id)).size !== work.invoices.length || old.work.invoices.some(invoice => !work.invoices.some(next => next.id === invoice.id && next.number === invoice.number))) throw new AppError('LINK_IDENTITY_CONFLICT', 409, 'Original invoice identities must be retained.');
   for (const line of order.lines) { const fact = work.lineFacts.find(fact => fact.lineId === line.id); line.sentQuantity = fact?.sentQuantity ?? 0; line.allocatedQuantity = fact?.allocatedQuantity ?? 0; }
   db.prepare('INSERT INTO order_dependency_revisions VALUES (?,?,?,?)').run(orderId, old.version + 1, command.now!(), JSON.stringify(work));
-  revision(db, config, { ...order, version: order.version + 1, updatedAt: command.now!() }, command, 'dependency-recorded', 'Authoritative linked work recorded.');
-  appendAudit(db, command, { action: 'order.dependency-recorded', entityId: orderId, reason: 'Authoritative linked work recorded.' });
+  const result = revision(db, config, { ...order, version: order.version + 1, updatedAt: command.now!() }, command, label.action, label.reason);
+  appendAudit(db, command, { action: 'order.dependency-recorded', entityId: orderId, reason: label.reason });
+  return result;
 }
 
 export function orderOutcome(db: DatabaseSync, config: Config, token: string, key: string, ctx: AuthContext): OrderResult | null {

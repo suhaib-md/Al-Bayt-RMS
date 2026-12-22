@@ -4,21 +4,22 @@ import type { SystemHealth } from '../shared/contracts';
 import { api, ApiError } from './api';
 import { ConnectionSummary } from './auth-screens';
 import type { SystemHealthState } from './use-system-health';
-import { SettingsScreen } from './settings-screen';
 import { CatalogueScreen } from './catalogue-screen';
 import { BusinessDayScreen } from './business-day-screen';
 import { TablesScreen } from './tables-screen';
 const PosScreen = lazy(() => import('./pos-screen').then(module => ({ default: module.PosScreen })));
 const KitchenScreen=lazy(()=>import('./kitchen-screen').then(module=>({default:module.KitchenScreen})));
+const SettingsScreen = lazy(() => import('./settings-screen').then(module => ({ default: module.SettingsScreen })));
+const BillsScreen = lazy(() => import('./bills-screen').then(module => ({ default: module.BillsScreen })));
 
-export type WorkspacePage = 'overview' | 'staff' | 'settings' | 'configuration' | 'catalogue' | 'tables' | 'pos' | 'kitchen';
+export type WorkspacePage = 'overview' | 'staff' | 'settings' | 'configuration' | 'catalogue' | 'tables' | 'pos' | 'kitchen' | 'bills';
 
 const healthLabels = { healthy: 'Healthy', unavailable: 'Unavailable', unknown: 'Unknown', 'not-configured': 'Not configured' };
 const setupNotes = [
   ['Equipment', 'Windows 11 is selected for development. The laptop, printers and private network still need owner and supplier verification.'],
   ['Tables', 'The table plan will use adjustable labels and capacities; final restaurant values remain unconfigured.'],
   ['Payments', 'Cash and manually verified UPI are selected for the baseline. Operational details remain a handover item.'],
-  ['Tax and billing', 'Registration, tax profiles, invoice series and wording await owner and accountant review.'],
+  ['Tax and billing', 'TEST invoices can be issued and reprinted. Registration, tax profiles, invoice series and wording await owner and accountant review.'],
   ['Operating policies', 'Staff approval limits, day closing and table clearance remain configurable and unapproved.'],
   ['Backup and recovery', 'Verified local backups run automatically. The separate destination, retention, owner recovery identity and drill responsibilities await confirmation.'],
   ['Menu and privacy', 'Catalogue, customer-data needs and retention await client review.'],
@@ -58,6 +59,9 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
   const [kitchenVisited,setKitchenVisited]=useState(page==='kitchen');
   const [kitchenActivity,setKitchenActivity]=useState({dirty:false,busy:false});
   const [posActivity, setPosActivity] = useState({ dirty: false, busy: false });
+  const [billsVisited, setBillsVisited] = useState(page === 'bills');
+  const [billsActivity, setBillsActivity] = useState({ dirty: false, busy: false });
+  const canBill = session.capabilities.includes('billing.manage');
   const [backupRequest, setBackupRequest] = useState(0);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
@@ -77,12 +81,15 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
     if (!canManageSettings && page === 'configuration') setPage('overview');
     if (!session.capabilities.includes('tables.view') && page === 'tables') setPage('overview');
     if (!session.capabilities.includes('orders.manage') && page === 'pos') setPage('overview');
-  }, [canManageStaff, canManageSettings, session.capabilities, page, setPage]);
+    if (!canBill && page === 'bills') setPage('overview');
+  }, [canManageStaff, canManageSettings, canBill, session.capabilities, page, setPage]);
 
   function navigate(next: WorkspacePage) {
     if(page==='kitchen' && next!=='kitchen' && kitchenActivity.busy) return;
     if(page==='kitchen' && next!=='kitchen' && kitchenActivity.dirty && !window.confirm('Discard this unsaved kitchen review and switch sections? Saved documents remain available.')) return;
     if(next==='kitchen') setKitchenVisited(true);
+    if (page === 'bills' && next !== 'bills' && billsActivity.dirty && !billsActivity.busy && !window.confirm('Discard the unsaved duplicate request and switch sections?')) return;
+    if (next === 'bills') setBillsVisited(true);
     if (page === 'pos' && next !== 'pos' && posActivity.busy) return;
     if (page === 'pos' && next !== 'pos' && posActivity.dirty && !window.confirm('Keep the unsaved order draft and switch sections? It still needs saving when you return.')) return;
     if (next === 'configuration') setSettingsVisited(true);
@@ -95,6 +102,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
   }
 
   async function lock() {
+    if (billsActivity.busy && !window.confirm('Lock with an unconfirmed duplicate request? Its original request is kept for this staff account in this tab.')) return;
     if(kitchenActivity.busy && !window.confirm('Lock with an unconfirmed kitchen action? Its original request is kept for this staff account in this tab.'))return;
     if(!kitchenActivity.busy && kitchenActivity.dirty && !window.confirm('Lock and discard the unsaved kitchen review? Saved documents remain available.'))return;
     if (posActivity.busy && !window.confirm('Lock while the order save may be unconfirmed? Its original request is kept for this staff account in this tab. Check or retry it after unlocking.')) return;
@@ -117,6 +125,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
   }
 
   async function signOut() {
+    if (billsActivity.busy) { setActionError('Confirm or retry the pending duplicate request before switching staff.'); return; }
     if(kitchenActivity.busy){setActionError('Confirm or retry the pending kitchen action before switching staff.');return;}
     if(kitchenActivity.dirty && !window.confirm('Switch staff and discard the unsaved kitchen review?'))return;
     if (posActivity.busy) { setActionError('Confirm the pending order save or retry its original request before switching staff.'); return; }
@@ -138,8 +147,8 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
     }
   }
 
-  const pageTitle = page==='kitchen'?'Kitchen documents.':page === 'pos' ? 'Order desk.' : page === 'tables' ? 'Dining room.' : page === 'catalogue' ? 'Menu catalogue.' : page === 'overview' ? 'Preparing for first service.' : page === 'staff' ? 'Staff access.' : page === 'configuration' ? 'Restaurant settings.' : 'Your opening checklist.';
-  const breadcrumb = page==='kitchen'?'Kitchen':page === 'pos' ? 'POS' : page === 'tables' ? 'Tables' : page === 'catalogue' ? 'Menu' : page === 'overview' ? 'Overview' : page === 'staff' ? 'Staff access' : page === 'configuration' ? 'Settings' : 'Setup notes';
+  const pageTitle = page === 'bills' ? 'Issued bills.' : page==='kitchen'?'Kitchen documents.':page === 'pos' ? 'Order desk.' : page === 'tables' ? 'Dining room.' : page === 'catalogue' ? 'Menu catalogue.' : page === 'overview' ? 'Preparing for first service.' : page === 'staff' ? 'Staff access.' : page === 'configuration' ? 'Restaurant settings.' : 'Your opening checklist.';
+  const breadcrumb = page === 'bills' ? 'Bills' : page==='kitchen'?'Kitchen':page === 'pos' ? 'POS' : page === 'tables' ? 'Tables' : page === 'catalogue' ? 'Menu' : page === 'overview' ? 'Overview' : page === 'staff' ? 'Staff access' : page === 'configuration' ? 'Settings' : 'Setup notes';
   return <div className="ab-rms app-shell" data-page={page} onKeyDown={event => {
     if (event.key === 'Escape' && menu) {
       setMenu(false);
@@ -152,7 +161,7 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
       <p className="sidebar-label">WORKSPACE</p>
       <nav ref={navigation} id="workspace-nav" aria-label="Main navigation">
         <button type="button" aria-current={page === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}>Overview</button>
-        {plannedSections.map(name => name==='Kitchen'?<button type="button" key={name} disabled={!session.capabilities.some(c=>['orders.manage','kitchen.manage'].includes(c))} aria-current={page==='kitchen'?'page':undefined} onClick={()=>navigate('kitchen')}>Kitchen</button>:name === 'POS' ? <button type="button" key={name} disabled={!session.capabilities.includes('orders.manage')} aria-current={page === 'pos' ? 'page' : undefined} onClick={() => navigate('pos')}>POS{!session.capabilities.includes('orders.manage') && <small>Restricted</small>}</button> : name === 'Tables' ? <button type="button" key={name} disabled={!session.capabilities.includes('tables.view')} aria-current={page === 'tables' ? 'page' : undefined} onClick={() => navigate('tables')}>Tables{!session.capabilities.includes('tables.view') && <small>Restricted</small>}</button> : <button type="button" key={name} disabled>{name}<small>Not enabled</small></button>)}
+        {plannedSections.map(name => name==='Kitchen'?<button type="button" key={name} disabled={!session.capabilities.some(c=>['orders.manage','kitchen.manage'].includes(c))} aria-current={page==='kitchen'?'page':undefined} onClick={()=>navigate('kitchen')}>Kitchen</button>:name === 'POS' ? <button type="button" key={name} disabled={!session.capabilities.includes('orders.manage')} aria-current={page === 'pos' ? 'page' : undefined} onClick={() => navigate('pos')}>POS{!session.capabilities.includes('orders.manage') && <small>Restricted</small>}</button> : name === 'Tables' ? <button type="button" key={name} disabled={!session.capabilities.includes('tables.view')} aria-current={page === 'tables' ? 'page' : undefined} onClick={() => navigate('tables')}>Tables{!session.capabilities.includes('tables.view') && <small>Restricted</small>}</button> : name === 'Bills' ? <button type="button" key={name} disabled={!canBill} aria-current={page === 'bills' ? 'page' : undefined} onClick={() => navigate('bills')}>Bills{!canBill && <small>Restricted</small>}</button> : <button type="button" key={name} disabled>{name}<small>Not enabled</small></button>)}
         <button type="button" disabled={session.staff.role === 'kitchen'} aria-label="Menu catalogue" aria-current={page === 'catalogue' ? 'page' : undefined} onClick={() => navigate('catalogue')}>Menu<small>{session.staff.role === 'kitchen' ? 'Restricted' : 'Catalogue'}</small></button>
         {canManageStaff && <button type="button" aria-current={page === 'staff' ? 'page' : undefined} onClick={() => navigate('staff')}>Staff access</button>}
         {canManageSettings && <button type="button" aria-current={page === 'configuration' ? 'page' : undefined} onClick={() => navigate('configuration')}>Settings</button>}
@@ -180,13 +189,13 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
           <div>
             <p className="eyebrow">RESTAURANT WORKSPACE</p>
             <h1 ref={heading} tabIndex={-1} className="ab-page-title">{pageTitle}</h1>
-            <p className="subtitle">{page==='kitchen'?'Review saved tickets, amendments and printer delivery.':page === 'pos' ? 'Review items, save durable orders and keep dispatch separate.' : page === 'tables' ? 'Saved table labels, seats, zones and current status.' : page === 'catalogue' ? 'Current portions, explicit extras and local availability.' : page === 'overview' ? 'A clear view of setup and local service availability.' : page === 'staff' ? 'Individual accounts, explicit status and controlled session actions.' : page === 'configuration' ? 'Review confirmed values, pending decisions and saved revisions.' : 'Recorded planning choices. Final client configuration is still pending.'}</p>
+            <p className="subtitle">{page === 'bills' ? 'Search issued invoices, review them as issued and print marked duplicates.' : page==='kitchen'?'Review saved tickets, amendments and printer delivery.':page === 'pos' ? 'Review items, save durable orders and keep dispatch separate.' : page === 'tables' ? 'Saved table labels, seats, zones and current status.' : page === 'catalogue' ? 'Current portions, explicit extras and local availability.' : page === 'overview' ? 'A clear view of setup and local service availability.' : page === 'staff' ? 'Individual accounts, explicit status and controlled session actions.' : page === 'configuration' ? 'Review confirmed values, pending decisions and saved revisions.' : 'Recorded planning choices. Final client configuration is still pending.'}</p>
           </div>
           <span className="ab-badge">{system.health?.environment === 'training' ? 'TEST / TRAINING' : system.health?.environment ?? 'Connecting'}</span>
         </div>
         <div className="ab-banner notice notice-banner">
-          <strong>{page === 'pos' ? 'TEST order entry' : 'Pre-opening setup · not ready for trading'}</strong>
-          <span>{page === 'pos' ? 'TEST dispatch and print simulation only. Billing and payments are unavailable.' : 'TEST order entry, kitchen dispatch and print simulation are available. Billing, payments and production activation remain pending.'}</span>
+          <strong>{page === 'pos' ? 'TEST order entry' : page === 'bills' ? 'TEST invoices' : 'Pre-opening setup · not ready for trading'}</strong>
+          <span>{page === 'pos' ? 'TEST dispatch, billing and print simulation only. Payment recording is unavailable.' : page === 'bills' ? 'Invoices here use TEST tax settings and numbering. They are not for trading. Payment recording is unavailable.' : 'TEST order entry, kitchen dispatch, billing and print simulation are available. Payments and production activation remain pending.'}</span>
         </div>
         {page === 'overview' && system.fresh && !system.failed && system.health?.checks.backup.state === 'unavailable' && <div className="ab-banner notice notice-banner backup-alert" role="alert">
           <strong>Backup needs attention</strong><span>{system.health.checks.backup.detail}</span>
@@ -197,8 +206,9 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
         {page === 'staff' && canManageStaff && <StaffAccess session={session} onSessionChanged={onSessionChanged} />}
         {tablesVisited && session.capabilities.includes('tables.view') && <div hidden={page !== 'tables'}><TablesScreen session={session} connected={system.fresh && !system.failed} visible={page === 'tables'} onSessionChanged={onSessionChanged} onConfigure={() => navigate('configuration')} /></div>}
         {kitchenVisited&&<div hidden={page!=='kitchen'}><Suspense fallback={<p role="status">Loading kitchen workspace...</p>}><KitchenScreen session={session} connected={system.fresh && !system.failed} visible={page==='kitchen'} onSessionChanged={onSessionChanged} onActivity={setKitchenActivity}/></Suspense></div>}
+        {billsVisited && canBill && <div hidden={page !== 'bills'}><Suspense fallback={<p role="status">Loading issued bills…</p>}><BillsScreen session={session} connected={system.fresh && !system.failed} visible={page === 'bills'} onSessionChanged={onSessionChanged} onActivity={setBillsActivity} /></Suspense></div>}
         {posVisited && session.capabilities.includes('orders.manage') && <div hidden={page !== 'pos'}><Suspense fallback={<p role="status">Loading order entry…</p>}><PosScreen session={session} connected={system.fresh && !system.failed} visible={page === 'pos'} onSessionChanged={onSessionChanged} onActivity={setPosActivity} /></Suspense></div>}
-        {settingsVisited && canManageSettings && <div hidden={page !== 'configuration'}><SettingsScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} openBackup={backupRequest} /></div>}
+        {settingsVisited && canManageSettings && <div hidden={page !== 'configuration'}><Suspense fallback={<p role="status">Loading restaurant settings…</p>}><SettingsScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} openBackup={backupRequest} /></Suspense></div>}
         {catalogueVisited && session.staff.role !== 'kitchen' && <div hidden={page !== 'catalogue'}><CatalogueScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} /></div>}
         {page === 'settings' && <section className="setup-grid" aria-label="Setup notes">{setupNotes.map(([title, detail]) => <article className="ab-panel" key={title}><h2 className="ab-panel-title">{title}</h2><p>{detail}</p></article>)}</section>}
         <footer>Al Bayt Restaurant <span>{system.health ? `v${system.health.version}` : 'Version pending'} · Pre-opening only</span></footer>
@@ -225,7 +235,7 @@ function Overview({ health, fresh, failed, onSetup }: { health: SystemHealth | n
     </section>
     <section className="ab-panel opening-note">
       <h2 className="ab-panel-title">No service activity yet</h2>
-      <p>Staff access, test-day opening, TEST orders, kitchen dispatch and verified local backups are available. Billing, payments and verified hardware remain pending.</p>
+      <p>Staff access, test-day opening, TEST orders, kitchen dispatch, TEST invoices and verified local backups are available. Payments and verified hardware remain pending.</p>
       <button type="button" className="ab-btn ab-btn--primary" onClick={onSetup}>Review setup notes</button>
     </section>
   </>;

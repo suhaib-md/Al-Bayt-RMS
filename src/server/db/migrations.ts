@@ -285,4 +285,26 @@ export const migrations = [{
   sql: `
     CREATE INDEX idx_backup_revisions_state ON backup_revisions(scope,state,run_id);
   `,
+}, {
+  version: 13,
+  name: 'printable_bill_documents_and_invoices',
+  // Widens the printable-document kinds so bills share the durable print queue; uses SQLite's documented table rebuild.
+  rebuild: true,
+  sql: `
+    CREATE TABLE kitchen_documents_v13 (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, kind TEXT NOT NULL CHECK(kind IN ('dispatch','amendment','test','draft-bill','invoice')), day_id TEXT REFERENCES business_days(id), day_sequence INTEGER, order_id TEXT REFERENCES orders(id), original_ticket_id TEXT REFERENCES kitchen_documents(id), reference TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(day_id,day_sequence)) STRICT;
+    INSERT INTO kitchen_documents_v13 (ordinal,id,kind,day_id,day_sequence,order_id,original_ticket_id,reference,created_at,actor_id,payload_json) SELECT ordinal,id,kind,day_id,day_sequence,order_id,original_ticket_id,reference,created_at,actor_id,payload_json FROM kitchen_documents;
+    DROP TABLE kitchen_documents;
+    ALTER TABLE kitchen_documents_v13 RENAME TO kitchen_documents;
+    CREATE INDEX idx_kitchen_order ON kitchen_documents(order_id,ordinal);
+    CREATE TRIGGER kitchen_documents_no_update BEFORE UPDATE ON kitchen_documents BEGIN SELECT RAISE(ABORT,'Kitchen documents are immutable'); END;
+    CREATE TRIGGER kitchen_documents_no_delete BEFORE DELETE ON kitchen_documents BEGIN SELECT RAISE(ABORT,'Kitchen documents are retained'); END;
+    CREATE TABLE invoices (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, number TEXT NOT NULL UNIQUE CHECK(length(number) BETWEEN 1 AND 16), series TEXT NOT NULL, financial_year TEXT NOT NULL, sequence INTEGER NOT NULL CHECK(sequence>0), order_id TEXT NOT NULL REFERENCES orders(id), day_id TEXT NOT NULL REFERENCES business_days(id), document_id TEXT NOT NULL UNIQUE REFERENCES kitchen_documents(id), issued_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), payable_paise INTEGER NOT NULL CHECK(payable_paise>=0), origin TEXT NOT NULL CHECK(origin IN ('test','configured')), payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(series,financial_year,sequence)) STRICT;
+    CREATE INDEX idx_invoices_order ON invoices(order_id,ordinal);
+    CREATE TABLE invoice_allocations (invoice_id TEXT NOT NULL REFERENCES invoices(id), order_id TEXT NOT NULL REFERENCES orders(id), line_ref TEXT NOT NULL, quantity INTEGER NOT NULL CHECK(quantity>0), PRIMARY KEY(invoice_id,line_ref)) STRICT;
+    CREATE INDEX idx_invoice_allocations_order ON invoice_allocations(order_id,line_ref);
+    CREATE TRIGGER invoices_no_update BEFORE UPDATE ON invoices BEGIN SELECT RAISE(ABORT,'Issued invoices are immutable'); END;
+    CREATE TRIGGER invoices_no_delete BEFORE DELETE ON invoices BEGIN SELECT RAISE(ABORT,'Issued invoices are retained'); END;
+    CREATE TRIGGER invoice_allocations_no_update BEFORE UPDATE ON invoice_allocations BEGIN SELECT RAISE(ABORT,'Invoice allocations are immutable'); END;
+    CREATE TRIGGER invoice_allocations_no_delete BEFORE DELETE ON invoice_allocations BEGIN SELECT RAISE(ABORT,'Invoice allocations are retained'); END;
+  `,
 }] as const;

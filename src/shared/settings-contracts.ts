@@ -40,6 +40,8 @@ export const settingsSchema = z.object({
   }).strict(),
     orders: z.object({ maxLineQuantity: z.number().int().min(1).max(999) }).strict().optional(),
     // Omitted until the owner decides; the service then uses its labelled development proposal.
+    // Omitted until the accountant confirms the series (Q32); final invoices cannot be issued while it is missing.
+    invoicing: z.object({ prefix: z.string().regex(/^[A-Z0-9]{1,4}$/, 'Use 1–4 capital letters or digits.'), firstNumber: z.number().int().min(1).max(999_999), yearStartMonth: z.number().int().min(1).max(12) }).strict().optional(),
     backup: z.object({ intervalMinutes: z.number().int().min(5).max(60), hourly: z.number().int().min(1).max(168), daily: z.number().int().min(0).max(366), monthly: z.number().int().min(0).max(120) }).strict().optional(),
     financial: z.object({
     status: z.enum(['pending', 'test', 'approved']), registration: z.enum(['pending', 'registered', 'unregistered']),
