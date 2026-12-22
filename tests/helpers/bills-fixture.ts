@@ -31,6 +31,8 @@ export function billsFixture(path = ':memory:', at = '2026-10-25T10:00:00.000Z',
   const reason = 'TEST billing menu';
   importCatalogue(f.db, f.config, f.owner.sessionToken, f.owner.csrfToken, randomUUID(), { catalogue, expectedVersion: 1, reason, approvalToken: f.grant({ action: 'catalogue.import', entityId: 'catalogue', entityVersion: 2, reason }) }, f.ctx);
   const dayId = String(f.db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get()!.day_id);
+  // Helpers always write to the day that is open now, so a test can close this one and open the next.
+  const today = () => String(f.db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get()?.day_id ?? dayId);
   // Later settings revisions (for example a credit-note series) keep these helpers usable.
   const settingsVersion = () => Number(f.db.prepare('SELECT MAX(version) v FROM settings_revisions').get()!.v);
   const selection = (quantity = 2, packaging = false) => ({ expectedVersion: 2, expectedSettingsVersion: settingsVersion(), itemId: 'test-biryani', variantId: 'test-full', expectedUnitPricePaise: 18000, quantity, optionIds: ['test-mild', 'test-egg'], chargeIds: packaging ? ['test-packaging'] : [], note: 'TEST note' });
@@ -38,7 +40,7 @@ export function billsFixture(path = ':memory:', at = '2026-10-25T10:00:00.000Z',
   // Reads use the owner's current session, so tests that move the clock past the idle lock can sign in again.
   const detail = (orderId: string) => readOrder(f.db, f.config, owner.sessionToken, orderId, undefined, f.ctx);
   const base = (orderId: string) => { const d = detail(orderId); return { orderId, expectedVersion: d.order.version, expectedSettingsVersion: d.settingsVersion, expectedSessionId: d.session?.id ?? null, expectedSessionVersion: d.session?.version ?? null, confirmed: true as const }; };
-  const create = (quantity = 2, packaging = false, orderChargeIds: string[] = []) => mutateOrder(f.db, f.config, owner.sessionToken, owner.csrfToken, randomUUID(), 'create', { payload: { dayId, expectedSettingsVersion: settingsVersion(), expectedSessionId: null, expectedSessionVersion: null, kind: 'takeaway', source: 'counter', sourceReference: null, meta: emptyOrderMeta(), additions: [{ intentId: randomUUID(), selection: selection(quantity, packaging) }], orderChargeIds, expectedCatalogueVersion: 2, hold: false, confirmed: true }, approvalToken: null }, f.ctx);
+  const create = (quantity = 2, packaging = false, orderChargeIds: string[] = []) => mutateOrder(f.db, f.config, owner.sessionToken, owner.csrfToken, randomUUID(), 'create', { payload: { dayId: today(), expectedSettingsVersion: settingsVersion(), expectedSessionId: null, expectedSessionVersion: null, kind: 'takeaway', source: 'counter', sourceReference: null, meta: emptyOrderMeta(), additions: [{ intentId: randomUUID(), selection: selection(quantity, packaging) }], orderChargeIds, expectedCatalogueVersion: 2, hold: false, confirmed: true }, approvalToken: null }, f.ctx);
   const add = (orderId: string, quantity = 1, orderChargeIds: string[] = []) => { const d = detail(orderId); return mutateOrder(f.db, f.config, owner.sessionToken, owner.csrfToken, randomUUID(), 'save', { payload: { ...base(orderId), meta: d.order.meta, additions: quantity ? [{ intentId: randomUUID(), selection: selection(quantity) }] : [], noteChanges: [], orderChargeIds, expectedCatalogueVersion: 2, hold: false, reason: 'TEST later addition', confirmed: true }, approvalToken: null }, f.ctx); };
   const version = (orderId: string) => detail(orderId).order.version;
   const preview = (orderId: string, extra: Record<string, unknown> = {}, actor = owner) => previewBill(f.db, f.config, actor.sessionToken, actor.csrfToken, { orderId, expectedVersion: version(orderId), discount: null, ...extra }, f.ctx);
@@ -49,5 +51,5 @@ export function billsFixture(path = ':memory:', at = '2026-10-25T10:00:00.000Z',
     return operation('issue', { orderId, expectedVersion: p.orderVersion, previewToken: p.calculation.token, discount: null, split: null, particulars: standard, print: true, confirmed: true, ...extra }, actor, key, approvalToken);
   };
   const relogin = () => { owner = login(f.db, f.config, { loginId: f.owner.staff.loginId, credential: kitchenCredential, deviceLabel: 'TEST billing' }, f.ctx); return owner; };
-  return { ...f, settings, dayId, detail, base, create, add, version, preview, operation, issue, standard, relogin, get owner() { return owner; } };
+  return { ...f, settings, dayId, today, detail, base, create, add, version, preview, operation, issue, standard, relogin, get owner() { return owner; } };
 }

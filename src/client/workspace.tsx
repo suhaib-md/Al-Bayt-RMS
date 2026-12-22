@@ -195,13 +195,13 @@ export function Workspace({ session, system, page, setPage, onLocked, onSignedOu
         </div>
         <div className="ab-banner notice notice-banner">
           <strong>{page === 'pos' ? 'TEST order entry' : page === 'bills' ? 'TEST invoices' : 'Pre-opening setup · not ready for trading'}</strong>
-          <span>{page === 'pos' ? 'TEST dispatch, billing, payment records and print simulation only. No real money is handled.' : page === 'bills' ? 'Invoices here use TEST tax settings and numbering. They are not for trading. Payment records here are TEST only.' : 'TEST order entry, kitchen dispatch, billing, payment records and print simulation are available. Credit notes and refunds are TEST records only. Day closing and production activation remain pending.'}</span>
+          <span>{page === 'pos' ? 'TEST dispatch, billing, payment records and print simulation only. No real money is handled.' : page === 'bills' ? 'Invoices here use TEST tax settings and numbering. They are not for trading. Payment records here are TEST only.' : 'TEST order entry, kitchen dispatch, billing, payment records and print simulation are available. Credit notes and refunds are TEST records only. Cash counts and day closes here are TEST records. Production activation remains pending.'}</span>
         </div>
         {page === 'overview' && system.fresh && !system.failed && system.health?.checks.backup.state === 'unavailable' && <div className="ab-banner notice notice-banner backup-alert" role="alert">
           <strong>Backup needs attention</strong><span>{system.health.checks.backup.detail}</span>
           {session.capabilities.includes('backups.manage') && canManageSettings ? <button type="button" className="ab-btn" onClick={() => { setBackupRequest(count => count + 1); navigate('configuration'); }}>Review backups</button> : <span>Tell the owner; backups are reviewed in Settings.</span>}
         </div>}
-        {session.capabilities.includes('business-day.view') && <div hidden={page !== 'overview'}><BusinessDayScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} onDayChanged={setBusinessDate} /></div>}
+        {session.capabilities.includes('business-day.view') && <div hidden={page !== 'overview'}><BusinessDayScreen session={session} connected={system.fresh && !system.failed} onSessionChanged={onSessionChanged} onDayChanged={setBusinessDate} onReviewBackups={session.capabilities.includes('backups.manage') && canManageSettings ? () => { setBackupRequest(count => count + 1); navigate('configuration'); } : null} /></div>}
         {page === 'overview' && <Overview health={system.health} fresh={system.fresh} failed={system.failed} onSetup={() => navigate('settings')} />}
         {page === 'staff' && canManageStaff && <StaffAccess session={session} onSessionChanged={onSessionChanged} />}
         {tablesVisited && session.capabilities.includes('tables.view') && <div hidden={page !== 'tables'}><TablesScreen session={session} connected={system.fresh && !system.failed} visible={page === 'tables'} onSessionChanged={onSessionChanged} onConfigure={() => navigate('configuration')} /></div>}
@@ -235,7 +235,7 @@ function Overview({ health, fresh, failed, onSetup }: { health: SystemHealth | n
     </section>
     <section className="ab-panel opening-note">
       <h2 className="ab-panel-title">No service activity yet</h2>
-      <p>Staff access, test-day opening, TEST orders, kitchen dispatch, TEST invoices and verified local backups are available. Payments and verified hardware remain pending.</p>
+      <p>Staff access, test-day opening, TEST orders, kitchen dispatch, TEST invoices, payment records, day close and verified local backups are available. Verified hardware remains pending.</p>
       <button type="button" className="ab-btn ab-btn--primary" onClick={onSetup}>Review setup notes</button>
     </section>
   </>;

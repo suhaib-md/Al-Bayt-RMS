@@ -54,3 +54,5 @@ Derived states are not independent editable flags: KOT aggregate readiness comes
 Prepaid takeaway: issue→confirm payment→prepare→collect, independent transitions. Additions after issue: new line→incremental KOT→additional invoice. Sent cancellation: amendment→acknowledgement→financial disposition as needed. Stale edit: reject with current version and explicit review. Lost response after commit: repeat same operation ID returns original result. Restore: resume read/reconciliation capability first, not final issuance or automatic uncertain reprints.
 
 P13 implementation note (22 December 2026): refunds are implemented as requested → approved → executing (UPI only) → completed or failed, plus withdrawn. A blocked whole-order cancellation returns `CANCELLATION_BLOCKED` with plain reasons rather than `FINANCIAL_DISPOSITION_REQUIRED`. See [corrections](corrections.md).
+
+P14 implementation note (22 December 2026): a day is open until one recorded close; there is no separate closing state. Work carried over keeps its original dates, and later resolution is shown next to the saved close. See [day close](business-day-close.md).

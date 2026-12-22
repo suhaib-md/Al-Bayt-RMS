@@ -65,3 +65,5 @@ Design sources: package README evidence labels; RMS handoff global layout, Table
 ## Final configuration and acceptance
 
 Q03/12/21/26/29, DEC-03/05/07/13 cover party limits, table inventory, staff attribution/writer permissions, clearance preference and owner exceptions. Current bounds/fallbacks and TEST policy fixtures are adjustable development assumptions, not owner approval. Confirm them before production activation. M1 still requires P07–P09; client/accountant/hardware and full AT-04/11/14 remain pending. Next eligible slice after phase review is P07.1 only.
+
+P14 update (22 December 2026): a table still seated at close is listed as open work. When it is carried over, the party keeps its table and can order, move, ask for the bill and leave on the next day. Parties from different days still cannot be merged. See [day close](business-day-close.md).

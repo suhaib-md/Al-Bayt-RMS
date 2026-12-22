@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync, backup as copyLiveDatabase } from 'node:sqlite';
 import { z } from 'zod';
 import type { Config } from './config.js';
+import type { CloseBackup } from '../shared/day-close-contracts.js';
 import { APP_VERSION, type HealthCheck } from '../shared/contracts.js';
 import {
   backupManifestSchema, backupReference, externalResultSchema, type BackupManifest, type BackupPolicy, type BackupRun, type BackupTrigger,
@@ -272,6 +273,15 @@ export function backupHealth(db: DatabaseSync, config: Config, at: string = now(
   if (!status.localCopyAt || status.destination === 'unknown' || status.pendingExternal) return { state: 'unknown', detail: `${local} ${status.pendingExternal ? `Separate destination: ${waiting}.` : 'Separate destination not yet checked.'} ${lastSeparate}` };
   if (status.separateVolume !== true) return { state: 'not-configured', detail: `${local} ${separate} The destination is on the same drive as the data, so it does not protect against loss of this computer.` };
   return { state: 'healthy', detail: `${local} ${separate}` };
+}
+
+/** Whether the copy a day close asked for exists. A failure stays visible until a later verified copy, taken after the close, contains it. */
+export function closeCoverage(db: DatabaseSync, config: Config, runId: string, closedAt: string): CloseBackup {
+  const own = latest(db, runId, 'local')!, copies = usableLocal(db, config);
+  if (own.state === 'requested' || own.state === 'running') return { state: 'pending', at: null, detail: 'The backup of this close has not finished.' };
+  if (own.state === 'pruned' || (own.state === 'verified' && copies.some(copy => copy.id === runId))) return { state: 'verified', at: own.outcome.snapshotAt ?? own.at, detail: own.state === 'pruned' ? 'Saved after the close; the retention policy has since replaced it with newer copies.' : 'A verified copy on this computer contains this close.' };
+  const later = copies[0]; if (later && later.at >= closedAt) return { state: 'verified-later', at: later.at, detail: 'The backup made at closing is not usable, but a later verified copy contains this close.' };
+  return { state: 'failed', at: own.at, detail: own.state === 'failed' ? own.outcome.detail : 'The backup made at closing is no longer in the backup folder.' };
 }
 
 function runView(db: DatabaseSync, config: Config, row: Record<string, unknown>, usable: Set<string>, status: RecoveryStatus): BackupRun {

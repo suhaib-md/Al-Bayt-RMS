@@ -30,6 +30,8 @@ export const settingsSchema = z.object({
     carryForward: z.enum(['pending', 'block', 'approved-exceptions']), openingFloatPaise: paise.nullable(),
     // Preserve omitted legacy fields in saved payloads and durable request fingerprints.
     varianceLimitPaise: paise.nullable(), openingDateWindowDays: z.number().int().min(0).max(30).nullable().optional(),
+    // Cash put in or taken out above this needs a fresh owner approval; omitted or null means every movement does.
+    cashMovementApprovalPaise: paise.nullable().optional(),
   }).strict(),
   limits: z.object({
     operatorDiscountPaise: paise.nullable(), operatorDiscountBps: basisPoints.nullable(),
@@ -41,6 +43,8 @@ export const settingsSchema = z.object({
     unsentCancellationApproval: z.enum(['pending', 'owner', 'none']).optional(),
     // Who may confirm that a UPI payment arrived; omitted or pending means the owner only.
     upiVerifier: z.enum(['pending', 'owner', 'operator']).optional(),
+    // Who may count and close the day; omitted or pending means the owner only.
+    businessDayCloser: z.enum(['pending', 'owner', 'operator']).optional(),
   }).strict(),
     orders: z.object({ maxLineQuantity: z.number().int().min(1).max(999) }).strict().optional(),
     // Omitted until the owner decides; the service then uses its labelled development proposal.

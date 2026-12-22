@@ -9,6 +9,7 @@ import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '.
 import type { KitchenView, KitchenResult, AmendmentPreview } from '../shared/kitchen-contracts';
 import type { BackupRun, BackupView } from '../shared/backup-contracts';
 import type { InvoicePayments, PaymentResult, PaymentReview } from '../shared/payment-contracts';
+import type { CashView, CloseHistory, ClosePreview, ClosePreviewInput, CloseRecord, DayCloseResult } from '../shared/day-close-contracts';
 import type { CorrectionResult, CreditPreview, CreditRequest, InvoiceCorrections } from '../shared/correction-contracts';
 import type { BillingPreview, BillingResult, InvoiceDetail, InvoiceList } from '../shared/billing-contracts';
 
@@ -66,6 +67,12 @@ export const api = {
   sessionHistory: (before?: number) => request<{ entries: { seq: number; sessionId: string; action: string; at: string }[]; beforeSeq: number | null }>(`/api/v1/tables/sessions/history${before ? `?beforeSeq=${before}` : ''}`),
   approveTableException: (loginId: string, credential: string, binding: ApprovalBinding, csrf: string) => request<{ approvalToken: string }>('/api/v1/approvals', { method: 'POST', csrf, body: { approverLoginId: loginId, approverCredential: credential, binding } }),
   tableGrid: () => request<TableGridView>('/api/v1/tables'),
+  cash: () => request<CashView>('/api/v1/business-day/cash'),
+  closePreview: (input: ClosePreviewInput, csrf: string) => request<ClosePreview>('/api/v1/business-day/close-preview', { method: 'POST', body: input, csrf }),
+  dayCloseWrite: (operation: string, payload: unknown, approvalToken: string | null, csrf: string, requestKey: string) => request<DayCloseResult>(`/api/v1/business-day/${operation}`, { method: 'POST', body: { payload, approvalToken }, csrf, requestKey }),
+  dayCloseOutcome: (key: string) => request<DayCloseResult | null>(`/api/v1/business-day/operations/${encodeURIComponent(key)}`),
+  closes: (beforeOrdinal?: number) => request<CloseHistory>(`/api/v1/business-day/closes${beforeOrdinal ? `?beforeOrdinal=${beforeOrdinal}` : ''}`),
+  closeRecord: (id: string) => request<CloseRecord>(`/api/v1/business-day/closes/${encodeURIComponent(id)}`),
   businessDay: () => request<BusinessDayView>('/api/v1/business-day'),
   openBusinessDay: (body: OpenBusinessDayInput, csrf: string, requestKey: string) => request<BusinessDay>('/api/v1/business-day/open', { method: 'POST', body, csrf, requestKey }),
   catalogue: () => request<CatalogueView>('/api/v1/catalogue'),

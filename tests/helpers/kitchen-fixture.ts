@@ -12,6 +12,7 @@ import { openBusinessDay } from '../../src/server/business-day.js';
 import { mutateOrder, readOrder } from '../../src/server/orders.js';
 import { currentSessionRoot } from '../../src/server/table-sessions.js';
 import { kitchenOperation, readKitchen } from '../../src/server/kitchen.js';
+import { beforeDayClose } from './old-schema.js';
 export const kitchenCredential='TEST-Kitchen-Fixture-42!';
 export function kitchenFixture(path=':memory:', schema=10, initialAt='2026-10-11T10:00:00.000Z') {
   const db=openDatabase(path); migrate(db,'test',migrations.filter(m=>m.version<=schema));
@@ -23,7 +24,7 @@ export function kitchenFixture(path=':memory:', schema=10, initialAt='2026-10-11
   const grant=(binding: Parameters<typeof grantApproval>[5])=>grantApproval(db,config,owner,owner.staff.loginId,kitchenCredential,binding,ctx).approvalToken;
   const save=(value:RestaurantSettings,expectedVersion:number)=>{ const reason='TEST kitchen configuration'; return saveSettings(db,config,owner.sessionToken,owner.csrfToken,randomUUID(),{expectedVersion,effectiveAt:null,reason,settings:value,approvalToken:grant({action:'settings.update',entityId:'restaurant-settings',entityVersion:expectedVersion+1,reason})},ctx);};
   save(settings,0);
-  const day=openBusinessDay(db,config,owner.sessionToken,owner.csrfToken,randomUUID(),{tradingDate:new Date(Date.parse(clock)+19800000).toISOString().slice(0,10),openingFloatPaise:0,expectedVersion:0,expectedSettingsVersion:1,expectedEffectiveSettingsVersion:1,confirmed:true},ctx);
+  const day=beforeDayClose(db,()=>openBusinessDay(db,config,owner.sessionToken,owner.csrfToken,randomUUID(),{tradingDate:new Date(Date.parse(clock)+19800000).toISOString().slice(0,10),openingFloatPaise:0,expectedVersion:0,expectedSettingsVersion:1,expectedEffectiveSettingsVersion:1,confirmed:true},ctx));
   const catalogue=sampleCatalogue(); catalogue.items.forEach(i=>{i.variants.forEach(v=>{v.taxProfileId='test-zero';});i.groups.forEach(g=>g.options.forEach(o=>{o.taxProfileId='test-zero';}));});catalogue.charges.forEach(c=>{c.taxProfileId='test-zero';});
   const reason='TEST kitchen menu'; importCatalogue(db,config,owner.sessionToken,owner.csrfToken,randomUUID(),{catalogue,expectedVersion:0,reason,approvalToken:grant({action:'catalogue.import',entityId:'catalogue',entityVersion:1,reason})},ctx);
   const addition=(quantity=2)=>({intentId:randomUUID(),selection:{expectedVersion:1,expectedSettingsVersion:1,itemId:'test-biryani',variantId:'test-full',expectedUnitPricePaise:18000,quantity,optionIds:['test-mild','test-egg'],chargeIds:[],note:'TEST original note'}});

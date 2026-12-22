@@ -4,7 +4,7 @@ Local-first RMS development foundation based on **AB-RMS-SRS-002 v2.0**. This re
 
 ## Development plan
 
-Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03–P09 are reviewed for development progression; Phases 10–12 are accepted for development progression (`6330a6d`). All P13.1–P13.5 development is implemented, verified and ready for review; see [progress](docs/planning/progress.md), [corrections contract](docs/architecture/corrections.md) and [Phase 13 evidence](docs/testing/p13-completion.md). Next eligible after review is P14.1. Final client configuration, accountant-approved tax rules, owner recovery, hardware, a separate backup destination and production activation remain pending; client milestones remain unaccepted.
+Follow [AGENTS.md](AGENTS.md) for phased scope, dependencies and acceptance gates. P03–P09 are reviewed for development progression; Phases 10–13 are accepted for development progression (`8e12bf1`). All P14.1–P14.5 development is implemented, verified and ready for review; see [progress](docs/planning/progress.md), [close contract](docs/architecture/business-day-close.md), [Phase 14 evidence](docs/testing/p14-completion.md) and the [M2 review record](docs/testing/m2-review.md). Next eligible after review is P15.1. Final client configuration, accountant-approved tax rules, owner recovery, hardware, a separate backup destination and production activation remain pending; client milestones remain unaccepted.
 
 ## Quick start
 
@@ -51,10 +51,11 @@ Production-mode validation requires `RMS_ENV=production`, an explicit separate `
 - TEST draft bills, immutable numbered invoices, item-quantity splits, business particulars and final/DUPLICATE receipts, with a Bills screen. Issuing is one transaction, so a refused or failed issue uses no number. [Phase 11 evidence](docs/testing/p11-completion.md) records 172 backend tests and 113 browser scenarios.
 - TEST payments: cash with change, UPI that stays unpaid until someone checks the restaurant's own account, mixed and equal-share payments, corrections with owner approval, and a Payments to check list for unverified UPI, reused references and statement differences. [Phase 12 evidence](docs/testing/p12-completion.md) records 195 backend tests and 126 browser scenarios. No bank, gateway, card terminal or real drawer is connected.
 - TEST credit notes in their own number series, refunds that need owner approval and evidence and can be retried after a failure, and whole-order cancellation that is refused until the kitchen, invoice and money are settled. [Phase 13 evidence](docs/testing/p13-completion.md) records 218 backend tests and 136 browser scenarios.
+- TEST cash put in and taken out, expected against counted cash, and one permanent business-day close that lists open work, lets the owner carry it over to a named person, and asks for a backup. [Phase 14 evidence](docs/testing/p14-completion.md) records 245 backend tests and 141 browser scenarios.
 - Development/training labelled fixtures, environment validation, tests and reproducible build commands.
 - Explicit unconfigured status for printers, the separate backup destination and Sanity.
 
-**This is not completed M1 or a system ready for trading.** Staff/session/order writes are TEST development implementations with production activation blocked. Day close, the full kitchen display, real printing, reports, in-place restore and live Sanity workflows remain unimplemented. Owner recovery, tax and client-policy decisions remain open.
+**This is not completed M1 or a system ready for trading.** Staff/session/order writes are TEST development implementations with production activation blocked. The full kitchen display, real printing, reports, in-place restore and live Sanity workflows remain unimplemented. Owner recovery, tax and client-policy decisions remain open.
 
 See [development/deployment notes](docs/development.md) and [implementation plan and decision register](docs/implementation-plan.md).
 
@@ -91,4 +92,4 @@ The [offline visual reference](design-system/visual-reference.html) contains the
 
 Resolve SRS Section 19 decisions before production configuration; generic development follows the pre-opening exception. Windows 11 is the selected target; actual client hardware remains unverified. Use test data locally and keep production credentials and customer records out of source control.
 
-This folder is a separate Git repository on `main` with an `origin` remote. Phase 12 (`6330a6d`) is pushed; Phase 13 development is complete for review, with accountant approval (DEC-04) and day close (P14) still pending. No release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).
+This folder is a separate Git repository on `main` with an `origin` remote. Phase 13 (`8e12bf1`) is pushed; Phase 14 development is complete for review, with accountant approval (DEC-04) and the close policy (DEC-07) still pending. No release or deployment is implied. See [recorded decisions](docs/planning/decisions.md) and [current progress](docs/planning/progress.md).

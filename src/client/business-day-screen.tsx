@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SessionView } from '../shared/auth-contracts';
 import { cutoffDueAt, openBusinessDaySchema, type BusinessDayView, type OpenBusinessDayInput } from '../shared/business-day-contracts';
 import { formatHundredths, parseHundredths } from '../shared/settings-contracts';
 import { api, ApiError } from './api';
 
+const DayMoney = lazy(() => import('./day-close').then(module => ({ default: module.DayMoney })));
 const showTime = (iso: string) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST';
 type HeldOpening = { key: string; body: OpenBusinessDayInput };
-export function BusinessDayScreen({ session, connected, onSessionChanged, onDayChanged }: { session: SessionView; connected: boolean; onSessionChanged: () => void; onDayChanged: (date: string | null) => void }) {
+export function BusinessDayScreen({ session, connected, onSessionChanged, onDayChanged, onReviewBackups }: { session: SessionView; connected: boolean; onReviewBackups: (() => void) | null; onSessionChanged: () => void; onDayChanged: (date: string | null) => void }) {
   const [view, setView] = useState<BusinessDayView | null>(null);
   const [loading, setLoading] = useState(true); const [busy, setBusy] = useState(false);
   const [date, setDate] = useState(''); const [float, setFloat] = useState(''); const [confirmed, setConfirmed] = useState(false);
@@ -21,7 +22,7 @@ export function BusinessDayScreen({ session, connected, onSessionChanged, onDayC
   }
   async function load() {
     const current = ++generation.current; setLoading(true); setError('');
-    try { const next = await api.businessDay(); if (current !== generation.current) return; setView(next); setReadFailed(false); onDayChanged(next.active?.tradingDate ?? null); }
+    try { const next = await api.businessDay(); if (current !== generation.current) return; setView(next); setReadFailed(false); if (!next.active) setMessage(''); onDayChanged(next.active?.tradingDate ?? null); }
     catch (caught) { if (current === generation.current) { setReadFailed(true); onDayChanged(null); setError(failure(caught)); } }
     finally { if (current === generation.current) setLoading(false); }
   }
@@ -29,10 +30,13 @@ export function BusinessDayScreen({ session, connected, onSessionChanged, onDayC
   const previouslyConnected = useRef(connected);
   useEffect(() => { if (previouslyConnected.current && !connected) setReadFailed(true); previouslyConnected.current = connected; }, [connected]);
   useEffect(() => {
-    if (!view?.active || !connected) return;
-    const timer = window.setInterval(() => { void load(); }, 30_000);
+    if (!connected || (!view?.active && !view?.lastClose)) return;
+    // The copy made at closing normally finishes within seconds, so look again soon while it is outstanding.
+    const timer = window.setInterval(() => { void load(); }, view.lastClose?.backup.state === 'pending' ? 5_000 : 30_000);
     return () => window.clearInterval(timer);
-  }, [view?.active?.id, connected]);
+  }, [view?.active?.id, view?.lastClose?.id, view?.lastClose?.backup.state, connected]);
+  const quiet = useRef(true); quiet.current = connected && !busy && !held;
+  useEffect(() => { const update = () => { if (quiet.current) void load(); }; window.addEventListener('rms:day-changed', update); return () => window.removeEventListener('rms:day-changed', update); }, []);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => { if (dirty || held) { event.preventDefault(); event.returnValue = ''; } };
     window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn);
@@ -45,7 +49,7 @@ export function BusinessDayScreen({ session, connected, onSessionChanged, onDayC
     setBusy(true); setError(''); setMessage(''); setErrors({});
     try {
       const saved = await api.openBusinessDay(opening.body, session.csrfToken, opening.key);
-      setView(previous => { if (!previous) return previous; const due = cutoffDueAt(saved); return { ...previous, active: saved, version: saved.version, canOpen: false, reminderDueAt: due, reminderDue: due !== null && previous.serverTime >= due }; });
+      setView(previous => { if (!previous) return previous; const due = cutoffDueAt(saved); return { ...previous, active: saved, version: saved.version, canOpen: false, canClose: previous.closeRestriction === null, reminderDueAt: due, reminderDue: due !== null && previous.serverTime >= due }; });
       onDayChanged(saved.tradingDate); setHeld(null); setDate(''); setFloat(''); setConfirmed(false); setReadFailed(false);
       setMessage(`Business day ${saved.tradingDate} saved. Opening cash INR ${formatHundredths(saved.openingFloatPaise)}.`);
     } catch (caught) {
@@ -73,12 +77,17 @@ export function BusinessDayScreen({ session, connected, onSessionChanged, onDayC
       {readFailed && <p>The displayed opening is the last confirmed record. Reload to verify current status.</p>}
       <dl className="settings-details"><dt>Counted opening cash</dt><dd className="day-amount">INR {formatHundredths(day.openingFloatPaise)}</dd><dt>Opened by</dt><dd>{day.openerName}</dd><dt>Opened at</dt><dd>{showTime(day.openedAt)}</dd><dt>Opening settings</dt><dd>{day.settingsVersion === null ? 'Unconfigured development policy' : `Revision ${day.settingsVersion}`}</dd></dl>
       {view?.reminderDueAt ? <div className="ab-banner notice-banner" role={view.reminderDue ? 'status' : undefined}><strong>{view.reminderDue ? 'Cutoff reminder reached.' : 'Cutoff reminder scheduled.'}</strong><p>{showTime(view.reminderDueAt)}. The trading date stays {day.tradingDate}; this reminder never closes the day.</p></div> : <p>Cutoff reminder is not configured. Midnight never closes or changes this day.</p>}
-      <p>This is an isolated test opening. Closing this day is not available yet.</p>
+      <p>This is an isolated test opening.</p>
     </> : view && <>
       <p>{readFailed ? 'The last check found no open day. Reload to verify before opening.' : 'No business day is open. Choose the trading date and enter the cash counted for this opening.'}</p>
+    </>}
+    {/* The close result, a failed backup and carried work come before the next opening. */}
+    {view && <Suspense fallback={<p role="status">Loading the cash drawer…</p>}><DayMoney session={session} connected={connected} view={view} stale={readFailed} onChanged={() => { void load(); }} onSessionChanged={onSessionChanged} onReviewBackups={onReviewBackups} /></Suspense>}
+    {view && !day && <>
       {view.openingRestriction && <p className="ab-banner notice-banner">{view.openingRestriction}</p>}
       <p>Test opening only. Allowed dates: {view.earliestTradingDate} to {view.serverLocalDate} (IST). The date is explicit and may continue after midnight.</p>
       {view.policy.pending.length > 0 && <ul>{view.policy.pending.map(item => <li key={item}>{item}</li>)}</ul>}
+      {view.lastClose?.cash && <p>The last close, for {view.lastClose.tradingDate}, counted INR {formatHundredths(view.lastClose.cash.countedPaise)}.{view.lastClose.tradingDate === view.serverLocalDate ? ' Opening the same date again starts a separate day; the closed one stays closed.' : ''}</p>}
       {view.suggestedFloatPaise !== null && <p>Configured float reference: INR {formatHundredths(view.suggestedFloatPaise)}. Enter the cash actually counted.</p>}
       <form onSubmit={submit} noValidate>
         <fieldset disabled={frozen}>

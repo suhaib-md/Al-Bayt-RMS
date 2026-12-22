@@ -379,4 +379,27 @@ export const migrations = [{
     CREATE TRIGGER refund_events_no_update BEFORE UPDATE ON refund_events BEGIN SELECT RAISE(ABORT,'Refund history is immutable'); END;
     CREATE TRIGGER refund_events_no_delete BEFORE DELETE ON refund_events BEGIN SELECT RAISE(ABORT,'Refund history is retained'); END;
   `,
+}, {
+  version: 16,
+  name: 'cash_movements_and_day_close',
+  sql: `
+    CREATE TABLE cash_movements (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, day_id TEXT NOT NULL REFERENCES business_days(id), kind TEXT NOT NULL CHECK(kind IN ('paid-in','paid-out')), category TEXT NOT NULL, amount_paise INTEGER NOT NULL CHECK(amount_paise>0), reason TEXT NOT NULL, corrects_id TEXT UNIQUE REFERENCES cash_movements(id), approver_id TEXT REFERENCES staff(id), created_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), CHECK(corrects_id IS NULL OR approver_id IS NOT NULL)) STRICT;
+    CREATE INDEX idx_cash_movements_day ON cash_movements(day_id,ordinal);
+    CREATE TRIGGER cash_movements_open_day BEFORE INSERT ON cash_movements WHEN NOT EXISTS(SELECT 1 FROM active_business_day WHERE day_id=NEW.day_id) BEGIN SELECT RAISE(ABORT,'Cash movements belong to the open day'); END;
+    CREATE TRIGGER cash_movements_exact_correction BEFORE INSERT ON cash_movements WHEN NEW.corrects_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM cash_movements m WHERE m.id=NEW.corrects_id AND m.corrects_id IS NULL AND m.day_id=NEW.day_id AND m.kind=NEW.kind AND m.category=NEW.category AND m.amount_paise=NEW.amount_paise) BEGIN SELECT RAISE(ABORT,'A correction cancels one movement of the same day in full'); END;
+    CREATE TRIGGER cash_movements_no_update BEFORE UPDATE ON cash_movements BEGIN SELECT RAISE(ABORT,'Cash movements are immutable'); END;
+    CREATE TRIGGER cash_movements_no_delete BEFORE DELETE ON cash_movements BEGIN SELECT RAISE(ABORT,'Cash movements are retained'); END;
+    CREATE TABLE business_day_closes (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL UNIQUE, day_id TEXT NOT NULL UNIQUE REFERENCES business_days(id), closed_at TEXT NOT NULL, actor_id TEXT NOT NULL REFERENCES staff(id), approver_id TEXT REFERENCES staff(id), backup_run_id TEXT NOT NULL REFERENCES backup_runs(id), expected_paise INTEGER NOT NULL, counted_paise INTEGER NOT NULL CHECK(counted_paise>=0), payload_json TEXT NOT NULL CHECK(json_valid(payload_json))) STRICT;
+    CREATE TABLE business_day_close_items (ordinal INTEGER PRIMARY KEY AUTOINCREMENT, close_id TEXT NOT NULL REFERENCES business_day_closes(id), kind TEXT NOT NULL CHECK(kind IN ('order','table','upi','refund','refund-due','payment-exception','print')), entity_id TEXT NOT NULL, responsible_id TEXT NOT NULL REFERENCES staff(id), payload_json TEXT NOT NULL CHECK(json_valid(payload_json)), UNIQUE(close_id,kind,entity_id)) STRICT;
+    CREATE TRIGGER business_day_closes_no_update BEFORE UPDATE ON business_day_closes BEGIN SELECT RAISE(ABORT,'Closes are immutable'); END;
+    CREATE TRIGGER business_day_closes_no_delete BEFORE DELETE ON business_day_closes BEGIN SELECT RAISE(ABORT,'Closes are retained'); END;
+    CREATE TRIGGER business_day_close_items_no_update BEFORE UPDATE ON business_day_close_items BEGIN SELECT RAISE(ABORT,'Approved exceptions are immutable'); END;
+    CREATE TRIGGER business_day_close_items_no_delete BEFORE DELETE ON business_day_close_items BEGIN SELECT RAISE(ABORT,'Approved exceptions are retained'); END;
+    DROP TRIGGER active_day_no_update;
+    DROP TRIGGER active_day_no_delete;
+    CREATE TRIGGER active_day_no_update BEFORE UPDATE ON active_business_day BEGIN SELECT RAISE(ABORT,'A day ends only through a recorded close'); END;
+    CREATE TRIGGER active_day_no_delete BEFORE DELETE ON active_business_day WHEN NOT EXISTS(SELECT 1 FROM business_day_closes WHERE day_id=OLD.day_id) BEGIN SELECT RAISE(ABORT,'A day ends only through a recorded close'); END;
+    CREATE TRIGGER active_day_not_closed BEFORE INSERT ON active_business_day WHEN EXISTS(SELECT 1 FROM business_day_closes WHERE day_id=NEW.day_id) BEGIN SELECT RAISE(ABORT,'A closed day cannot be opened again'); END;
+    CREATE INDEX idx_order_revisions_at ON order_revisions(created_at);
+  `,
 }] as const;

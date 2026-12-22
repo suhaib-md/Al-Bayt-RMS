@@ -68,3 +68,5 @@ Authenticate/authorise and syntactically validate; begin a short write transacti
 Limit aggregate credits/refund reservations transactionally; individual CHECK constraints alone cannot protect cross-row sums. Historical posting corrections append linked records; refunds cannot delete payment allocations. Financial year/series counters and invoice insertion share a transaction; failed issue consumes no committed document; issued/voided references remain traceable.
 
 Restore acquires maintenance exclusivity, pauses jobs, verifies schema/environment/manifest and keeps a pre-restore snapshot where possible. It restores a compatible complete dataset and requires sequence reconciliation before new issuance. Queue states are reconciled against external evidence. Schema/application version alone does not establish highest externally issued invoice number.
+
+P14 implementation note (22 December 2026): cash movements, closes and carried items are immutable rows in schema 16. The close, its open items, the backup request, the end of the active day and the audit entry commit together. See [day close](business-day-close.md).

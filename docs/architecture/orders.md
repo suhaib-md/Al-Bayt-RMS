@@ -61,3 +61,5 @@ Use design-system README labels; RMS handoff POS/global/dialog/quantity/feedback
 [Completion evidence](../testing/p07-completion.md) records actual 1366×768, 1024, 768, 390 and 683px renders, focus/modal return, linked validation, contrast, touch/reflow and honest operational states. P07.1–P07.5 development is ready for phase review. Full ORD-06/08–10 and AT-05/11 remain conditional on actual P08/P11–P14 producers; hardware/accountant/client acceptance, recovery, M1 and activation remain pending. Next eligible after review is P08.1, which is not implemented here.
 
 P13 update (22 December 2026): whole-order cancellation uses actual kitchen, invoice, payment and refund records. The preview shows what is billed, sent and held, and refuses until each is settled; see [corrections](corrections.md).
+
+P14 update (22 December 2026): an order can be changed on a later business day only when it was carried over by the last close, a credit note returned its items today, or its party is still seated. It keeps its original number and date. See [day close](business-day-close.md).

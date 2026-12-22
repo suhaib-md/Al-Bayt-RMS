@@ -381,3 +381,19 @@ h1, h2, h3 { margin: 0; }
 /* P13 corrections: the cancellation dialog lists what must be settled first, in order. */
 #cancel-order section { display: grid; gap: 12px; min-width: 0; }
 ol.bill-history { list-style: decimal; }
+
+/* P14 cash drawer and day close, inside the business-day panel and its two dialogs. */
+.day-money, #close-day[open], #close-record[open] { display: grid; gap: 20px; min-width: 0; }
+.day-money > div:empty { display: none; }
+.day-money .payment-list { display: grid; gap: 16px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--rms-divider); }
+.day-money p, #close-day p, #close-record p { margin: 0; overflow-wrap: anywhere; }
+.day-money fieldset, #close-day fieldset, .day-details > .payment-list { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.day-money legend, #close-day legend { padding: 0; margin-bottom: 12px; font-size: 16px; line-height: 24px; font-weight: 600; }
+.day-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; font-weight: 600; }
+.day-details[open] > :last-child { padding-block: 8px 12px; }
+.day-money .form-grid, #close-day .form-grid { align-items: start; }
+.day-money > .payment-list > .ab-btn, .day-details > fieldset > .ab-btn, .day-money .payment-row > .ab-btn, #close-day .payment-list > .ab-btn, #close-day > .ab-btn, #close-record > .ab-btn { justify-self: start; }
+.day-money .staff-error { display: grid; gap: 8px; justify-items: start; }
+#close-day button:disabled, .day-money button:disabled { opacity: 1; background: var(--rms-canvas); color: var(--rms-muted); cursor: not-allowed; }
+#close-day .payment-due, #close-record .payment-due { flex-wrap: wrap; }
+#close-day .payment-due strong, #close-record .payment-due strong { white-space: nowrap; }

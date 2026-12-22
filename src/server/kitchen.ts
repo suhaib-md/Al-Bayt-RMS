@@ -5,7 +5,8 @@ import type { Config } from './config.js';
 import { readSession, validateCsrf, consumeApprovalInTransaction, type AuthContext } from './auth.js';
 import { executeCommand, appendAudit, type CommandContext } from './db/commands.js';
 import { AppError } from './errors.js';
-import { orderRecord, synchronizeKitchenOrderInTransaction } from './orders.js';
+import { activeDay } from './day-scope.js';
+import { orderRecord, orderWorksToday, synchronizeKitchenOrderInTransaction } from './orders.js';
 import { currentSessionRoot } from './table-sessions.js';
 import type { RestaurantSettings } from '../shared/settings-contracts.js';
 import { dispatchSchema, amendmentSchema, acknowledgeSchema, printRecoverySchema, reprintSchema, testPrinterSchema, type KitchenDocument, type KitchenView, type KitchenResult, type AmendmentPreview } from '../shared/kitchen-contracts.js';
@@ -24,7 +25,7 @@ function orderContext(db: DatabaseSync, p: z.infer<typeof dispatchSchema>, at: s
   const order=orderRecord(db,p.orderId), current=settings(db,at), root=order.sessionId?currentSessionRoot(db,order.sessionId):null;
   if (order.version!==p.expectedVersion || order.status!=='open') throw new AppError('VERSION_CONFLICT',409,'Reload and review the current open order before dispatch or amendment.');
   if (current.version!==p.expectedSettingsVersion || (root?.id ?? null)!==p.expectedSessionId || (root?.version ?? null)!==p.expectedSessionVersion) throw new AppError('CONTEXT_CONFLICT',409,'Restaurant or table-session context changed. Reload and review.');
-  if (db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get()?.day_id!==order.dayId || (root && root.status!=='open')) throw new AppError('DAY_SESSION_CONFLICT',409,'Review the active business day and seated party before dispatch.');
+  if (!orderWorksToday(db,order) || (root && root.status!=='open')) throw new AppError('DAY_SESSION_CONFLICT',409,'Review the active business day and seated party before dispatch.');
   return {order,root,settings:current};
 }
 function document(db: DatabaseSync, id: string): KitchenDocument { const row=db.prepare('SELECT payload_json FROM kitchen_documents WHERE id=?').get(id); if(!row) throw new AppError('NOT_FOUND',404,'Kitchen document not found.'); return JSON.parse(String(row.payload_json)); }
@@ -83,9 +84,9 @@ export function kitchenOperation(db: DatabaseSync, config: Config, token: string
       const d:KitchenDocument={id:randomUUID(),kind:'test',reference:'TEST-PRINT-'+randomUUID(),dayId:null,orderId:null,orderReference:null,originalTicketId:null,originalReference:null,destination:p.role+' printer test',at,actor:actor.staff.loginId,reason:'Explicit printer-role test.',orderNote:'',packing:'',items:[{lineId:randomUUID(),name:'TEST Long English Chicken Biryani With Descriptive Modifiers',variant:'Full portion',modifiers:['TEST mild spice','TEST sauce separately'],quantity:999,note:'TEST printable English note'}]};
       insertDocument(db,d,actor.staff.id,null); const jobId=createPrintJobInTransaction(db,d,printerRoute(current.value,p.role),actor.staff.id,at,d.reason); appendAudit(db,command,{action:'kitchen.test-print',entityId:d.id,reason:d.reason}); return {ticketId:d.id,jobId};
     }
-    const p=payload as z.infer<typeof dispatchSchema>, {order,root,settings:current}=orderContext(db,p,at), ref=nextReference(db,order.dayId);
+    const p=payload as z.infer<typeof dispatchSchema>, {order,root,settings:current}=orderContext(db,p,at), today=activeDay(db)!, ref=nextReference(db,today);
     let approval:ReturnType<typeof consumeApprovalInTransaction>|undefined;
-    const d:KitchenDocument={id:randomUUID(),kind:operation==='dispatch'?'dispatch':'amendment',reference:ref.reference,dayId:order.dayId,orderId:order.id,orderReference:order.reference,originalTicketId:null,originalReference:null,destination:root ? 'Table: '+root.tables.map(t=>t.label).join(', ') : 'Takeaway: '+order.reference,at,actor:actor.staff.loginId,reason:'Incremental dispatch without settlement.',orderNote:order.meta.note,packing:[order.meta.packing==='parcel'?'Parcel':'',order.meta.packingNote].filter(Boolean).join(' / '),items:[]};
+    const d:KitchenDocument={id:randomUUID(),kind:operation==='dispatch'?'dispatch':'amendment',reference:ref.reference,dayId:today,orderId:order.id,orderReference:order.reference,originalTicketId:null,originalReference:null,destination:root ? 'Table: '+root.tables.map(t=>t.label).join(', ') : 'Takeaway: '+order.reference,at,actor:actor.staff.loginId,reason:'Incremental dispatch without settlement.',orderNote:order.meta.note,packing:[order.meta.packing==='parcel'?'Parcel':'',order.meta.packingNote].filter(Boolean).join(' / '),items:[]};
     if(operation==='dispatch') {
       d.items=order.lines.filter(l=>l.quantity>l.sentQuantity).map(l=>({lineId:l.id,name:l.snapshot.item.name,variant:l.snapshot.variant.name,modifiers:l.snapshot.modifiers.map(m=>m.name),quantity:l.quantity-l.sentQuantity,note:l.note}));
       if(!d.items.length) throw new AppError('NOTHING_UNSENT',409,'There is no new unsent quantity to dispatch.');

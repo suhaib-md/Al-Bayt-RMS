@@ -204,10 +204,16 @@ export function createApp(db: DatabaseSync | DatabaseExecutor | (() => Promise<S
     app.get('/api/v1/business-day', async (req, res) => {
       requireTrustedRead(req); return success(res, await db.businessDay(sessionToken(req), authContext(req)));
     });
+    app.get('/api/v1/business-day/cash', async (req, res) => { requireTrustedRead(req); return success(res, await db.cash(sessionToken(req), authContext(req))); });
+    app.post('/api/v1/business-day/close-preview', async (req, res) => { requireAllowedOrigin(req, config); return success(res, await db.closePreview(sessionToken(req), csrfToken(req), req.body, authContext(req))); });
+    for (const operation of ['cash-movement', 'correct-cash-movement', 'close']) app.post(`/api/v1/business-day/${operation}`, async (req, res) => { requireAllowedOrigin(req, config); return success(res, await db.dayCloseOperation(sessionToken(req), csrfToken(req), String(req.headers['idempotency-key'] ?? ''), operation, req.body, authContext(req)), 201); });
+    app.get('/api/v1/business-day/operations/:key', async (req, res) => { requireTrustedRead(req); return success(res, await db.dayCloseOutcome(sessionToken(req), String(req.params.key), authContext(req))); });
     app.get('/api/v1/tables', async (req, res) => {
       requireTrustedRead(req); return success(res, await db.tableGrid(sessionToken(req), authContext(req)));
     });
     const tableCursor = (value: unknown) => { if (value === undefined) return undefined; if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value))) throw new AppError('INVALID_REQUEST', 422, 'Use a valid history cursor.'); return Number(value); };
+    app.get('/api/v1/business-day/closes', async (req, res) => { requireTrustedRead(req); return success(res, await db.closes(sessionToken(req), tableCursor(req.query.beforeOrdinal), authContext(req))); });
+    app.get('/api/v1/business-day/closes/:id', async (req, res) => { requireTrustedRead(req); return success(res, await db.closeRecord(sessionToken(req), String(req.params.id), authContext(req))); });
     app.get('/api/v1/orders', async (req, res) => { requireTrustedRead(req); if (req.query.filter !== undefined && typeof req.query.filter !== 'string') throw new AppError('INVALID_REQUEST', 422, 'Choose a valid order filter.'); return success(res, await db.orders(sessionToken(req), String(req.query.filter ?? 'active'), tableCursor(req.query.beforeOrdinal), authContext(req))); });
     for (const operation of ['cash', 'upi', 'confirm', 'reject', 'reverse', 'report-difference', 'investigate', 'resolve', 'open-drawer']) app.post(`/api/v1/payments/${operation}`, async (req, res) => { requireAllowedOrigin(req, config); return success(res, await db.paymentOperation(sessionToken(req), csrfToken(req), String(req.headers['idempotency-key'] ?? ''), operation, req.body, authContext(req)), 201); });
     app.get('/api/v1/payments/operations/:key', async (req, res) => { requireTrustedRead(req); return success(res, await db.paymentOutcome(sessionToken(req), String(req.params.key), authContext(req))); });

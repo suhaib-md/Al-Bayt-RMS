@@ -5,6 +5,7 @@ import type { Config } from './config.js';
 import { consumeApprovalInTransaction, readSession, validateCsrf, type AuthContext } from './auth.js';
 import { appendAudit, executeCommand, type CommandContext } from './db/commands.js';
 import { AppError } from './errors.js';
+import { activeDay } from './day-scope.js';
 import { invoiceSummary, orderInvoices } from './invoicing.js';
 import { invoicedChargeIds, orderDependencies, orderRecord } from './orders.js';
 import { claimedRefundPaise, linkLedgerInTransaction, openRefunds, position, refundsDue } from './ledger.js';
@@ -22,7 +23,7 @@ function access(db: DatabaseSync, config: Config, token: string, ctx: AuthContex
   if (write && config.environment === 'production') throw new AppError('ACTIVATION_REQUIRED', 403, 'Complete production activation before recording payments.');
   return actor;
 }
-export const activeDay = (db: DatabaseSync) => { const row = db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get(); return row ? String(row.day_id) : null; };
+export { activeDay };
 /** Development proposal pending Q11/Q34: only the owner verifies UPI until the owner allows operators to. */
 export const mayVerify = (actor: SessionView, settings: RestaurantSettings | null) => actor.staff.role === 'owner' || settings?.limits.upiVerifier === 'operator';
 /** Only the labelled TEST simulation exists; no drawer hardware is selected (DEC-02). */
@@ -80,7 +81,7 @@ export function readInvoicePayments(db: DatabaseSync, config: Config, token: str
 }
 
 /** By the day each posting happened, so a later correction, credit or refund counts in the day it was made. */
-function dayTotals(db: DatabaseSync, dayId: string): DayTotals {
+export function dayTotals(db: DatabaseSync, dayId: string): DayTotals {
   const net = (method: string) => Number(db.prepare("SELECT COALESCE(SUM(CASE e.state WHEN 'confirmed' THEN p.amount_paise ELSE -p.amount_paise END),0) n FROM payment_events e JOIN payments p ON p.id=e.payment_id WHERE e.day_id=? AND p.method=? AND e.state IN ('confirmed','reversed')").get(dayId, method)!.n);
   const refunded = (method: string) => Number(db.prepare("SELECT COALESCE(SUM(r.amount_paise),0) n FROM refund_events e JOIN refunds r ON r.id=e.refund_id WHERE e.day_id=? AND r.method=? AND e.state='completed'").get(dayId, method)!.n);
   return { tradingDate: String(db.prepare('SELECT trading_date FROM business_days WHERE id=?').get(dayId)!.trading_date), invoicedPaise: Number(db.prepare('SELECT COALESCE(SUM(payable_paise),0) n FROM invoices WHERE day_id=?').get(dayId)!.n), creditedPaise: Number(db.prepare('SELECT COALESCE(SUM(total_paise),0) n FROM credit_notes WHERE day_id=?').get(dayId)!.n), cashPaise: net('cash'), upiPaise: net('upi'), cashRefundedPaise: refunded('cash'), upiRefundedPaise: refunded('upi'), pendingPaise: Number(db.prepare(`SELECT COALESCE(SUM(p.amount_paise),0) n FROM payments p WHERE p.day_id=? AND ${latest}='pending'`).get(dayId)!.n) };

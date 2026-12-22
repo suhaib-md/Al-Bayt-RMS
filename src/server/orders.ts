@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Config } from './config.js';
 import type { AuthContext } from './auth.js';
 import { readSession, validateCsrf, consumeApprovalInTransaction } from './auth.js';
+import { activeDay, continuesToday } from './day-scope.js';
 import { AppError } from './errors.js';
 import { executeCommand, appendAudit, type CommandContext } from './db/commands.js';
 import { snapshotSelection, snapshotOrderCharges } from './catalogue.js';
@@ -51,12 +52,18 @@ export function orderRecord(db: DatabaseSync, id: string): OrderRecord {
   const result: OrderRecord = { id, reference: String(h.reference), dayId: String(h.day_id), tradingDate: String(h.trading_date), sessionId: h.session_id ? String(h.session_id) : null, kind: h.kind as OrderRecord['kind'], source: h.source as OrderRecord['source'], sourceReference: h.source_reference ? String(h.source_reference) : null, createdAt: String(h.created_at), openedBy: String(h.actor_id), openedByName: String(h.actor_name), origin: 'test', version: Number(r.version), updatedAt: String(r.created_at), status: state.status, meta: state.meta, lines, charges: state.charges, provisionalPaise: 0 };
   result.provisionalPaise = provisionalSubtotal(result); return result;
 }
+/** An earlier day's order is worked on again only if it was carried over, its party is still seated, or a credit note reopened it today. */
+export function orderWorksToday(db: DatabaseSync, order: Pick<OrderRecord, 'id' | 'dayId' | 'sessionId'>) {
+  const today = activeDay(db); if (!today) return false;
+  if (continuesToday(db, 'order', order.id, order.dayId) || db.prepare('SELECT 1 FROM credit_notes WHERE order_id=? AND day_id=?').get(order.id, today)) return true;
+  const root = order.sessionId ? currentSessionRoot(db, order.sessionId) : null; return root?.status === 'open' && continuesToday(db, 'table', root.id, root.dayId);
+}
 function baseCheck(db: DatabaseSync, raw: { expectedSettingsVersion: number; expectedSessionId: string | null; expectedSessionVersion: number | null }, time: string, order?: OrderRecord, dayId?: string) {
   const config = settings(db, time); if (raw.expectedSettingsVersion !== config.version) throw new AppError('CONFIGURATION_CHANGED', 409, 'Restaurant settings changed. Reload and review the order.');
-  const currentDay = db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get()?.day_id;
-  if (!currentDay || currentDay !== (order?.dayId ?? dayId)) throw new AppError('DAY_CONFLICT', 409, 'Review the active business day before saving this order.');
+  const today = activeDay(db);
+  if (!today || (order ? !orderWorksToday(db, order) : today !== dayId)) throw new AppError('DAY_CONFLICT', 409, 'Review the active business day before saving this order.');
   const root = order?.sessionId ? currentSessionRoot(db, order.sessionId) : raw.expectedSessionId ? currentSessionRoot(db, raw.expectedSessionId) : null;
-  if ((root?.id ?? null) !== raw.expectedSessionId || (root?.version ?? null) !== raw.expectedSessionVersion || (root && root.dayId !== currentDay)) throw new AppError('SESSION_CONFLICT', 409, 'The table session changed. Reload and review its current assignments.');
+  if ((root?.id ?? null) !== raw.expectedSessionId || (root?.version ?? null) !== raw.expectedSessionVersion || (root && !order && !continuesToday(db, 'table', root.id, root.dayId))) throw new AppError('SESSION_CONFLICT', 409, 'The table session changed. Reload and review its current assignments.');
   return { ...config, root };
 }
 function current(db: DatabaseSync, id: string, expected: number) { const record = orderRecord(db, id); if (record.version !== expected || record.status === 'cancelled') throw new AppError('VERSION_CONFLICT', 409, 'The saved order changed or ended. Review current and attempted changes before retrying.'); return record; }

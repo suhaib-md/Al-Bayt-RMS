@@ -154,3 +154,12 @@ Close a row only after evidence resolves it or an authorised, permissible except
 - An order from an earlier business day cannot be amended in the kitchen or cancelled until carried-forward orders exist (P14). It can be credited and refunded.
 - A credit note issued without printing cannot be printed later.
 - If the owner is away, no credit note or refund can be approved (DEC-05).
+
+## Phase 14 development update — 22 December 2026
+
+- R06 is reduced but open: closing, carry-forward and cash limits work and are adjustable, but the owner has not decided them (DEC-07, Q13, Q28). The restrictive choice applies until then.
+- A day closed with hidden problems is mitigated in software: open orders, tables, refunds, UPI and prints are listed, and the owner approves that exact list and count. Twenty-one deliberate breakages were each caught by the tests.
+- Losing the day's records after closing is only partly mitigated: a backup is requested with every close and a failure stays visible, but the copy is on the same computer until a separate destination is chosen (R07/DEC-08).
+- Cash that is taken and not recorded shows only as a difference. The drawer is not connected and there is no count per person or shift.
+- If the owner is away, a day with open work or a larger difference cannot be closed. It stays open, also past midnight, and trading can continue.
+- Whether sent food was handed over is not known at close until P15.

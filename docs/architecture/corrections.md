@@ -91,7 +91,7 @@ Credits and refunds opens from an invoice in Bills, from the Payment dialog, and
 
 ## Known limits
 
-- An order from an earlier business day can be credited and refunded, but not amended in the kitchen or cancelled, until carried-forward orders exist (P14).
+- A finished order from a closed day can be credited and refunded. It can be amended or cancelled only when it was carried over, or after a credit note made today returns its items ([day close](business-day-close.md)).
 - A credit note issued without printing can be read on screen but not printed later.
 - Approval is always the owner's. Other approvers depend on DEC-05.
-- Day totals list credit notes and refunds; float, expected cash and day close are P14.
+- Day totals list credit notes and refunds; the drawer uses only completed cash refunds. See [day close](business-day-close.md).

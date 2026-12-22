@@ -7,6 +7,8 @@ import { retryBusy } from './commands.js';
 import { AppError, safeError } from '../errors.js';
 import { readSettings, readSettingsRevision, saveSettings, settingsHistory } from '../settings.js';
 import { readBusinessDay, openBusinessDay } from '../business-day.js';
+import { dayCloseOperation, dayCloseOutcome, previewClose, readCash, readClose, readCloses } from '../day-close.js';
+import { dayCursor } from '../day-scope.js';
 import { readTableGrid } from '../tables.js';
 import { mutateSession, previewSession, readSessionDetail, sessionHistory, tableGridVersion } from '../table-sessions.js';
 import { readCatalogue, validateCatalogue, importCatalogue, setAvailability, setOverride, previewSelection, catalogueHistory } from '../catalogue.js';
@@ -77,6 +79,12 @@ async function execute(message: Message) {
     case 'sessionDetail': return readSessionDetail(db, config, token(message), String(message.sessionId), message.before as number | undefined, context(message));
     case 'sessionHistory': return sessionHistory(db, config, token(message), message.before as number | undefined, context(message));
     case 'tableGrid': return retryBusy(() => readTableGrid(db, config, token(message), context(message)));
+    case 'dayCloseOperation': return retryBusy(() => dayCloseOperation(db, config, token(message), csrf(message), String(message.requestKey ?? ''), String(message.operation), message.input, context(message)));
+    case 'dayCloseOutcome': return dayCloseOutcome(db, config, token(message), String(message.requestKey), context(message));
+    case 'closePreview': return previewClose(db, config, token(message), csrf(message), message.input, context(message));
+    case 'cash': return readCash(db, config, token(message), context(message));
+    case 'closes': return readCloses(db, config, token(message), message.beforeOrdinal as number | undefined, context(message));
+    case 'closeRecord': return readClose(db, config, token(message), String(message.closeId), context(message));
     case 'businessDay': return retryBusy(() => readBusinessDay(db, config, token(message), context(message)));
     case 'openBusinessDay': return retryBusy(() => openBusinessDay(db, config, token(message), csrf(message), String(message.requestKey ?? ''), message.input, context(message)));
     case 'health': return retryBusy(() => getHealth(db, config));
@@ -127,10 +135,12 @@ parentPort!.on('message', (message: Message) => { queue = queue.then(async () =>
     const before = message.type === 'close' ? 0 : tableGridVersion(db);
     const beforeOrder = message.type === 'close' ? 0 : orderCursor(db);
     const beforeKitchen = message.type === 'close' ? 0 : printCursor(db);
+    const beforeDay = message.type === 'close' ? 0 : dayCursor(db);
     const result = await execute(message);
     if (message.type !== 'close') { const version = tableGridVersion(db); if (version !== before) parentPort!.postMessage({ event: 'tables.changed', version }); }
     if (message.type !== 'close') { const version = orderCursor(db); if (version !== beforeOrder) parentPort!.postMessage({ event: 'orders.changed', version }); }
     if (message.type !== 'close') { const version = printCursor(db); if (version !== beforeKitchen) parentPort!.postMessage({ event: 'kitchen.changed', version }); }
+    if (message.type !== 'close') { const version = dayCursor(db); if (version !== beforeDay) parentPort!.postMessage({ event: 'day.changed', version }); }
     parentPort!.postMessage({ id: message.id, result });
     if (message.type === 'close') parentPort!.close();
   }

@@ -1,6 +1,6 @@
 # Project progress
 
-Updated: 22 December 2026. Phase 12 (`6330a6d`) is accepted for development progression and was pushed to GitHub at the user's request. Under the same request, all P13.1–P13.5 development is implemented and verified, ready for user phase review. Verification: 218 backend tests, TypeScript/build/manifest and 136 browser scenarios; [Phase 13 evidence](../testing/p13-completion.md). Schema 15. DEC-02, DEC-04, DEC-05, DEC-07 and Q11/Q26/Q32/Q34–Q36 remain open: every credit note and refund is TEST and nothing is client- or accountant-approved. No day close or report exists. M1 remains ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P14.1 only.
+Updated: 22 December 2026. Phase 13 (`8e12bf1`) is accepted for development progression and was pushed to GitHub at the user's request. Under the same request, all P14.1–P14.5 development is implemented and verified, ready for user phase review. Verification: 245 backend tests, TypeScript/build/manifest and 141 browser scenarios; [Phase 14 evidence](../testing/p14-completion.md) and [M2 review record](../testing/m2-review.md). Schema 16. DEC-02, DEC-04, DEC-05, DEC-07 and Q11/Q13/Q26/Q28/Q32/Q34–Q36 remain open: limits, permissions and carry-forward are TEST proposals and nothing is client- or accountant-approved. No reports exist. M1 and M2 are ready for review, not accepted. Client configuration, accountant/hardware/client acceptance and production activation remain pending. Next eligible after phase review: P15.1 only.
 
 | Step | Status | Evidence / limits |
 | --- | --- | --- |
@@ -78,7 +78,12 @@ Updated: 22 December 2026. Phase 12 (`6330a6d`) is accepted for development prog
 | P13.3 Refund request and approval | Implemented/verified, ready for phase review | Exact fresh owner approval used once; limited by the original payment |
 | P13.4 Execution evidence and retries | Implemented/verified, ready for phase review; **no bank or drawer connected (DEC-02)** | A failed refund stays owed; one completion |
 | P13.5 Full correction journeys | Implemented/verified, ready for phase review | AT-12 passes as a development scenario |
-| P14 onward | Not started | No close, reports or live trading |
+| P14.1 Cash put in and taken out | Implemented/verified with TEST data, ready for phase review; **limits pending (DEC-07/Q13)** | [Close contract](../architecture/business-day-close.md), [evidence](../testing/p14-completion.md); never a sale or a payment |
+| P14.2 Expected cash and difference | Implemented/verified, ready for phase review; **limit pending (DEC-07)** | F12 matches to the paisa; earlier-day corrections do not change today's drawer |
+| P14.3 Check before closing and exceptions | Implemented/verified, ready for phase review; **carry-forward policy pending (DEC-07/Q28)** | Blocks, or carries over with owner approval, reason and a named person |
+| P14.4 Close and backup | Implemented/verified, ready for phase review; separate backup destination pending (DEC-08) | One immutable close; a failed backup stays visible until a later copy covers it |
+| P14.5 M2 demonstration and review | Demonstrated, ready for user review; **M2 not accepted** | [M2 review record](../testing/m2-review.md) |
+| P15 onward | Not started | No kitchen display, real printing, reports or live trading |
 
 ## Working process
 
@@ -867,3 +872,66 @@ The user again requested “yes push it to github then complete the next phase�
 ### Phase 13 source checkpoint
 
 The local `main` checkpoint titled `feat(p13): add cancellations, credit notes and refunds` contains the Phase 13 implementation, tests, evidence and these records. No database, credential, backup or build output is included. Pushing it needs a separate request.
+
+## Phase 14 — Cash control and business-day close
+
+The user requested “push to github and start tge nex5t phase” on 22 December 2026. The push of `8e12bf1` was checked against the remote. The phase request authorises P14.1–P14.5 only. Shared gates for every subphase are recorded in the [Phase 14 evidence](../testing/p14-completion.md); the contract is [cash control and business-day close](../architecture/business-day-close.md). DEC-02, DEC-04, DEC-05, DEC-07 and Q11/Q13/Q26/Q28/Q32/Q34–Q36 remain open. Schema 16.
+
+### P14.1 — Cash paid-in and paid-out
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 14. SRS requirement IDs: DAY-03.
+- Design-system files/sections and affected components/states: RMS handoff §4 fields, reasoned approval and held request; drawer panel on Overview.
+- Prerequisite decisions and evidence: P13 records; DEC-07 is open, so this is a pre-opening development proposal. Changes/files: `src/server/day-close.ts`, `src/shared/day-close-contracts.ts`, `src/client/day-close.tsx`, Settings fields.
+- Schema/configuration impact: additive schema 16 (`cash_movements`); optional `day.cashMovementApprovalPaise`; earlier records unchanged.
+- Verification command/procedure and expected/actual result: Shared gates pass. Movements change the drawer and never sales or payments; a repeated request records one entry; a mistake is cancelled by one linked entry.
+- Evidence path/environment: `tests/day-close-cash.test.ts`, `tests/browser/day-close.spec.ts`, cash screenshots at five widths. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: purposes and limit are proposals (Q13).
+- User review outcome: ready for phase review. Next eligible within authorised phase: P14.2, completed below.
+
+### P14.2 — Expected cash and counted variance
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 14. SRS requirement IDs: DAY-04, PAY-02, PAY-07.
+- Design-system files/sections and affected components/states: amounts in the document style; difference written as short, over or exact.
+- Prerequisite decisions and evidence: P13 records; DEC-07 is open, so this is a pre-opening development proposal. Changes/files: drawer calculation, close dialog.
+- Schema/configuration impact: `day.varianceLimitPaise` now takes effect.
+- Verification command/procedure and expected/actual result: Shared gates pass. F12 and the M2 scenario match hand figures exactly; change, unverified UPI and failed refunds are left out; a day past midnight stays one day.
+- Evidence path/environment: `tests/day-close-cash.test.ts`, `tests/day-close.test.ts`, close-review screenshots. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: one total count; no count by note, person or shift.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P14.3, completed below.
+
+### P14.3 — Close preflight and exceptions
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 14. SRS requirement IDs: DAY-05, PAY-09, TBL-05, ORD-06, ORD-10.
+- Design-system files/sections and affected components/states: list of open work with status badges; blocked, approval and carried states.
+- Prerequisite decisions and evidence: P13 records; DEC-07 is open, so this is a pre-opening development proposal. Changes/files: `src/server/day-scope.ts`, `src/server/day-close.ts`, orders, tables, kitchen and payments day checks.
+- Schema/configuration impact: `business_day_close_items`; `day.carryForward` now takes effect.
+- Verification command/procedure and expected/actual result: Shared gates pass. An operator cannot pass open work; the approval fits only that exact close; carried work stays visible with its first date and can be finished the next day.
+- Evidence path/environment: `tests/day-close-carry.test.ts`, open-work and next-day screenshots. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: food handover is a notice only until P15; carry-forward policy is pending (Q28).
+- User review outcome: ready for phase review. Next eligible within authorised phase: P14.4, completed below.
+
+### P14.4 — Close snapshot and backup
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 14. SRS requirement IDs: DAY-06, BKP-01, DAT-01, DAT-02, DAT-04.
+- Design-system files/sections and affected components/states: success only after the saved reply; failed backup as a danger notice with an action.
+- Prerequisite decisions and evidence: P13 records; DEC-07 is open, so this is a pre-opening development proposal. Changes/files: close operation, backup coverage, close records, `day.changed` message.
+- Schema/configuration impact: `business_day_closes`; a day ends only through a recorded close; optional `limits.businessDayCloser`.
+- Verification command/procedure and expected/actual result: Shared gates pass. Three devices at once give one close; a retry after a restart returns it; a failed backup keeps the close and warns until a later copy contains it.
+- Evidence path/environment: `tests/day-close.test.ts`, `tests/day-close-backup.test.ts`, `tests/day-close-api.test.ts`, `tests/day-close-migration.test.ts`, failed-backup screenshots. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: the copy stays on this computer until DEC-08 is decided.
+- User review outcome: ready for phase review. Next eligible within authorised phase: P14.5, completed below.
+
+### P14.5 — Demonstrate and review M2
+
+- Status: implemented and verified with TEST data, ready for phase review. User-authorised scope: whole Phase 14. SRS requirement IDs: OBJ-03, PAY-08, DAY-01, DAY-02.
+- Design-system files/sections and affected components/states: no new component.
+- Prerequisite decisions and evidence: P13 records; DEC-07 is open, so this is a pre-opening development proposal. Changes/files: `tests/m2-scenario.test.ts`, [M2 review record](../testing/m2-review.md).
+- Schema/configuration impact: none beyond schema 16.
+- Verification command/procedure and expected/actual result: Shared gates pass. One full day matches figures worked out by hand; net sales equal money held plus money owed; AT-08–14 results are listed with what is missing.
+- Evidence path/environment: `tests/m2-scenario.test.ts`, M2 review record. Approved design additions/exceptions: none.
+- Known limitations/defects/blockers: no accountant or client has reviewed the outputs.
+- User review outcome: ready for phase review. Complete Phase 14 development deliverable ready for user phase review; M2 is not accepted. Next eligible subphase: P15.1 after phase review. Stop at the Phase 14 boundary.
+
+### Phase 14 source checkpoint
+
+The local `main` checkpoint titled `feat(p14): add cash control and business-day close` contains the Phase 14 implementation, tests, evidence and these records. No database, credential, backup or build output is included. Pushing it needs a separate request.

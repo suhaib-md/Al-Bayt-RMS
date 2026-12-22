@@ -111,8 +111,8 @@ test('a cash payment whose response is lost is held, found again and never poste
   await page.route('**/api/v1/payments/cash', async route => { lost++; await route.fetch(); await route.abort('connectionreset'); }, { times: 1 });
   await modal.getByRole('button', { name: 'Exact amount given', exact: true }).click(); await modal.getByLabel('I have the cash in hand.').check(); await modal.getByRole('button', { name: 'Confirm INR 430.50 cash' }).click();
   await expect(modal.getByRole('alert')).toContainText('Not confirmed.'); await expect(modal.getByRole('alert')).toBeFocused(); await expect(modal.getByRole('button', { name: 'Retry same request', exact: true })).toBeVisible(); await expect(modal.getByRole('button', { name: 'Confirm INR 430.50 cash' })).toBeDisabled(); await page.screenshot({ path: info.outputPath('payment-held.png') });
-  await modal.getByRole('button', { name: 'Close and keep request held', exact: true }).click(); await page.getByRole('button', { name: 'Payments to check', exact: true }).click(); await expect(page.getByText(/Unconfirmed request held · cash INR 430\.50/)).toBeVisible();
-  await page.getByRole('button', { name: 'Retry same request', exact: true }).click(); await expect(page.getByText(/Unconfirmed request held/)).toHaveCount(0);
+  await modal.getByRole('button', { name: 'Close and keep request held', exact: true }).click(); await page.getByRole('button', { name: 'Payments to check', exact: true }).click(); const review = page.getByRole('region', { name: 'Payments to check' }); await expect(review.getByText(/Unconfirmed request held · cash INR 430\.50/)).toBeVisible();
+  await review.getByRole('button', { name: 'Retry same request', exact: true }).click(); await expect(page.getByText(/Unconfirmed request held/)).toHaveCount(0);
   const view = await payments(page, invoice.id); expect(lost).toBe(1); expect(view.payments.length).toBe(1); expect(view.balancePaise).toBe(0);
   const next = await issue(page); await page.getByRole('button', { name: 'Invoices', exact: true }).click(); const other = await takePayment(page, next); await page.route('**/api/v1/payments/upi', route => route.abort('connectionreset'), { times: 1 });
   await other.getByRole('button', { name: 'UPI', exact: true }).click(); await other.getByRole('button', { name: /^Record INR 430\.50 UPI/ }).click(); await other.getByRole('button', { name: 'Check outcome', exact: true }).click(); await expect(other.getByRole('alert')).toContainText('No record was found'); expect((await payments(page, next.id)).payments.length).toBe(0);
@@ -142,7 +142,7 @@ test('a mistake is corrected with owner approval, and a statement difference is 
 test('a statement receipt with no record and a drawer-only opening are both recorded', async ({ page }) => {
   await signIn(page); await nav(page, 'Bills'); await page.getByRole('button', { name: 'Payments to check', exact: true }).click();
   await page.getByText('Record a statement receipt that is not in the RMS').click(); await page.getByLabel('Amount on the statement (INR)').fill('99'); await page.getByLabel('Details').fill('TEST unknown credit'); await page.getByRole('button', { name: 'Record statement receipt', exact: true }).click(); await expect(page.getByRole('region', { name: 'Open payment exceptions' })).toContainText('statement INR 99.00');
-  await page.getByText('Open the cash drawer without a sale (TEST simulation)').click(); await page.getByLabel('Reason', { exact: true }).fill('TEST coins'); await approve(page.locator('.payment-review')); await page.getByRole('button', { name: 'Record drawer opening', exact: true }).click(); await expect(page.getByText('TEST drawer opening recorded.')).toBeVisible();
+  await page.getByText('Open the cash drawer without a sale (TEST simulation)').click(); await page.locator('.payment-review').getByLabel('Reason', { exact: true }).fill('TEST coins'); await approve(page.locator('.payment-review')); await page.getByRole('button', { name: 'Record drawer opening', exact: true }).click(); await expect(page.getByText('TEST drawer opening recorded.')).toBeVisible();
 });
 
 test('disconnection stops payment, a failed load can be retried, and kitchen staff have no Bills', async ({ page, browser }) => {
@@ -153,6 +153,6 @@ test('disconnection stops payment, a failed load can be retried, and kitchen sta
 });
 
 test('Settings shows who may verify UPI and that no real drawer is connected', async ({ page }) => {
-  await signIn(page); await nav(page, 'Settings'); await page.getByRole('button', { name: 'Permissions', exact: true }).click(); await expect(page.getByLabel('UPI payment verification')).toHaveValue('pending'); await expect(page.getByText('Pending allows only the owner.', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Printing and day', exact: true }).click(); await expect(page.getByLabel('Cash drawer')).toHaveValue('simulated'); await expect(page.getByText('No drawer has been chosen or tested.', { exact: false })).toBeVisible();
+  await signIn(page); await nav(page, 'Settings'); await page.getByRole('button', { name: 'Permissions', exact: true }).click(); await expect(page.getByLabel('UPI payment verification')).toHaveValue('pending'); await expect(page.getByText('Who may confirm that a UPI payment arrived', { exact: false })).toContainText('Pending allows only the owner.'); await expect(page.getByLabel('Business-day closing')).toHaveValue('pending');
+  await page.getByRole('button', { name: 'Printing and day', exact: true }).click(); await expect(page.getByRole('combobox', { name: 'Cash drawer' })).toHaveValue('simulated'); await expect(page.getByText('No drawer has been chosen or tested.', { exact: false })).toBeVisible();
 });

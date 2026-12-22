@@ -93,4 +93,4 @@ POS › Preview bill opens the bill review: the draft (labelled DRAFT BILL · no
 
 ## Not in this phase
 
-Payments and balances are in [payments](payments.md) and credit notes in [corrections](corrections.md). Close (P14), restore sequence reconciliation (P18.3), an audited re-pricing path for orders accepted under different tax settings, accountant-approved series and wording, and actual printer output. Customer names and business particulars on invoices are retained in the snapshot; their retention is DEC-11.
+Payments and balances are in [payments](payments.md) and credit notes in [corrections](corrections.md). The day close is in [its own contract](business-day-close.md). Still open: restore sequence reconciliation (P18.3), an audited re-pricing path for orders accepted under different tax settings, accountant-approved series and wording, and actual printer output. Customer names and business particulars on invoices are retained in the snapshot; their retention is DEC-11.

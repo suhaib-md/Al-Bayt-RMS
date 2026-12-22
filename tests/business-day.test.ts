@@ -81,7 +81,7 @@ test('opening rollback is atomic; immutable facts and single active pointer enfo
     assert.deepEqual(f.open(input, key), saved); assert.throws(() => f.open({ ...input, openingFloatPaise: 100030 }, key), /different data/);
     assert.throws(() => f.db.prepare('UPDATE business_days SET opening_float_paise=0 WHERE id=?').run(saved.id), /immutable/);
     assert.throws(() => f.db.prepare('DELETE FROM business_days WHERE id=?').run(saved.id), /append-only/);
-    assert.throws(() => f.db.exec('DELETE FROM active_business_day'), /not implemented/);
+    assert.throws(() => f.db.exec('DELETE FROM active_business_day'), /recorded close/);
     assert.throws(() => f.db.prepare('INSERT INTO active_business_day VALUES (?,?)').run('main', saved.id), /UNIQUE/);
     const lastActivity = f.db.prepare('SELECT last_seen_at FROM auth_sessions WHERE id=?').get(f.owner.sessionId)!.last_seen_at;
     f.clock.value = '2026-10-05T18:30:00.000Z'; readBusinessDay(f.db, config, f.owner.sessionToken, f.ctx);

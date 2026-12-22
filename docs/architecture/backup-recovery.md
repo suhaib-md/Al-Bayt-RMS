@@ -23,7 +23,7 @@ Derived facts are never stored as claims. A local copy counts as usable only whi
 
 - **Scheduled.** The backup service asks every few seconds whether a copy is due: no usable local copy within the interval, and no attempt in the last five minutes. A missed interval after a restart is therefore caught up at once, and a failing backup is retried every five minutes rather than every few seconds. Runs never overlap: the database owner processes one request at a time. Local backups and separate-destination copies run on independent cycles, so a stalled drive or share never holds up local backups or shutdown.
 - **Manual.** Owner only, with CSRF, trusted origin and an idempotency key. The request and its audit entry commit together; repeating the same request returns the same run and never a second copy.
-- **Close (interface only).** `requestBackupInTransaction` lets a later business-day close (P14) commit a durable backup intent with its own records. The service carries it out; a failure stays visible and never undoes the caller's transaction. Close itself is not implemented.
+- **Close.** `requestBackupInTransaction` lets a later business-day close (P14) commit a durable backup intent with its own records. The service carries it out; a failure stays visible and never undoes the caller's transaction. Since P14 the [day close](business-day-close.md) uses this and shows whether a copy taken after the close exists.
 
 While a copy is being taken the database owner handles no other request. Measured copies of the small development data take well under a second; behaviour under the agreed workload is a P19 measurement, not a claim.
 

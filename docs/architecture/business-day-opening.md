@@ -29,7 +29,7 @@ Cutoff is nullable; no unanswered 04:00 value is silently assumed. An explicit 0
 
 Additive migration 7 creates immutable `business_days` and the single-location `active_business_day` marker. Opening facts contain UUID/version, location `main`, explicit date, exact float, staff FK/name snapshot, canonical UTC opening time, optional settings FK and policy JSON. The location primary key enforces at most one active day. Migration preserves schema-6 settings/catalogue/audit and durable results; no applied migration changed.
 
-P06.1 exposes no close, delete or reset operation. The marker is guarded against update/delete until P14 supplies a reviewed additive close transition linked to immutable close evidence. Changing the opening record to represent a close is prohibited. Rehearsal tests use independent temporary installations; do not erase an existing database to open another day. Existing production installs require the established stopped-service maintenance migration, environment check and later recovery/release gate.
+P06.1 exposed no close, delete or reset operation. Since P14 (migration 16) the marker can be removed only by a recorded [close](business-day-close.md), and a closed day cannot become active again. The next opening date cannot be before the last closed date; the same date may be used for a separate day. Changing the opening record to represent a close is prohibited. Rehearsal tests use independent temporary installations; do not erase an existing database to open another day. Existing production installs require the established stopped-service maintenance migration, environment check and later recovery/release gate.
 
 ## UI and design verification contract
 

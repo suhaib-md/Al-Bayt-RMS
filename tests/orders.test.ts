@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { beforeDayClose } from './helpers/old-schema.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -26,7 +27,7 @@ function fixture(path = ':memory:', schema = 9) {
   settings.financial = { ...settings.financial, status: 'test', registration: 'unregistered', priceBasis: 'exclusive', rounding: 'nearest-paise', roundingTie: 'half-up', profiles: [{ id: 'test-zero', label: 'TEST zero', components: [{ label: 'TEST zero', rateBps: 0 }] }] };
   const grant = (action: string, entityId: string, version: number, reason: string, amountPaise?: number) => grantApproval(db, config, owner, owner.staff.loginId, credential, { action, entityId, entityVersion: version, reason, ...(amountPaise === undefined ? {} : { amountPaise }) }, ctx);
   const save = (value: RestaurantSettings, expectedVersion: number) => { const reason = 'TEST order policy'; return saveSettings(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { expectedVersion, settings: value, effectiveAt: null, reason, approvalToken: grant('settings.update', 'restaurant-settings', expectedVersion + 1, reason).approvalToken }, ctx); };
-  save(settings, 0); const day = openBusinessDay(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { tradingDate: '2026-10-10', openingFloatPaise: 0, expectedVersion: 0, expectedSettingsVersion: 1, expectedEffectiveSettingsVersion: 1, confirmed: true }, ctx);
+  save(settings, 0); const day = beforeDayClose(db, () => openBusinessDay(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { tradingDate: '2026-10-10', openingFloatPaise: 0, expectedVersion: 0, expectedSettingsVersion: 1, expectedEffectiveSettingsVersion: 1, confirmed: true }, ctx));
   const menu = sampleCatalogue(); menu.items.forEach(item => { item.variants.forEach(v => { v.taxProfileId = 'test-zero'; }); item.groups.forEach(g => g.options.forEach(o => { o.taxProfileId = 'test-zero'; })); }); menu.charges.forEach(c => { c.taxProfileId = 'test-zero'; }); menu.charges.push({ id: 'test-order-charge', name: 'TEST order fee', scope: 'order', itemIds: [], pricePaise: 29, taxProfileId: 'test-zero', active: true });
   const imported = (catalogue: Catalogue, expectedVersion: number) => { const reason = 'TEST order menu'; return importCatalogue(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { catalogue, expectedVersion, reason, approvalToken: grant('catalogue.import', 'catalogue', expectedVersion + 1, reason).approvalToken }, ctx); }; imported(menu, 0);
   const addition = (quantity = 2, expectedVersion = 1, expectedSettingsVersion = 1, price = 18000) => ({ intentId: randomUUID(), selection: { expectedVersion, expectedSettingsVersion, itemId: 'test-biryani', variantId: 'test-full', expectedUnitPricePaise: price, quantity, optionIds: ['test-mild','test-egg'], chargeIds: ['test-packaging'], note: 'No onion' } });

@@ -60,6 +60,7 @@ export function App() {
     socket.on('connect_error', revalidate);
     socket.on('tables.changed', () => window.dispatchEvent(new Event('rms:tables-changed')));
     socket.on('orders.changed', () => window.dispatchEvent(new Event('rms:orders-changed')));
+    socket.on('day.changed', () => window.dispatchEvent(new Event('rms:day-changed')));
     socket.on('kitchen.changed', () => window.dispatchEvent(new Event('rms:kitchen-changed')));
     socket.connect();
     return () => { socket.disconnect(); };

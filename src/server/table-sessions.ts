@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { Config } from './config.js';
 import { readSession, validateCsrf, consumeApprovalInTransaction, type AuthContext } from './auth.js';
 import { AppError } from './errors.js';
+import { activeDay, continuesToday } from './day-scope.js';
 import { executeCommand, appendAudit, type CommandContext } from './db/commands.js';
 import type { RestaurantSettings } from '../shared/settings-contracts.js';
 import { seatSchema, moveSchema, mergeSchema, releaseSchema, billRequestSchema, previewSchema, workSchema, type SessionRecord, type SessionDetail, type SessionPreview, type SessionMutationResult, type WorkSummary } from '../shared/session-contracts.js';
@@ -11,7 +12,6 @@ import type { TableSessionFacts } from '../shared/table-contracts.js';
 
 const now = (ctx: AuthContext) => ctx.now?.() ?? new Date().toISOString();
 export const tableGridVersion = (db: DatabaseSync) => Number(db.prepare('SELECT COALESCE(MAX(seq),0) v FROM table_session_events').get()!.v);
-const dayId = (db: DatabaseSync) => db.prepare("SELECT day_id FROM active_business_day WHERE location_id='main'").get()?.day_id as string | undefined;
 function access(db: DatabaseSync, config: Config, token: string, ctx: AuthContext, write = false, csrf?: string) {
   if (csrf !== undefined) validateCsrf(db, token, csrf);
   const actor = readSession(db, config, token, ctx, { allowLocked: false, touch: write });
@@ -59,7 +59,7 @@ function writeRevision(db: DatabaseSync, record: SessionRecord, command: Command
 function currentOpen(db: DatabaseSync, id: string, version: number) {
   const record = sessionRecord(db, id);
   if (record.status !== 'open' || record.version !== version) throw new AppError('VERSION_CONFLICT', 409, 'This session changed or ended. Reload and review.');
-  if (record.dayId !== dayId(db)) throw new AppError('DAY_CONFLICT', 409, 'The active trading day changed. Reload and review.');
+  if (!continuesToday(db, 'table', record.id, record.dayId)) throw new AppError('DAY_CONFLICT', 409, 'The active trading day changed. Reload and review.');
   return record;
 }
 function checkBase(db: DatabaseSync, payload: { expectedGridVersion: number; expectedSettingsVersion: number; expectedEffectiveSettingsVersion: number }, at: string) {
@@ -109,7 +109,7 @@ export function mutateSession(db: DatabaseSync, config: Config, token: string, c
     const current = checkBase(db, payload, at); let record: SessionRecord; const reason = payload.reason ?? (operation === 'seat' ? `Seated ${payload.guests} guests.` : 'Guest requested the bill.');
     let approval: ReturnType<typeof consumeApprovalInTransaction> | undefined;
     if (operation === 'seat') {
-      if (!dayId(db) || payload.dayId !== dayId(db)) throw new AppError('DAY_REQUIRED', 409, 'Open and review the active business day before seating guests.');
+      if (!payload.dayId || payload.dayId !== activeDay(db)) throw new AppError('DAY_REQUIRED', 409, 'Open and review the active business day before seating guests.');
       const tables = chooseTables(db, current, payload.tableIds); capacity(payload.guests, tables);
       const staffId = payload.assignedStaffId ?? actor.staff.id; const staff = db.prepare("SELECT display_name FROM staff WHERE id=? AND active=1 AND role IN ('owner','operator')").get(staffId);
       if (!staff) throw new AppError('STAFF_UNAVAILABLE', 422, 'Choose an active owner or operator for staff attribution.');
@@ -166,7 +166,7 @@ function root(db: DatabaseSync, sessionId: string): SessionRecord { const seen =
 export const currentSessionRoot = root;
 export function linkSessionOrderInTransaction(db: DatabaseSync, sessionId: string, orderId: string, expectedVersion: number, command: CommandContext) {
   if (!db.isTransaction) throw new Error('Order/session linking requires a transaction.'); z.string().min(1).max(64).parse(orderId);
-  const record = root(db, sessionId); if (record.status !== 'open' || record.version !== expectedVersion || record.dayId !== dayId(db)) throw new AppError('VERSION_CONFLICT', 409, 'The session or active day changed before order linking.');
+  const record = root(db, sessionId); if (record.status !== 'open' || record.version !== expectedVersion || !continuesToday(db, 'table', record.id, record.dayId)) throw new AppError('VERSION_CONFLICT', 409, 'The session or active day changed before order linking.');
   db.prepare('INSERT INTO session_order_refs VALUES (?,?)').run(orderId, sessionId); writeRevision(db, { ...record, version: record.version + 1 }, command, 'order-linked', `Order ${orderId} linked.`);
   appendAudit(db, command, { action: 'table-session.order-linked', entityId: record.id, reason: `Order ${orderId} linked.` });
 }

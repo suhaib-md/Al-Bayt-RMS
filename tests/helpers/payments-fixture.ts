@@ -30,9 +30,9 @@ export function paymentsFixture(path = ':memory:', at = '2026-10-25T10:00:00.000
   /** Seats TEST Table A and saves a dine-in order on it. */
   const dineIn = () => {
     const sv = settingsVersion(), o = b.owner;
-    const seated = mutateSession(b.db, b.config, o.sessionToken, o.csrfToken, randomUUID(), 'seat', { payload: { dayId: b.dayId, expectedGridVersion: tableGridVersion(b.db), expectedSettingsVersion: sv, expectedEffectiveSettingsVersion: sv, tableIds: ['a'], guests: 2, assignedStaffId: null, confirmed: true }, approvalToken: null }, b.ctx);
+    const seated = mutateSession(b.db, b.config, o.sessionToken, o.csrfToken, randomUUID(), 'seat', { payload: { dayId: b.today(), expectedGridVersion: tableGridVersion(b.db), expectedSettingsVersion: sv, expectedEffectiveSettingsVersion: sv, tableIds: ['a'], guests: 2, assignedStaffId: null, confirmed: true }, approvalToken: null }, b.ctx);
     const selection = { expectedVersion: 2, expectedSettingsVersion: sv, itemId: 'test-biryani', variantId: 'test-full', expectedUnitPricePaise: 18000, quantity: 2, optionIds: ['test-mild', 'test-egg'], chargeIds: [], note: '' };
-    const order = mutateOrder(b.db, b.config, o.sessionToken, o.csrfToken, randomUUID(), 'create', { payload: { dayId: b.dayId, expectedSettingsVersion: sv, expectedSessionId: seated.sessionId, expectedSessionVersion: currentSessionRoot(b.db, seated.sessionId).version, kind: 'dine-in', source: 'counter', sourceReference: null, meta: emptyOrderMeta(), additions: [{ intentId: randomUUID(), selection }], orderChargeIds: [], expectedCatalogueVersion: 2, hold: false, confirmed: true }, approvalToken: null }, b.ctx);
+    const order = mutateOrder(b.db, b.config, o.sessionToken, o.csrfToken, randomUUID(), 'create', { payload: { dayId: b.today(), expectedSettingsVersion: sv, expectedSessionId: seated.sessionId, expectedSessionVersion: currentSessionRoot(b.db, seated.sessionId).version, kind: 'dine-in', source: 'counter', sourceReference: null, meta: emptyOrderMeta(), additions: [{ intentId: randomUUID(), selection }], orderChargeIds: [], expectedCatalogueVersion: 2, hold: false, confirmed: true }, approvalToken: null }, b.ctx);
     return { ...order, sessionId: seated.sessionId };
   };
   const session = (id: string) => readSessionDetail(b.db, b.config, b.owner.sessionToken, id, undefined, b.ctx);

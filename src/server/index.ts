@@ -52,6 +52,10 @@ executor.onOrdersChanged(cursor => {
   for (const socket of staffNamespace.sockets.values()) void executor.session(String(socket.data.token ?? ''), { requestId: `order-hint-${socket.id}`, sourceHash: 'order-hint' }, false, false, false)
     .then(session => { if (session.capabilities.includes('orders.manage')) socket.emit('orders.changed', { cursor }); }).catch(() => socket.disconnect(true));
 });
+executor.onDayChanged(cursor => {
+  for (const socket of staffNamespace.sockets.values()) void executor.session(String(socket.data.token ?? ''), { requestId: `day-hint-${socket.id}`, sourceHash: 'day-hint' }, false, false, false)
+    .then(session => { if (session.capabilities.includes('business-day.view')) socket.emit('day.changed', { cursor }); }).catch(() => socket.disconnect(true));
+});
 const sessionTimer = setInterval(() => {
   for (const socket of staffNamespace.sockets.values()) {
     void executor.session(String(socket.data.token ?? ''), { requestId: `socket-check-${socket.id}`, sourceHash: 'socket-recheck' }, false, false, false)

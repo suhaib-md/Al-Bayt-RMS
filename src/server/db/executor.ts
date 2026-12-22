@@ -8,6 +8,7 @@ import type { AuthContext } from '../auth.js';
 import type { SettingsView, SettingsRevision, SettingsHistory } from '../../shared/settings-contracts.js';
 import type { CatalogueView, CatalogueValidation, LineSnapshot } from '../../shared/catalogue-contracts.js';
 import type { BusinessDay, BusinessDayView } from '../../shared/business-day-contracts.js';
+import type { CashView, CloseHistory, ClosePreview, CloseRecord, DayCloseResult } from '../../shared/day-close-contracts.js';
 import type { TableGridView } from '../../shared/table-contracts.js';
 import type { SessionDetail, SessionMutationResult, SessionPreview } from '../../shared/session-contracts.js';
 import type { OrderDetail, OrderList, OrderResult, CancellationPreview } from '../../shared/order-contracts.js';
@@ -57,6 +58,13 @@ export interface DatabaseExecutor {
   onTablesChanged(listener: (version: number) => void): () => void;
   tableGrid(sessionToken: string, context: AuthContext): Promise<TableGridView>;
   businessDay(sessionToken: string, context: AuthContext): Promise<BusinessDayView>;
+  dayCloseOperation(sessionToken: string, csrfToken: string, requestKey: string, operation: string, input: unknown, context: AuthContext): Promise<DayCloseResult>;
+  dayCloseOutcome(sessionToken: string, requestKey: string, context: AuthContext): Promise<DayCloseResult | null>;
+  closePreview(sessionToken: string, csrfToken: string, input: unknown, context: AuthContext): Promise<ClosePreview>;
+  cash(sessionToken: string, context: AuthContext): Promise<CashView>;
+  closes(sessionToken: string, beforeOrdinal: number | undefined, context: AuthContext): Promise<CloseHistory>;
+  closeRecord(sessionToken: string, closeId: string, context: AuthContext): Promise<CloseRecord>;
+  onDayChanged(listener: (cursor: number) => void): () => void;
   openBusinessDay(sessionToken: string, csrfToken: string, requestKey: string, input: unknown, context: AuthContext): Promise<BusinessDay>;
   health(): Promise<SystemHealth>;
   setupStatus(): Promise<SetupStatus>;
@@ -94,6 +102,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
   const tableListeners = new Set<(version: number) => void>();
   const orderListeners = new Set<(cursor: number) => void>();
   const kitchenListeners = new Set<(cursor: number) => void>();
+  const dayListeners = new Set<(cursor: number) => void>();
   function fail() {
     stopped = true;
     for (const p of pending.values()) p.reject(new AppError('DATABASE_UNAVAILABLE', 503, 'The local database is unavailable.', true));
@@ -105,6 +114,7 @@ export function createExecutor(config: Config): DatabaseExecutor {
     if (event === 'tables.changed') { for (const listener of tableListeners) listener(version!); return; }
     if (event === 'orders.changed') { for (const listener of orderListeners) listener(version!); return; }
     if (event === 'kitchen.changed') { for (const listener of kitchenListeners) listener(version!); return; }
+    if (event === 'day.changed') { for (const listener of dayListeners) listener(version!); return; }
     const p = pending.get(id); pending.delete(id);
     if (error) p?.reject(new AppError(error.code, error.status, error.message, Boolean(error.retryable), error.retryAfterSeconds, error.fieldErrors));
     else p?.resolve(result);
@@ -151,6 +161,13 @@ export function createExecutor(config: Config): DatabaseExecutor {
     sessionHistory: (sessionToken, before, context) => request({ type: 'sessionHistory', sessionToken, before, context }),
     tableGrid: (sessionToken, context) => request({ type: 'tableGrid', sessionToken, context }),
     businessDay: (sessionToken, context) => request({ type: 'businessDay', sessionToken, context }),
+    dayCloseOperation: (sessionToken, csrfToken, requestKey, operation, input, context) => request({ type: 'dayCloseOperation', sessionToken, csrfToken, requestKey, operation, input, context }),
+    dayCloseOutcome: (sessionToken, requestKey, context) => request({ type: 'dayCloseOutcome', sessionToken, requestKey, context }),
+    closePreview: (sessionToken, csrfToken, input, context) => request({ type: 'closePreview', sessionToken, csrfToken, input, context }),
+    cash: (sessionToken, context) => request({ type: 'cash', sessionToken, context }),
+    closes: (sessionToken, beforeOrdinal, context) => request({ type: 'closes', sessionToken, beforeOrdinal, context }),
+    closeRecord: (sessionToken, closeId, context) => request({ type: 'closeRecord', sessionToken, closeId, context }),
+    onDayChanged: listener => { dayListeners.add(listener); return () => { dayListeners.delete(listener); }; },
     openBusinessDay: (sessionToken, csrfToken, requestKey, input, context) => request({ type: 'openBusinessDay', sessionToken, csrfToken, requestKey, input, context }),
     health: () => request<SystemHealth>({ type: 'health' }),
     catalogue: (sessionToken, context) => request({ type: 'catalogue', sessionToken, context }),

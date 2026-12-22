@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { beforeDayClose } from './helpers/old-schema.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -22,7 +23,7 @@ function fixture(path = ':memory:', open = true, schema = 8) {
   const owner = bootstrapOwner(db, config, { loginId: 'test.session-owner', displayName: 'TEST Session Owner', credential, deviceLabel: 'TEST sessions' }, ctx);
   const settings = emptySettings(); settings.tables = ['a', 'b', 'c', 'd'].map(id => ({ id, label: `TEST ${id.toUpperCase()}`, capacity: 4, zone: null, active: true }));
   function save(value: RestaurantSettings, version: number) { const reason = 'TEST session settings'; const grant = grantApproval(db, config, owner, owner.staff.loginId, credential, { action: 'settings.update', entityId: 'restaurant-settings', entityVersion: version + 1, reason }, ctx); return saveSettings(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { expectedVersion: version, effectiveAt: null, reason, settings: value, approvalToken: grant.approvalToken }, ctx); }
-  save(settings, 0); if (open) { const day = readBusinessDay(db, config, owner.sessionToken, ctx); openBusinessDay(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { tradingDate: day.serverLocalDate, openingFloatPaise: 0, expectedVersion: 0, expectedSettingsVersion: 1, expectedEffectiveSettingsVersion: 1, confirmed: true }, ctx); }
+  save(settings, 0); if (open) beforeDayClose(db, () => { const day = readBusinessDay(db, config, owner.sessionToken, ctx); openBusinessDay(db, config, owner.sessionToken, owner.csrfToken, randomUUID(), { tradingDate: day.serverLocalDate, openingFloatPaise: 0, expectedVersion: 0, expectedSettingsVersion: 1, expectedEffectiveSettingsVersion: 1, confirmed: true }, ctx); });
   const base = () => { const grid = readTableGrid(db, config, owner.sessionToken, ctx); return { expectedGridVersion: grid.gridVersion!, expectedSettingsVersion: grid.settingsVersion, expectedEffectiveSettingsVersion: grid.effectiveSettingsVersion }; };
   const seatInput = (ids = ['a'], guests = 2) => ({ ...base(), dayId: readTableGrid(db, config, owner.sessionToken, ctx).dayId!, tableIds: ids, guests, assignedStaffId: null, confirmed: true });
   const write = (op: string, payload: unknown, approvalToken: string | null = null, key = randomUUID()) => mutateSession(db, config, owner.sessionToken, owner.csrfToken, key, op, { payload, approvalToken }, ctx);
