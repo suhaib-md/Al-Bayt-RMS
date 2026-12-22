@@ -379,7 +379,5 @@ h1, h2, h3 { margin: 0; }
 @media (max-width: 767px) { .payment-row-main > .ab-money { margin-left: 0; width: 100%; } .bills-filters > :first-child { grid-column: auto; } }
 
 /* P13 corrections: the cancellation dialog lists what must be settled first, in order. */
-#cancel-order, #cancel-order > section, #cancel-order > div:not(.form-actions, .ab-field) { display: grid; gap: 12px; min-width: 0; }
-#cancel-order:not([open]) { display: none; }
-#cancel-order p, #cancel-order h3, #cancel-order .form-actions { margin: 0; overflow-wrap: anywhere; }
+#cancel-order section { display: grid; gap: 12px; min-width: 0; }
 ol.bill-history { list-style: decimal; }

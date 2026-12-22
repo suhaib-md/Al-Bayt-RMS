@@ -23,9 +23,10 @@
       "result": "PASS"
     },
     {
-      "command": "browser suites, run in parallel groups on the final build",
+      "command": "browser suites, run in parallel groups",
       "result": "PASS",
-      "scenariosPassed": 136
+      "scenariosPassed": 136,
+      "note": "After one later spacing rule for the cancellation dialog, the orders and corrections suites were run again on the final build and pass."
     },
     {
       "command": "npm run report:calculations",
@@ -86,8 +87,8 @@
     },
     {
       "report": "corrections-browser-results.json",
-      "startTime": "2026-12-22T09:00:59.512Z",
-      "duration": 95126.522,
+      "startTime": "2026-12-22T09:05:53.074Z",
+      "duration": 62777.899,
       "expected": 10,
       "skipped": 0,
       "unexpected": 0,
@@ -104,8 +105,8 @@
     },
     {
       "report": "orders-browser-results.json",
-      "startTime": "2026-12-22T09:00:59.529Z",
-      "duration": 94062.676,
+      "startTime": "2026-12-22T09:05:53.056Z",
+      "duration": 57424.914,
       "expected": 16,
       "skipped": 0,
       "unexpected": 0,

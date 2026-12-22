@@ -6,7 +6,7 @@
 | --- | --- |
 | `npm test` | 218 backend/domain/HTTP tests pass (23 new: 14 credit and cancellation, 7 refund, 1 HTTP, 1 migration) |
 | `npm run build` | TypeScript, client/server build and manifest pass; schema 15 |
-| Browser suites | 136/136 scenarios pass across eleven suites on the final build (10 new); suites were run in parallel groups |
+| Browser suites | 136/136 scenarios pass across eleven suites (10 new), run in parallel groups. One spacing rule for the cancellation dialog changed after that run; the two suites that open the dialog (orders and corrections, 26 scenarios) were run again on the final build and pass |
 | Rule-breakage check | Eighteen deliberate breakages in scratch copies; all are caught, two only after missing tests were added |
 | Calculation report | 26/26 hand-derived cases still match after the credit calculation was extended |
 | Docs/mappings/whitespace | Local links, 208 mapped SRS IDs and `git diff --check` pass; migrations 1–14 unchanged |
@@ -20,7 +20,7 @@ Developer Windows, Node 24, pinned dependencies, Microsoft Edge and TEST data on
 | Nothing tested that the last credit note also returns the invoice's final rounding. | A later change could have left up to 50 paise uncredited or credited too much, unnoticed. The code was correct. | Test added for rounding up and rounding down. |
 | Nothing tested the reason shown when a paid order without a credit note is cancelled. | The cancellation was still refused, but the message naming the money could have disappeared. | The AT-12 test now requires it. |
 | The POS order list said “Paid” for any invoice with nothing due. | A fully credited invoice that nobody paid would have looked paid. | It now says “Nothing due”; Bills shows Credited. |
-| Notices in the cancellation dialog touched each other and its steps had no numbers. | Hard to read. | Spacing and numbering added. |
+| Notices in the cancellation dialog touched each other and its steps had no numbers. | Hard to read. The first two attempts at the fix did not reach the right element. | Spacing and numbering added, with a browser check that measures the gaps. |
 | The general browser suite also picked up the new refund tests and ran them against the wrong server. | Test setup only: 28 scenarios of that suite failed. | The new file is excluded there; the suite then passed 21/21. |
 | Two older order tests used a database from before payments existed. | Test setup only; an installed system always has the current schema. | They now use the current schema. |
 
